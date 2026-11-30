@@ -692,3 +692,20 @@ ol.weak li span { margin-left: 8px; }
 .diary-note p { margin: 0 0 4px; font-style: italic; }
 .diary-edit { display: flex; flex-direction: column; gap: 6px; }
 .diary-edit textarea { font: inherit; padding: 8px; border: 2px solid var(--ink); border-radius: var(--r-a); background: rgba(255, 255, 255, 0.6); resize: vertical; min-height: 4.5em; }
+
+/* 史書：結案後翻開的一段（Tale.tsx） */
+.tale { display: flex; flex-direction: column; gap: 10px; cursor: pointer; min-height: 100%; }
+.tale-art { margin: 0; aspect-ratio: 16 / 10; flex: none; overflow: hidden; border: 2px solid var(--ink); border-radius: var(--r-a); background: #33443a; display: flex; align-items: center; justify-content: center; }
+.tale-art img { width: 100%; height: 100%; object-fit: cover; animation: tale-zoom 16s ease-out forwards; }
+.tale-art.stand { background: var(--grain), var(--paper-2, #e9dcb8); }
+.tale-art.stand img { object-fit: contain; height: 92%; align-self: flex-end; }
+@keyframes tale-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+.tale-cards { display: flex; flex-direction: column; gap: 8px; }
+.tale-card { margin: 0; padding: 8px 12px; background: var(--grain), var(--paper); border: 1.5px solid var(--ink); border-radius: var(--r-b); line-height: 1.7; animation: tale-in 0.5s ease-out both; }
+.tale-card .name { display: block; font-size: 0.85em; margin-bottom: 2px; }
+.tale-card.elder { border-color: #9a7410; }
+.tale-hint { text-align: center; margin: 0; }
+@keyframes tale-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tale-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.tale-row .pick { padding: 4px 10px; }
+@media (prefers-reduced-motion: reduce) { .tale-art img, .tale-card { animation: none; } }

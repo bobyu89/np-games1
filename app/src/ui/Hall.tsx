@@ -29,6 +29,9 @@ import { openNotes } from './notes.ts';
 import { drillCases } from './drill.ts';
 import { reviewPlan } from './review.ts';
 import { TodayCard } from './Today.tsx';
+import { TaleSheet } from './Tale.tsx';
+import { talesOpen } from './tales.ts';
+import { TALES, TALE_PARTS } from '../data/tales.ts';
 import { pickSprint, sprintOf } from './sprint.ts';
 import { dayKey } from './streak.ts';
 import { dailyCase, dailyDone } from './daily.ts';
@@ -49,7 +52,7 @@ function Card({ e, wide }: { e: Entry; wide?: boolean }) {
   );
 }
 /** 一篇篇章：吟遊詩人的開場、史詩的故事、這一篇的劫，和你在這幾劫遇過的人 */
-function CantoBody({ k, save }: { k: Canto; save: Save }) {
+function CantoBody({ k, save, onTale }: { k: Canto; save: Save; onTale?: (complaint: string, n: number) => void }) {
   return <>
     <p className="invoke">「{k.invoke}」</p>
     {k.lines.map((t) => <p key={t}>{t}</p>)}
@@ -61,6 +64,7 @@ function CantoBody({ k, save }: { k: Canto; save: Save }) {
           <b>{pr.name}・{m.shadow.name}（{m.name}）</b>
           <p className="dim">{pr.myth}</p>
           <p>{pr.trap}</p>
+          {onTale && TALES[id] && <div className="tale-row"><span className="dim">史書：</span>{TALES[id].map((_, i) => { const open = i < talesOpen(save, id); return <button key={i} type="button" className="pick" disabled={!open} onClick={() => { sfx.page(); onTale(id, i + 1); }}>{open ? (i + 1) + '・' + TALE_PARTS[i] : (i + 1) + '・？'}</button>; })}</div>}
           {met.length ? <ul className="path">{met.map((c) => <li key={c.id} className={save.beats.includes(PASSED(c.id)) ? 'up' : 'down'}>{c.patient.name}（{c.title}）：{save.beats.includes(PASSED(c.id)) ? '過了這一劫' : '還沒過；重接這一張再試'}</li>)}</ul>
             : <p className="dim">這一劫的委託，你還沒有接過。</p>}
         </div>
@@ -127,6 +131,8 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
   const [step, setStep] = useState(0);
   const [reading, setReading] = useState<CaseDef | null>(null);
   const [codex, setCodex] = useState(false);
+  // 圖鑑「史詩」裡重看史書的一段
+  const [tale, setTale] = useState<{ complaint: string; n: number } | null>(null);
   const [cal, setCal] = useState(false);   // 打卡日曆
   const [diary, setDiary] = useState(false);   // 航海日誌
   const [tab, setTab] = useState<'shadow' | 'badges' | 'epic' | 'people' | 'places' | 'world'>('shadow');
@@ -255,7 +261,7 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
               })()}
               {/* 篇章：在那座島結過一張委託才出現（選讀） */}
               {CANTOS.filter((k) => k.island === isle && questsOn(isle).some((q) => save.cases[q.caseId])).map((k) => (
-                <details key={k.id} className="canto paper"><summary><b>{k.no}　{k.title}</b><span>這座島的史詩・選讀</span></summary><CantoBody k={k} save={save} /></details>
+                <details key={k.id} className="canto paper"><summary><b>{k.no}　{k.title}</b><span>這座島的史詩・選讀</span></summary><CantoBody k={k} save={save} onTale={(complaint, n) => setTale({ complaint, n })} /></details>
               ))}
               </> : <>
               {/* 地圖頁：先看進度和下一步，再點一座島 */}
@@ -291,7 +297,7 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
               </>}
               {finaleDone(save) && <><div className="quest-head">十二斧之試</div><div className="paper axes-card"><Axes save={save} /></div></>}
               {CANTOS.filter((k) => !k.island && cantoOpen(k.id, save)).map((k) => (
-                <details key={k.id} className="canto paper"><summary><b>{k.no}　{k.title}</b><span>史詩的篇章・選讀</span></summary><CantoBody k={k} save={save} /></details>
+                <details key={k.id} className="canto paper"><summary><b>{k.no}　{k.title}</b><span>史詩的篇章・選讀</span></summary><CantoBody k={k} save={save} onTale={(complaint, n) => setTale({ complaint, n })} /></details>
               ))}
               </>}
             </div>
@@ -446,7 +452,7 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
           {tab === 'epic' && <>
             <p className="dim">這個遊戲的故事，借的是荷馬史詩《奧德賽》：一個人在海上漂流很久，一關一關認出眼前的危險，最後回到家。每一座島是一篇；每一種劫影，是一段海上的試煉。病室裡不講這些，回顧的時候才會告訴你，這一劫你有沒有被困住。</p>
             {CANTOS.map((k) => cantoOpen(k.id, save)
-              ? <details key={k.id} className="canto paper"><summary><b>{k.no}　{k.title}</b><span>{k.perils.length ? k.perils.map((id) => PERILS[id].name).join('、') : k.id === 'axes' ? '亮了 ' + axesLit(save).length + '／12 把' : '終章'}</span></summary><CantoBody k={k} save={save} /></details>
+              ? <details key={k.id} className="canto paper"><summary><b>{k.no}　{k.title}</b><span>{k.perils.length ? k.perils.map((id) => PERILS[id].name).join('、') : k.id === 'axes' ? '亮了 ' + axesLit(save).length + '／12 把' : '終章'}</span></summary><CantoBody k={k} save={save} onTale={(complaint, n) => setTale({ complaint, n })} /></details>
               : <div key={k.id} className="leaf locked"><b>{k.no}　？？？</b><p className="dim">{k.island ? CHAPTERS[ISLANDS[k.island].chapter] + '開始之後' : '終章走完之後'}</p></div>)}
             <p className="dim">劫的陷阱是依臨床推理常見的錯誤寫的，陷阱的名字和出處在每一張委託的回顧裡。</p>
           </>}
@@ -499,6 +505,7 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
             : <p key={i}><b className="name">{l.who === 'you' ? '你' : l.who === 'mo' ? '費民' : l.who === 'doctor' ? '馬凱' : l.who === 'guest' ? l.name : '孟拓'}</b>「{toYou(l.text, save.hero)}」</p>))}
         </Sheet>
       )}
+      {tale && <TaleSheet complaint={tale.complaint} n={tale.n} closeLabel="合上史書" onClose={() => setTale(null)} />}
     </div>
   );
 }
