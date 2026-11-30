@@ -1,10 +1,12 @@
 // 史書的一段：一張插圖慢慢推近，字卡一句一句出現；點一下看下一句。可以跳過，圖鑑「史詩」裡可以重看。
-// 故事插圖還沒畫之前，先借現有的圖：長老那一段用長老，其他用那一劫的劫影。
+// 有史書插圖的段落（data/tale-art.ts）：幾張圖照字卡的進度平均分配，跟著換、淡入淡出。
+// 還沒畫的段落先借現有的圖：長老那一段用長老，其他用那一劫的劫影。
 import { useEffect, useRef, useState } from 'react';
 import { COMPLAINTS } from '../data/index.ts';
 import { ELDERS } from '../data/islands.ts';
 import { CANTOS, PERILS } from '../data/odyssey.ts';
 import { TALES, TALE_ELDER, TALE_PARTS } from '../data/tales.ts';
+import { TALE_ART } from '../data/tale-art.ts';
 import { Sheet } from './Sheets.tsx';
 import { sfx } from './sound.ts';
 
@@ -24,14 +26,20 @@ export function TaleSheet({ complaint, n, onClose, closeLabel = '收進史書' }
   if (!tale || !m) return null;
   const all = shown >= tale.cards.length;
   const next = () => { if (!all) { sfx.page(); setShown(shown + 1); } };
+  const frames = TALE_ART[complaint]?.[n - 1] ?? [];
   const art = n === 2 && elder ? { src: 'art/live/elder-' + elder.id + '.webp', alt: elder.name, stand: true } : { src: 'art/shadows/' + m.shadow.look + '.webp', alt: m.shadow.name, stand: false };
+  const at = frames.length ? Math.min(frames.length - 1, Math.floor(((shown - 1) * frames.length) / tale.cards.length)) : 0;
   return (
     <Sheet title={taleTitle(complaint, n)} onClose={() => { sfx.page(); onClose(); }}
       footer={all ? <button type="button" className="act demo" onClick={() => { sfx.page(); onClose(); }}>{closeLabel}</button> : <button type="button" className="act" onClick={next}>下一句（{shown}／{tale.cards.length}）</button>}>
       <div className="tale" onClick={next}>
-        <figure className={'tale-art' + (art.stand ? ' stand' : '')} key={complaint + n}>
-          <img src={art.src} alt={art.alt} decoding="async" />
-        </figure>
+        {frames.length
+          ? <figure className="tale-art frames" key={complaint + n}>
+            {frames.map((src, i) => <img key={src} src={src} alt="" decoding="async" className={i === at ? 'on' : ''} />)}
+          </figure>
+          : <figure className={'tale-art' + (art.stand ? ' stand' : '')} key={complaint + n}>
+            <img src={art.src} alt={art.alt} decoding="async" />
+          </figure>}
         <div className="tale-cards" aria-live="polite">
           {tale.cards.slice(0, shown).map((c, i) => (
             <p key={i} ref={i === shown - 1 ? last : undefined} className={'tale-card' + (c.who === 'elder' ? ' elder' : '')}>
