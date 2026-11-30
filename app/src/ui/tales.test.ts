@@ -6,12 +6,12 @@ import { ELDERS } from '../data/islands.ts';
 import { TALES, TALE_ELDER } from '../data/tales.ts';
 import { newTale, talesOpen } from './tales.ts';
 
-test('十二劫各四段，每段至少兩張字卡；第 2 段是長老說的，第 4 段最後一句是長老的教訓', () => {
+test('十二劫各四段，每段至少三張字卡；第 2 段是長老說的，第 4 段最後一句是長老的教訓', () => {
   for (const m of COMPLAINTS) {
     const t = TALES[m.id];
     assert.equal(t?.length, 4, m.name + ' 不是四段');
     t.forEach((k, i) => {
-      assert.ok(k.cards.length >= 2, m.name + ' 第 ' + (i + 1) + ' 段太短');
+      assert.ok(k.cards.length >= 3, m.name + ' 第 ' + (i + 1) + ' 段太短');
       for (const c of k.cards) assert.ok(c.text.length > 0 && c.text.length <= 70, m.name + ' 有一張字卡太長：' + c.text);
     });
     assert.ok(t[1].cards.every((c) => c.who === 'elder'), m.name + ' 第 2 段要是長老說的');

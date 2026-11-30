@@ -1,6 +1,6 @@
 // 史書的一段：一張插圖慢慢推近，字卡一句一句出現；點一下看下一句。可以跳過，圖鑑「史詩」裡可以重看。
 // 故事插圖還沒畫之前，先借現有的圖：長老那一段用長老，其他用那一劫的劫影。
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { COMPLAINTS } from '../data/index.ts';
 import { ELDERS } from '../data/islands.ts';
 import { CANTOS, PERILS } from '../data/odyssey.ts';
@@ -17,7 +17,10 @@ export function TaleSheet({ complaint, n, onClose, closeLabel = '收進史書' }
   const tale = TALES[complaint]?.[n - 1], m = COMPLAINTS.find((x) => x.id === complaint);
   const elder = ELDERS.find((e) => e.id === TALE_ELDER[complaint]);
   const [shown, setShown] = useState(1);
+  const last = useRef<HTMLParagraphElement>(null);
   useEffect(() => { setShown(1); }, [complaint, n]);
+  // 句子多的時候超出一個畫面：新出現的那一句捲到眼前
+  useEffect(() => { if (shown > 1) last.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); }, [shown]);
   if (!tale || !m) return null;
   const all = shown >= tale.cards.length;
   const next = () => { if (!all) { sfx.page(); setShown(shown + 1); } };
@@ -31,8 +34,8 @@ export function TaleSheet({ complaint, n, onClose, closeLabel = '收進史書' }
         </figure>
         <div className="tale-cards" aria-live="polite">
           {tale.cards.slice(0, shown).map((c, i) => (
-            <p key={i} className={'tale-card' + (c.who === 'elder' ? ' elder' : '')}>
-              <b className="name">{c.who === 'elder' ? (elder?.name ?? '長老') : '費民'}</b>{c.who === 'elder' ? '「' + c.text + '」' : c.text}
+            <p key={i} ref={i === shown - 1 ? last : undefined} className={'tale-card' + (c.who === 'elder' ? ' elder' : '')}>
+              {(i === 0 || tale.cards[i - 1].who !== c.who) && <b className="name">{c.who === 'elder' ? (elder?.name ?? '長老') : '費民'}</b>}{c.who === 'elder' ? '「' + c.text + '」' : c.text}
             </p>
           ))}
         </div>
