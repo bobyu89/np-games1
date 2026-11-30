@@ -21,6 +21,8 @@ import { formsWritten, matchWritten } from './freetext.ts';
 import { weakness } from './sprint.ts';
 import { gained } from './feats.ts';
 import { TrialBrief } from './Hall.tsx';
+import { TaleSheet } from './Tale.tsx';
+import { newTale } from './tales.ts';
 import { Sheet } from './Sheets.tsx';
 import { sfx } from './sound.ts';
 
@@ -35,7 +37,7 @@ const PrivacyPage = lazy(() => import('./PrivacyPage.tsx').then((m) => ({ defaul
 const NotesPage = lazy(() => import('./NotesPage.tsx').then((m) => ({ default: m.NotesPage })));
 const Wait = ({ children }: { children: ReactNode }) => <Suspense fallback={<div className="screen loading"><p className="paper">載入中……</p></div>}>{children}</Suspense>;
 
-type Screen = { name: 'title' } | { name: 'hall' } | { name: 'night' } | { name: 'tide'; n: number } | { name: 'ward'; c: CaseDef; n: number; tier: 0 | 1; resume: Run | null; trial: boolean } | { name: 'debrief'; c: CaseDef; session: Session; seconds: number; trial: boolean; timeUp: boolean; recorded?: boolean } | { name: 'relay'; c: CaseDef };
+type Screen = { name: 'title' } | { name: 'hall' } | { name: 'night' } | { name: 'tide'; n: number } | { name: 'ward'; c: CaseDef; n: number; tier: 0 | 1; resume: Run | null; trial: boolean } | { name: 'debrief'; c: CaseDef; session: Session; seconds: number; trial: boolean; timeUp: boolean; recorded?: boolean } | { name: 'relay'; c: CaseDef } | { name: 'tale'; complaint: string; n: number };
 /** 連戰：一站考完就記下成績、直接進下一站；全部考完再一站一站看回顧 */
 interface Played { c: CaseDef; session: Session; seconds: number; timeUp: boolean; recorded: boolean }
 
@@ -143,12 +145,16 @@ export function App() {
     const gains = recorded ? null : gained(save, previewOf(save, c, session, seconds, trial, timeUp));
     return <Debrief key={c.id + ':' + session.time + ':' + seconds} c={c} session={session} seconds={seconds} hero={save.hero} echo={echo} weak={weak} gains={gains} relay={relay ? { left: relay.done.length } : undefined} trial={trial ? { timeUp, axes: finaleDone(save) } : undefined} fresh={trial ? [] : newReads(save, c, session)} onFinish={(takeaway) => {
       if (recorded) { nextReview(relay?.done ?? []); return; }
+      // 第一次結案這張委託：看完回顧，翻開史書的下一段（表現不影響故事；試弓不翻）
+      const tale = trial ? null : newTale(save, c);
       keep(finish(save, c, session, seconds, trial, timeUp, takeaway));
       keepRun(null); keepStorage();
       if (relay?.done.length) { nextReview(relay.done); return; }
-      setRelay(null); toHall();
+      setRelay(null);
+      if (tale) setScreen({ name: 'tale', complaint: tale.complaint, n: tale.n }); else toHall();
     }} />;
   }
+  if (screen.name === 'tale') return <div className="screen relay-gap"><TaleSheet complaint={screen.complaint} n={screen.n} onClose={toHall} /></div>;
   // 終章的值班夜：走完記一筆（和看過的故事記在一起），回到公會接下一段故事
   if (screen.name === 'tide') { const n = screen.n; return <Wait><Night hero={save.hero} rounds={[TIDES[n]]} title="海神的風暴" banner={TIDES[n].title} onQuit={toHall} onDone={() => { if (!save.beats.includes(TIDE_DONE(n))) keep({ ...save, beats: [...save.beats, TIDE_DONE(n)] }); keepStorage(); toHall(); }} /></Wait>; }
   if (screen.name === 'night') return <Wait><Night hero={save.hero} onQuit={toHall} onDone={() => { if (!save.beats.includes(NIGHT_DONE)) keep({ ...save, beats: [...save.beats, NIGHT_DONE] }); keepStorage(); toHall(); }} /></Wait>;

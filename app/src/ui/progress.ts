@@ -321,7 +321,8 @@ export const chapterDone = (n: number, s: Save) => QUESTS.filter((q) => q.chapte
  * 先看到等於先知道方向；所以結案之前只寫病人的名字，結案之後才換成標題。
  */
 export const questName = (c: { title: string; patient: { name: string } }, done: boolean) => (done ? c.title : c.patient.name);
-export const rankOf = (s: Save) => (!chapterDone(1, s) ? '見習專科護理師' : !chapterDone(2, s) ? '巡診專科護理師' : '值班專科護理師');
+/** 階級：每走完一章升一階，終章走完才是能獨當一面的專科護理師（劇本大綱 v2 的旅程地圖） */
+export const rankOf = (s: Save) => (finaleDone(s) ? '專科護理師' : chapterDone(4, s) ? '資深值班專科護理師' : chapterDone(3, s) ? '獨立巡診專科護理師' : chapterDone(2, s) ? '值班專科護理師' : chapterDone(1, s) ? '巡診專科護理師' : '見習專科護理師');
 /** 提示拿掉了幾層：升到值班之後拿掉第一層 */
 export const tierOf = (s: Save): 0 | 1 => (chapterDone(1, s) && chapterDone(2, s) ? 1 : 0);
 
