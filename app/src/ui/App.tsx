@@ -2,7 +2,8 @@ import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'rea
 import { TIDES, TIDE_DONE } from '../data/tides.ts';
 import type { CaseDef, Session } from '../core/types.ts';
 import { harvest, scoreSession } from '../core/scoring.ts';
-import { CASES } from '../data/index.ts';
+import { CATALOG } from '../data/catalog.ts';
+import { loadCase } from '../data/loader.ts';
 import { Hall } from './Hall.tsx';
 import { Title } from './Title.tsx';
 import { Ward } from './Ward.tsx';
@@ -41,23 +42,28 @@ type Screen = { name: 'title' } | { name: 'hall' } | { name: 'night' } | { name:
 /** 連戰：一站考完就記下成績、直接進下一站；全部考完再一站一站看回顧 */
 interface Played { c: CaseDef; session: Session; seconds: number; timeUp: boolean; recorded: boolean }
 
-const caseOf = (id: string) => CASES.find((c) => c.id === id);
-/** 上次沒結案的那一場。病例改過、對不上了就丟掉 */
-function pendingRun(): Run | null {
+/** 上次沒結案的那一場：先檢查病例代號還在不在，完整欄位等那一章載入後再核對 */
+function initialRun(): Run | null {
   const r = loadRun();
-  if (validRun(r ? caseOf(r.caseId) : undefined, r)) return r;
+  if (r && CATALOG.some((c) => c.id === r.caseId)) return r;
   if (r) storeRun(null);
   return null;
 }
 
 export function App() {
   const [save, setSave] = useState<Save>(load);
-  const [run, setRun] = useState<Run | null>(pendingRun);
+  const [run, setRun] = useState<Run | null>(initialRun);
   const [screen, setScreen] = useState<Screen>({ name: 'title' });
   // 進度每變一次：存在這台裝置上；有登入的話，過幾秒同步到雲端
   const latest = useRef(save);
   const keep = (s: Save) => { latest.current = s; setSave(s); store(s); syncSoon(); };
   const keepRun = (r: Run | null) => { setRun(r); storeRun(r); };
+  useEffect(() => {
+    if (!run) return;
+    let live = true;
+    void loadCase(run.caseId).then((c) => { if (live && !validRun(c, run)) keepRun(null); }).catch(() => {});
+    return () => { live = false; };
+  }, [run?.caseId]);
   const toHall = () => setScreen({ name: 'hall' });
   const [relay, setRelay] = useState<{ next: CaseDef[]; done: Played[] } | null>(null);
   /** 一場結束：送統計、寫進存檔。回傳寫好的存檔（還沒存） */
@@ -167,11 +173,13 @@ export function App() {
     onRelay={(c1, c2) => { keepRun(null); setRelay({ next: [c2], done: [] }); setScreen({ name: 'ward', c: c1, n: Date.now(), tier: 1, resume: null, trial: true }); }}
     onResume={() => {
       setRelay(null);
-      const c = run && caseOf(run.caseId);
-      if (!run || !c) return;
-      // 已經結案、只差回顧沒看完的，直接回到回顧
-      const trial = !!run.trial;
-      setScreen(run.session.closedAt !== null ? { name: 'debrief', c, session: run.session, seconds: run.seconds, trial, timeUp: trial && run.seconds >= TRIAL_SECONDS } : { name: 'ward', c, n: Date.now(), tier: run.session.tier, resume: run, trial });
+      if (!run) return;
+      void loadCase(run.caseId).then((c) => {
+        if (!validRun(c, run)) { keepRun(null); return; }
+        // 已經結案、只差回顧沒看完的，直接回到回顧
+        const trial = !!run.trial;
+        setScreen(run.session.closedAt !== null ? { name: 'debrief', c, session: run.session, seconds: run.seconds, trial, timeUp: trial && run.seconds >= TRIAL_SECONDS } : { name: 'ward', c, n: Date.now(), tier: run.session.tier, resume: run, trial });
+      });
     }}
     onDropRun={() => { if (run && !run.trial) track({ t: 'drop', c: run.caseId, tier: run.session.tier, ph: run.session.phase, gt: run.session.time, h: run.session.hints }); keepRun(null); }}
     onImport={(s) => { keepRun(null); keep(s); }}

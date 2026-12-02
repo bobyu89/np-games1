@@ -1,11 +1,9 @@
 // 大廳的「今天」卡：今天該做的事收在一張，打開就知道先按哪裡。
 // 今日之劫、考前衝刺的試弓（口試前兩週）、到期的錯題；衝刺期間再加一條日子和最弱的三種主訴（收起來，要看再點開）。
-import type { CaseDef } from '../core/types.ts';
-import { caseById } from '../data/index.ts';
+import { metaById, type CaseMeta } from '../data/catalog.ts';
 import type { ReviewItem } from './review.ts';
 import type { Save } from './store.ts';
 import { RECENT, weakness, whyWeak, type Sprint } from './sprint.ts';
-import { openNotes } from './notes.ts';
 import { sfx } from './sound.ts';
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
@@ -15,7 +13,7 @@ interface Props {
   /** 試弓開放了沒（今日之劫和衝刺都用試弓的規則考） */
   trials: boolean;
   sprint: Sprint | null;
-  daily: CaseDef;
+  daily: CaseMeta;
   dailyOk: boolean;
   due: ReviewItem[];
   soon: ReviewItem[];
@@ -44,7 +42,7 @@ export function TodayCard({ save, trials, sprint, daily, dailyOk, due, soon, onD
             {!sprint.trialToday ? <button type="button" className="pick on" onClick={() => { sfx.page(); onDraw(); }}>抽題</button> : <i>✓</i>}
           </li>
         )}
-        {due.map((r) => { const c = caseById(r.caseId); return (
+        {due.map((r) => { const c = metaById(r.caseId); return (
           <li key={r.caseId}>
             <span><b>錯題複習</b>：{c.patient.name}（{c.complaintName}）<small>{r.why.wrong ? '診斷沒有對到' : '掉進了陷阱'}・第 {r.round} 次複習</small></span>
             <button type="button" className="pick on" onClick={() => { sfx.page(); onReview(r); }}>{r.trial ? '重考' : '重接'}</button>
@@ -64,7 +62,7 @@ export function TodayCard({ save, trials, sprint, daily, dailyOk, due, soon, onD
           <summary>最弱的三種主訴</summary>
           <ol className="weak">{weakness(save).slice(0, 3).map((w) => <li key={w.complaint}><b>{w.name}</b><span className="dim">{whyWeak(w)}</span></li>)}</ol>
           <p className="dim">每一種只看最近 {RECENT} 場（委託和試弓都算）。衝刺試弓從這三種裡抽。</p>
-          <button type="button" className="pick" onClick={() => { sfx.page(); openNotes(); }}>考前速記頁</button>
+          <button type="button" className="pick" onClick={() => { sfx.page(); location.hash = '#notes'; }}>考前速記頁</button>
         </details>
       </>}
     </div>

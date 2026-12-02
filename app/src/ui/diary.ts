@@ -1,6 +1,6 @@
 // 航海日誌：照你每天做了什麼，自動寫成一天一頁；底下可以自己補一句。
 // 全部從存檔算出來（打卡的日子、最近幾場的紀錄、自己寫的話），沒有另外記。
-import { CASES } from '../data/index.ts';
+import { CATALOG } from '../data/catalog.ts';
 import { PERILS } from '../data/odyssey.ts';
 import { TRIAL_PASS } from './progress.ts';
 import { dayKey } from './streak.ts';
@@ -26,7 +26,7 @@ export function dayTitle(day: string): string {
 
 /** 「柯蒲（喘）82 分」 */
 function who(p: PlayRecord): string {
-  const c = CASES.find((k) => k.id === p.caseId);
+  const c = CATALOG.find((k) => k.id === p.caseId);
   return c ? c.patient.name + '（' + c.complaintName + '）' : '一位病人';
 }
 
@@ -36,7 +36,7 @@ export function linesOf(plays: PlayRecord[], checkedIn: boolean): string[] {
   const quests = plays.filter((p) => !p.trial), trials = plays.filter((p) => p.trial);
   if (quests.length) out.push('結案了 ' + quests.length + ' 張委託：' + quests.map((p) => who(p) + p.score + ' 分' + (p.found ? '' : '，診斷還沒對')).join('；') + '。');
   if (trials.length) out.push('考了 ' + trials.length + ' 次試弓：' + trials.map((p) => who(p) + p.score + ' 分' + (p.score >= TRIAL_PASS ? '，及格' : '，還沒到及格線')).join('；') + '。');
-  const perilOf = (p: PlayRecord) => { const c = CASES.find((k) => k.id === p.caseId); return c ? PERILS[c.complaint] : undefined; };
+  const perilOf = (p: PlayRecord) => { const c = CATALOG.find((k) => k.id === p.caseId); return c ? PERILS[c.complaint] : undefined; };
   const caught = [...new Set(plays.filter((p) => p.trapped === true).map(perilOf).filter((x) => !!x))];
   const passed = [...new Set(plays.filter((p) => p.trapped === false).map(perilOf).filter((x) => !!x && !caught.includes(x)))];
   if (caught.length) out.push('被困住的：' + caught.map((x) => x!.name + '（' + x!.bias.name + '）').join('、') + '。');

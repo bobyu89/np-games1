@@ -1,10 +1,17 @@
 // 考前速記頁：網址後面加 #notes。可以列印（每一種主訴盡量不跨頁）。內容在 notes.ts。
-import { useEffect, useMemo } from 'react';
-import { notes } from './notes.ts';
+import { useEffect, useState } from 'react';
+import { loadAllCases } from '../data/loader.ts';
+import { notesFrom, type Note } from './notes-core.ts';
 
 export function NotesPage({ onClose }: { onClose(): void }) {
   useEffect(() => { document.documentElement.classList.add('admin'); return () => document.documentElement.classList.remove('admin'); }, []);
-  const list = useMemo(notes, []);
+  const [list, setList] = useState<Note[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadAllCases().then((cases) => { if (live) setList(notesFrom(cases)); });
+    return () => { live = false; };
+  }, []);
+  if (!list) return <div className="screen loading"><p className="paper">載入中……</p></div>;
   return (
     <div className="admin-page prose notes-page">
       <div className="admin-top no-print"><h1>歸航記｜考前速記</h1><span><button type="button" className="pick" onClick={() => window.print()}>列印</button> <button type="button" className="pick" onClick={onClose}>回到遊戲</button></span></div>

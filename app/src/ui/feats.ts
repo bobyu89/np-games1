@@ -1,6 +1,7 @@
 // 遊戲化的兩樣：劫影的熟練星、臨床行為的勳章。全部從存檔算，不加存檔欄位。
 // 原則：獎勵的是好的臨床習慣（每個方向都有憑據、不掉陷阱、錯了隔幾天回來做對），不是刷場次或分數。
-import { CASES, COMPLAINTS } from '../data/index.ts';
+import { CATALOG } from '../data/catalog.ts';
+import { COMPLAINTS } from '../data/complaints.ts';
 import { reviewPlan, missed } from './review.ts';
 import type { Save } from './store.ts';
 import { streakOf, dayKey } from './streak.ts';
@@ -26,7 +27,7 @@ export function starsAll(save: Pick<Save, 'plays' | 'cases'>): { complaint: stri
 export interface Badge { id: string; name: string; how: string; earned(s: Save): boolean }
 const formsOf = (complaint: string) => COMPLAINTS.find((m) => m.id === complaint)!.forms.map((f) => f.id);
 export const BADGES: Badge[] = [
-  { id: 'four-lamps', name: '四燈全排', how: '同一位病人，四個鑑別方向都找到了解讀對的線索。', earned: (s) => CASES.some((c) => { const r = s.cases[c.id]?.reads ?? []; return formsOf(c.complaint).every((f) => r.some((x) => x.form === f)); }) },
+  { id: 'four-lamps', name: '四燈全排', how: '同一位病人，四個鑑別方向都找到了解讀對的線索。', earned: (s) => CATALOG.some((c) => { const r = s.cases[c.id]?.reads ?? []; return formsOf(c.complaint).every((f) => r.some((x) => x.form === f)); }) },
   { id: 'no-trap-3', name: '三場不落陷', how: '連續三場（委託或試弓）都沒有掉進那個主訴的陷阱。', earned: (s) => { const p = (s.plays ?? []).filter((x) => x.trapped !== null); return p.some((_, i) => i + 3 <= p.length && p.slice(i, i + 3).every((x) => x.trapped === false)); } },
   { id: 'graduate', name: '錯題畢業', how: '一位錯過的病人，隔 3 天、再隔 7 天都做對了。', earned: (s) => { const plan = reviewPlan(s); const missedIds = new Set((s.plays ?? []).filter(missed).map((p) => p.caseId)); return [...missedIds].some((id) => !plan.some((r) => r.caseId === id)); } },
   { id: 'first-pass', name: '試弓過線', how: '一場試弓達到 ' + TRIAL_PASS + ' 分的及格線。', earned: (s) => s.trials.some((t) => t.score >= TRIAL_PASS) },

@@ -1,6 +1,7 @@
 // 設定與進度：進度怎麼帶走（登入同步，或匯出匯入）、怎麼裝到手機、現在是哪一版，都放在這一頁。
 import { useRef, useState, useSyncExternalStore } from 'react';
-import { CASES, COMPLAINTS } from '../data/index.ts';
+import { COMPLAINTS } from '../data/complaints.ts';
+import { loadAllCases } from '../data/loader.ts';
 import { Sheet } from './Sheets.tsx';
 import { sfx } from './sound.ts';
 import type { Save } from './store.ts';
@@ -56,14 +57,14 @@ export function Settings({ save, onImport, onReset, onReplayIntro, onClose }: Pr
   const copy = async (text: string) => {
     try { await navigator.clipboard.writeText(text); say('複製好了。'); } catch { say('自動複製沒有成功。請長按那一段文字，全選之後複製。', true); }
   };
-  const read = (text: string) => {
-    const r = readBackup(text, CASES);
+  const read = async (text: string) => {
+    const r = readBackup(text, await loadAllCases());
     if (!r.ok) { say(r.why, true); return; }
     setNote(null); setIncoming({ save: r.save, at: r.at, dropped: r.dropped });
   };
   const pickFile = async (f: File | undefined) => {
     if (!f) return;
-    try { read(await f.text()); } catch { say('這個檔案讀不出來。', true); }
+    try { await read(await f.text()); } catch { say('這個檔案讀不出來。', true); }
     if (file.current) file.current.value = '';
   };
   const check = async () => {

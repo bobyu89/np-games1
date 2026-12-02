@@ -240,3 +240,36 @@ test('你的陷阱紀錄：委託和試弓都記；掉進去最多的排前面�
   assert.equal(after[0].trapped + after[0].passed, PROGRESS.TRAPS_SHOWN);
   assert.equal(after[0].trapped, 0, '最近一百場都過了');
 });
+
+test('終章走完之後，燈塔的不典型變體（c01e）會加入試弓題庫', () => {
+  const after = save([...BOARD, FINALE_ID], [...STORY, NIGHT_DONE, 'finale-tower']);
+  const hits = Array.from({ length: 400 }, (_, i) => pickTrial(after, i / 400).id);
+  assert.ok(hits.includes(FINALE_ID), '終章走完之後應該抽得到不典型變體');
+});
+
+test('六位主角的盲點各自對到合適的劫，十二劫都有對應', () => {
+  const valid = new Set(COMPLAINTS.map((m) => m.id));
+  const covered = new Set<string>();
+  for (const h of PROGRESS.HEROES) {
+    assert.ok(h.perils.length >= 2, h.id);
+    for (const p of h.perils) { assert.ok(valid.has(p), h.id + ' 的 ' + p); covered.add(p); }
+  }
+  assert.equal(covered.size, 12, '十二劫都要有對應的主角盲點');
+});
+
+test('輕量目錄（catalog）和完整病例（CASES）完全一致，按章節動態載入都讀得到', async () => {
+  const { CATALOG } = await import('../data/catalog.ts');
+  const { loadCase } = await import('../data/loader.ts');
+  assert.equal(CATALOG.length, CASES.length);
+  for (const c of CASES) {
+    const m = CATALOG.find((x) => x.id === c.id)!;
+    assert.ok(m, c.id + ' 不在 catalog.ts');
+    assert.deepEqual(
+      { id: m.id, complaint: m.complaint, complaintName: m.complaintName, title: m.title, patient: m.patient, scene: m.scene, truth: m.answer.truth, tellCount: m.tellCount },
+      { id: c.id, complaint: c.complaint, complaintName: c.complaintName, title: c.title, patient: c.patient, scene: c.scene, truth: c.answer.truth, tellCount: c.clues.filter((k) => k.tell).length },
+    );
+  }
+  for (const id of ['c01a', 'c02a', 'c04a', 'c06a', 'c09a', FINALE_ID]) {
+    assert.equal((await loadCase(id)).id, id);
+  }
+});

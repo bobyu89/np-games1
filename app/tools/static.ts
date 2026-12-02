@@ -60,10 +60,10 @@ export function offline(): Plugin {
       // art/ 是插圖（劫影、勳章、人物、場景，約 1.5 MB）：不在安裝的時候一次抓，看到哪張才抓哪張，抓過的照樣存起來（sw 的 fetch 會存）
       const files = walk(out).map((f) => relative(out, f).replace(/\\/g, '/')).filter((f) => f !== 'sw.js' && !f.endsWith('.txt') && !f.startsWith('social/') && !f.startsWith('trailer/') && !f.startsWith('art/')).sort();
       const build = sha(...files.flatMap((f) => [f, readFileSync(join(out, f))])).slice(0, 12);
-      const isFont = (f: string) => f.startsWith('fonts/');
+      const isExtra = (f: string) => f.startsWith('fonts/') || /^app-.+\.js$/.test(f);
       // './' 是首頁本身：從主畫面的圖示打開、或是網址後面沒有檔名的時候用的。index.html 不另外存一份：
       // 有些主機（Cloudflare）會把它轉到 './'，存下來的是轉址過的回應，瀏覽器不肯拿來當頁面；要開它的時候用 './' 那一份
-      const core = ['./', ...files.filter((f) => !isFont(f) && f !== 'index.html')], extra = files.filter(isFont);
+      const core = ['./', ...files.filter((f) => !isExtra(f) && f !== 'index.html')], extra = files.filter(isExtra);
       const sw = readFileSync(join(root, 'tools/sw.template.js'), 'utf8').replace('__BUILD__', build).replace('__CORE__', JSON.stringify(core)).replace('__EXTRA__', JSON.stringify(extra));
       writeFileSync(join(out, 'sw.js'), sw);
       console.log('離線快取：' + (core.length + extra.length) + ' 個檔，版本 ' + build);
