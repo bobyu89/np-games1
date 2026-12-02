@@ -8,7 +8,8 @@ import { harvest } from '../core/scoring.ts';
 import { perilOf } from '../core/perils.ts';
 import { CANTOS, PERILS, type Peril } from '../data/odyssey.ts';
 import { TIDE_DONE } from '../data/tides.ts';
-import { CASES, COMPLAINTS, FINALE_ID, caseById } from '../data/index.ts';
+import { CATALOG, FINALE_ID, metaById, type CaseMeta } from '../data/catalog.ts';
+import { COMPLAINTS } from '../data/complaints.ts';
 import { PLACES } from '../data/places.ts';
 import { AFTER_MORE } from '../data/extras.ts';
 import type { Line } from './Talk.tsx';
@@ -350,12 +351,13 @@ export function record(save: Save, c: CaseDef, session: Session, score: Score, s
 export const TRIAL_SECONDS = 15 * 60, TRIAL_WARN = 3 * 60, TRIAL_PASS = 60;
 /** 第一章走完才開放：先在有人帶的情況下把流程走熟 */
 export const trialOpen = (s: Save) => chapterDone(1, s);
-/** 抽一位病人。委託板上的四十八位都可能出（終章的那一位不抽），沒遇過的比較容易抽到；不會連續兩次抽到同一位。r 是 0 到 1 的亂數 */
-export function pickTrial(s: Save, r: number): CaseDef {
-  const last = s.trials[0]?.caseId, pool = CASES.filter((c) => c.id !== FINALE_ID && (c.id !== last || CASES.length === 1));
+/** 抽一位病人。委託板上的四十八位都可能出；終章走完之後，燈塔那一位（不典型說法）也會加入試弓題庫。沒遇過的比較容易抽到；不會連續兩次抽到同一位。r 是 0 到 1 的亂數 */
+export function pickTrial(s: Save, r: number): CaseMeta {
+  const last = s.trials[0]?.caseId, allowFinale = finaleDone(s);
+  const pool = CATALOG.filter((c) => (allowFinale || c.id !== FINALE_ID) && (c.id !== last || CATALOG.length === 1));
   // 終章走完之後有十二斧之試：還沒亮的那幾種劫影，抽到的機會多四倍
-  const dark = (c: CaseDef) => (finaleDone(s) && !s.beats.includes(AXE(c.complaint)) ? 4 : 1);
-  const weight = (c: CaseDef) => (s.cases[c.id] || s.trials.some((t) => t.caseId === c.id) ? 1 : 3) * dark(c);
+  const dark = (c: CaseMeta) => (allowFinale && !s.beats.includes(AXE(c.complaint)) ? 4 : 1);
+  const weight = (c: CaseMeta) => (s.cases[c.id] || s.trials.some((t) => t.caseId === c.id) ? 1 : 3) * dark(c);
   let at = Math.min(0.999999, Math.max(0, r)) * pool.reduce((n, c) => n + weight(c), 0);
   for (const c of pool) { at -= weight(c); if (at < 0) return c; }
   return pool[pool.length - 1];
@@ -368,7 +370,7 @@ export const PASSED = (caseId: string) => 'passed:' + caseId;
 export const AXE = (complaint: string) => 'axe:' + complaint;
 export const axesLit = (s: Save) => COMPLAINTS.filter((m) => s.beats.includes(AXE(m.id))).map((m) => m.id);
 /** 這一種劫影，有幾位病人你過了那一劫 */
-export const perilsPassed = (complaint: string, s: Save) => CASES.filter((c) => c.complaint === complaint && s.beats.includes(PASSED(c.id))).length;
+export const perilsPassed = (complaint: string, s: Save) => CATALOG.filter((c) => c.complaint === complaint && s.beats.includes(PASSED(c.id))).length;
 /** 吟遊詩人費民每一篇開頭唸的那一句 */
 export function bardOf(id: string) { return CANTOS.find((k) => k.id === id)!.invoke; }
 /** 這一篇打開了沒有：那座島的章開了；歸航要終章走完；十二斧也是 */
@@ -388,7 +390,7 @@ export function recordTrial(save: Save, c: CaseDef, session: Session, score: Sco
 export function trapProfile(save: Save): { peril: Peril; trapped: number; passed: number; last: boolean }[] {
   const rows = new Map<string, { peril: Peril; trapped: number; passed: number; last: boolean }>();
   for (const t of (save.plays ?? []).slice(0, TRAPS_SHOWN)) {   // 新的在前面，所以第一次碰到的就是最近那一場
-    const c = CASES.find((k) => k.id === t.caseId), peril = c && PERILS[c.complaint];
+    const c = CATALOG.find((k) => k.id === t.caseId), peril = c && PERILS[c.complaint];
     if (!peril || t.trapped === null) continue;
     const r = rows.get(peril.complaint) ?? { peril, trapped: 0, passed: 0, last: t.trapped };
     if (t.trapped) r.trapped++; else r.passed++;
@@ -406,13 +408,13 @@ export function newReads(save: Save, c: CaseDef, session: Session) {
 /** 圖鑑的一頁：一隻劫影、四個診斷、你在不同病人身上解讀對的線索 */
 export function codexOf(m: ComplaintDef, save: Save) {
   // 終章的那一位：遇到了才算進這一頁，之前不占分母（不然第五章走完，這一頁永遠寫不滿）
-  const cases = CASES.filter((c) => c.complaint === m.id && (c.id !== FINALE_ID || save.cases[c.id]));
+  const cases = CATALOG.filter((c) => c.complaint === m.id && (c.id !== FINALE_ID || save.cases[c.id]));
   const forms = m.forms.map((f) => {
     const seenIn = cases.filter((c) => c.answer.truth === f.id && save.cases[c.id]?.found).map((c) => c.patient.name);
     const reads = cases.flatMap((c) => (save.cases[c.id]?.reads ?? []).filter((r) => r.form === f.id).map((r) => ({ ...r, who: c.patient.name })));
     return { form: f, seenIn, reads, known: seenIn.length > 0 || reads.length > 0 };
   });
-  const total = cases.reduce((n, c) => n + c.clues.filter((k) => k.tell).length, 0), got = cases.reduce((n, c) => n + (save.cases[c.id]?.reads.length ?? 0), 0);
+  const total = cases.reduce((n, c) => n + c.tellCount, 0), got = cases.reduce((n, c) => n + (save.cases[c.id]?.reads.length ?? 0), 0);
   const people = cases.filter((c) => save.cases[c.id]).map((c) => ({ c, rec: save.cases[c.id] }));
   const percent = Math.round(100 * (0.4 * (people.length / cases.length) + 0.3 * (forms.filter((f) => f.known).length / forms.length) + 0.3 * (total ? got / total : 0)));
   return { cases, forms, people, percent, got, total };
@@ -424,17 +426,23 @@ export function codexOf(m: ComplaintDef, save: Save) {
 /** 主角：三位見習專科護理師。只有外表和帶的東西不同，能做的事一模一樣 */
 export const HEROES = [
   { id: 'cheng', name: '伊安', tag: '善記的・內科病房出身', line: '習慣把每一件事寫下來，筆記本從不離手。', greet: '內科病房來的？寫紀錄的習慣留著，這裡用得上。',
-    habit: '還有你自己的習慣。你什麼都寫下來；可是寫得很滿的筆記，看起來會像是都問過了。', own: '我的筆記本裡，也有只寫了一行的。', knack: '紀錄寫得清楚，交班的人一看就懂。', blind: '寫得很滿的筆記，看起來會像是都問過了。', ask: '這一張，你的紀錄裡有哪一格，其實只是照病人的說法寫下來，還沒有自己確認？' },
+    habit: '還有你自己的習慣。你什麼都寫下來；可是寫得很滿的筆記，看起來會像是都問過了。', own: '我的筆記本裡，也有只寫了一行的。', knack: '紀錄寫得清楚，交班的人一看就懂。', blind: '寫得很滿的筆記，看起來會像是都問過了。', ask: '這一張，你的紀錄裡有哪一格，其實只是照病人的說法寫下來，還沒有自己確認？',
+    perils: ['swelling', 'weight-loss', 'paresthesia'] as readonly string[] },
   { id: 'yuan', name: '艾克', tag: '快腳的・急診出身', line: '手腳很快，正在學慢下來把話問完。巡夜的時候提著一盞小燈。', greet: '急診來的？手腳快是好事。在這裡，先學把話問完。',
-    habit: '還有你自己的習慣。你快；快的人，最容易在第一個說得通的答案停下來。', own: '急診那幾年，我也讓人回去過。有幾位，我不知道後來怎麼了。', knack: '一進門就看得出誰不能等。', blind: '第一個說得通的答案，就停下來了。', ask: '如果你一開始想的是錯的，哪一條線索會讓你發現？這一張，你找過它嗎？' },
+    habit: '還有你自己的習慣。你快；快的人，最容易在第一個說得通的答案停下來。', own: '急診那幾年，我也讓人回去過。有幾位，我不知道後來怎麼了。', knack: '一進門就看得出誰不能等。', blind: '第一個說得通的答案，就停下來了。', ask: '如果你一開始想的是錯的，哪一條線索會讓你發現？這一張，你找過它嗎？',
+    perils: ['chest-pain', 'dyspnea', 'fever'] as readonly string[] },
   { id: 'zhi', name: '帕希', tag: '善聽的・社區巡診出身', line: '很會聽人說話。出診包裡總有一把剛採的草藥。', greet: '社區巡診來的？會聽人說話，就已經贏一半了。',
-    habit: '還有你自己的習慣。你會聽；可是有些事光聽是聽不到的，要把手放上去。', own: '巡診的時候，很多人跟我說還撐得住。我都信了。', knack: '會聽，病人願意跟你說。', blind: '聽到「還撐得住」就放心，少做一次客觀的確認。', ask: '這一張，病人說的，和你自己量到、看到的，有沒有哪裡對不上？' },
+    habit: '還有你自己的習慣。你會聽；可是有些事光聽是聽不到的，要把手放上去。', own: '巡診的時候，很多人跟我說還撐得住。我都信了。', knack: '會聽，病人願意跟你說。', blind: '聽到「還撐得住」就放心，少做一次客觀的確認。', ask: '這一張，病人說的，和你自己量到、看到的，有沒有哪裡對不上？',
+    perils: ['back-pain', 'headache', 'rash'] as readonly string[] },
   { id: 'heng', name: '柏卓', tag: '手穩的・外科病房出身', line: '手很穩，話很少。口袋裡永遠有一捲繃帶。', greet: '外科病房來的？手穩很好。話少沒關係，該問的要問出口。',
-    habit: '還有你自己的習慣。你手穩，相信自己摸到的；沒摸到的，也要記一筆「還不知道」。', own: '……我沒摸到的，以前都當作沒有。', knack: '手穩，身體評估做得紮實。', blind: '沒摸到的，就當作沒有。', ask: '這一張，有哪一項其實你沒有做，卻在心裡當成了正常？' },
+    habit: '還有你自己的習慣。你手穩，相信自己摸到的；沒摸到的，也要記一筆「還不知道」。', own: '……我沒摸到的，以前都當作沒有。', knack: '手穩，身體評估做得紮實。', blind: '沒摸到的，就當作沒有。', ask: '這一張，有哪一項其實你沒有做，卻在心裡當成了正常？',
+    perils: ['leg-pain', 'abdomen', 'excreta'] as readonly string[] },
   { id: 'mu', name: '芙蘿', tag: '溫言的・兒科病房出身', line: '會蹲下來跟孩子說話。手上那隻布做的小魚，是哄人用的。', greet: '兒科病房來的？會蹲下來說話的人，大人也願意跟你講。',
-    habit: '還有你自己的習慣。你會讓人放心；可是病人放心了，不代表他沒事。', own: '我讓很多人放心地回去了。後來怎麼了，我很少回頭去問。', knack: '讓人放心，病人肯配合。', blind: '病人放心了，就以為狀況也清楚了。', ask: '病人安心下來之後，你有沒有回頭再確認一件事？是哪一件？' },
+    habit: '還有你自己的習慣。你會讓人放心；可是病人放心了，不代表他沒事。', own: '我讓很多人放心地回去了。後來怎麼了，我很少回頭去問。', knack: '讓人放心，病人肯配合。', blind: '病人放心了，就以為狀況也清楚了。', ask: '病人安心下來之後，你有沒有回頭再確認一件事？是哪一件？',
+    perils: ['headache', 'excreta', 'weight-loss'] as readonly string[] },
   { id: 'qiao', name: '克莉', tag: '數息的・加護病房出身', line: '習慣看著懷錶數呼吸。別人慌的時候，她的聲音會慢下來。', greet: '加護病房來的？你習慣看數字。在這裡，數字之前先看人。',
-    habit: '還有你自己的習慣。你看數字；可是數字還正常的時候，人可能已經不對了。', own: '我也等過數字。等它變了，才肯相信人不對。', knack: '看數字的變化很敏銳。', blind: '要等數字變了，才肯相信人不對。', ask: '這一張，數字變之前，人有沒有先變？你是看到哪一樣才確定的？' },
+    habit: '還有你自己的習慣。你看數字；可是數字還正常的時候，人可能已經不對了。', own: '我也等過數字。等它變了，才肯相信人不對。', knack: '看數字的變化很敏銳。', blind: '要等數字變了，才肯相信人不對。', ask: '這一張，數字變之前，人有沒有先變？你是看到哪一樣才確定的？',
+    perils: ['back-pain', 'chest-pain', 'abdomen'] as readonly string[] },
 ] as const;
 export const heroOf = (id: string | null) => HEROES.find((h) => h.id === id) ?? HEROES[0];
 /** 故事裡的 {you}、{greet}、{habit}、{own}：換成玩家選的那一位的名字、孟拓見到他說的第一句話、孟拓提醒他的習慣、他自己說的那一句 */
@@ -493,8 +501,8 @@ export function peopleOf(save: Save): { guild: Entry[]; elders: Entry[]; patient
       ...(finaleDone(save) ? ['大霧的那一夜，她說「還撐得住」。' + (save.cases[FINALE_ID].found ? '你沒有照她的話看，也沒有照索引看。' : '那一夜的診斷，你還沒有對過。'), '她留了三行字給你。'] : [])],
       shot: finaleDone(save) ? { kind: 'ward', patient: 'dong', scene: 'tower', view: face(92, 170), focus: 'patient' } : { kind: 'hall', view: face(87, 84, 62) }, open: has(save, CH3_HALF), hint: '第三章走到一半之後' },
   ];
-  const patients: Entry[] = CASES.filter((c) => c.id !== FINALE_ID).map((c) => {
-    const rec = save.cases[c.id], truth = c.forms.find((f) => f.id === c.answer.truth)!;
+  const patients: Entry[] = CATALOG.filter((c) => c.id !== FINALE_ID).map((c) => {
+    const rec = save.cases[c.id], truth = COMPLAINTS.find((m) => m.id === c.complaint)!.forms.find((f) => f.id === c.answer.truth)!;
     return {
       id: c.id, name: c.patient.name, tag: c.patient.age + ' 歲，' + c.patient.job,
       lines: [rec?.found ? '診斷：' + truth.name + '。' : '還沒有診斷對過。', ...(rec ? [echoOf(rec, AFTER[c.id])] : [])],
@@ -519,7 +527,7 @@ export function placesOf(save: Save): Entry[] {
   const been = (id: IslandId) => questsOn(id).some((q) => save.cases[q.caseId]);
   const who = (id: IslandId) => { const k = ISLANDS[id].resident; if (!k || !been(id)) return []; const r = RESIDENTS[k]; return [r.name + '（' + r.tag + '）：' + r.habit, ...r.lines]; };
   const room = (id: IslandId, lines: string[]): Entry => {
-    const i = ISLANDS[id], place = i.places[0], first = caseById(questsOn(id)[0].caseId);
+    const i = ISLANDS[id], place = i.places[0], first = metaById(questsOn(id)[0].caseId);
     return { id: place, name: PLACES[place].name, tag: i.name + '・' + CHAPTERS_ZH[i.chapter], lines: [...lines, ...i.lines.slice(-1), ...who(id)],
       shot: i.resident ? { kind: 'ward', patient: RESIDENTS[i.resident].look, scene: place, stand: 'resident-' + RESIDENTS[i.resident].look.slice(2) } : { kind: 'ward', patient: first.patient.look, scene: place }, open: been(id), hint: '在' + i.name + '完成第一張委託之後' };
   };
@@ -545,7 +553,7 @@ export function placesOf(save: Save): Entry[] {
 /** 一張委託（病例）在哪一座島：看它的主訴平常在哪一間 */
 export const islandOf = (c: { complaint: string }): IslandId => ISLAND_OF[homeOf(c)] ?? 'main';
 /** 這座島上的委託（終章那一張不算，它在燈塔） */
-export const questsOn = (id: IslandId) => QUESTS.filter((q) => islandOf(caseById(q.caseId)) === id);
+export const questsOn = (id: IslandId) => QUESTS.filter((q) => islandOf(metaById(q.caseId)) === id);
 const CHAPTERS_ZH: Record<number, string> = { 1: '第一章', 2: '第二章', 3: '第三章', 4: '第四章', 5: '第五章' };
 
 /** 劫影那一頁整體寫回了多少：每隻劫影的百分比平均 */
@@ -577,13 +585,13 @@ export interface NextStep { title: string; why: string; button: string; action: 
 /** pending：上次沒結案的那一張（試弓也算），沒有就是 null */
 export function nextStep(s: Save, pending: { caseId: string; trial: boolean; closed: boolean } | null): NextStep {
   if (pending) {
-    const c = caseById(pending.caseId);
+    const c = metaById(pending.caseId);
     if (pending.trial) return { title: pending.closed ? '試弓交卷了，去看成績' : '試弓考到一半', why: pending.closed ? '成績和回顧要看完，這一場才算數。' : '倒數會從你離開的時候接下去。', button: pending.closed ? '看成績' : '接著考', action: { kind: 'resume' } };
     return { title: pending.closed ? c.patient.name + '結案了，去看回顧' : c.patient.name + '還在等你', why: pending.closed ? '回顧裡會告訴你哪裡做到、哪裡漏了，還有這一劫有沒有被困住。看完才會寫進圖鑑。' : '上次做到一半，回來可以接著做。', button: pending.closed ? '看回顧' : '接著做', action: { kind: 'resume' } };
   }
   const done = Object.keys(s.cases).length, q = QUESTS.find((x) => unlocked(x, s) && !s.cases[x.caseId]);
   if (q) {
-    const c = caseById(q.caseId), isle = islandOf(c), i = ISLANDS[isle], left = questsOn(isle).filter((x) => !s.cases[x.caseId]).length;
+    const c = metaById(q.caseId), isle = islandOf(c), i = ISLANDS[isle], left = questsOn(isle).filter((x) => !s.cases[x.caseId]).length;
     const action: NextAction = { kind: 'quest', caseId: c.id, island: isle };
     if (!done) return { title: '接下第一張委託：' + c.patient.name + '（' + c.complaintName + '）', why: '一張委託就是一位病人。順序和考站一樣：問診 → 身體評估 → 下診斷 → 檢查、向醫師回報 → 跟病人說明。卡住了，按「要提示」。', button: '看委託單', action };
     if (!questsOn(isle).some((x) => s.cases[x.caseId])) return { title: CHAPTERS_ZH[q.chapter] + '：坐巡診船到' + i.name + '（' + c.complaintName + '）', why: '新的症狀：' + c.complaintName + '。航海圖上，有字的島就是可以去的地方；' + i.name + '的病人都是因為' + c.complaintName + '來的。', button: '去' + i.name, action };
@@ -614,7 +622,7 @@ export interface Leg { key: string; short: string; name: string; place: string; 
 const HUB: Record<number, IslandId> = { 1: 'main', 2: 'tide', 3: 'book', 4: 'keel', 5: 'bamboo' };
 export function journey(s: Save): { legs: Leg[]; now: Leg; done: number; total: number } {
   const legs: Leg[] = [1, 2, 3, 4, 5].map((n) => {
-    const qs = QUESTS.filter((q) => q.chapter === n), isles = new Set(qs.map((q) => islandOf(caseById(q.caseId))));
+    const qs = QUESTS.filter((q) => q.chapter === n), isles = new Set(qs.map((q) => islandOf(metaById(q.caseId))));
     const place = ISLANDS[HUB[n]].name + (isles.size > 1 ? '一帶（' + isles.size + ' 座島）' : '');
     return { key: 'ch' + n, short: '一二三四五'[n - 1], name: CHAPTERS_ZH[n], place, done: qs.filter((q) => s.cases[q.caseId]).length, total: qs.length, state: chapterDone(n, s) ? 'done' : chapterOpen(n, s) ? 'now' : 'later' };
   });

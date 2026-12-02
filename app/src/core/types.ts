@@ -171,7 +171,7 @@ export interface Session {
   clues: string[];
   /** 拿到了、還沒解讀的線索 */
   pending: string[];
-  reads: { clue: string; form: string; ok: boolean; t: number }[];
+  reads: { clue: string; form: string; dir?: 1 | -1; ok: boolean; t: number }[];
   /** 孟拓中途問「你最擔心哪一個」，和結案時的答案 */
   commits: { t: number; form: string }[];
   needCommit: boolean;

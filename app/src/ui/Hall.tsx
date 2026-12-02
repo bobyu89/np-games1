@@ -1,8 +1,10 @@
 // 公會大廳：故事的段落、委託板、圖鑑（劫影、人物、場景）、選主角。
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CaseDef } from '../core/types.ts';
 import { SAFETY_LABEL } from '../core/scoring.ts';
-import { COMPLAINTS, FINALE_ID, caseById } from '../data/index.ts';
+import { CATALOG, FINALE_ID, metaById, type ChapterKey } from '../data/catalog.ts';
+import { COMPLAINTS } from '../data/complaints.ts';
+import { cachedCase, loadCase, loadChapter } from '../data/loader.ts';
 import { placeOf, whereOf } from '../data/places.ts';
 import { ISLANDS, type IslandId } from '../data/islands.ts';
 import { SeaChart, type ChartIsle } from './SeaChart.tsx';
@@ -24,9 +26,6 @@ import { Journey } from './Journey.tsx';
 import { CheckInBody, CheckInStrip, TrapRecordCard } from './CheckIn.tsx';
 import { DiaryBody } from './Diary.tsx';
 import { countdownText, daysLeft, examShown, examSubscribe } from './exam.ts';
-import { DrillSheet } from './Drill.tsx';
-import { openNotes } from './notes.ts';
-import { drillCases } from './drill.ts';
 import { reviewPlan } from './review.ts';
 import { TodayCard } from './Today.tsx';
 import { TaleSheet } from './Tale.tsx';
@@ -36,6 +35,8 @@ import { pickSprint, sprintOf } from './sprint.ts';
 import { dayKey } from './streak.ts';
 import { dailyCase, dailyDone } from './daily.ts';
 import { BADGES, STAR_NAME, starText, starsAll } from './feats.ts';
+
+const DrillSheet = lazy(() => import('./Drill.tsx').then((m) => ({ default: m.DrillSheet })));
 
 const CHAPTERS: Record<number, string> = { 1: '第一章', 2: '第二章', 3: '第三章', 4: '第四章', 5: '第五章' };
 
@@ -58,7 +59,7 @@ function CantoBody({ k, save, onTale }: { k: Canto; save: Save; onTale?: (compla
     {k.lines.map((t) => <p key={t}>{t}</p>)}
     {k.id === 'axes' && <Axes save={save} />}
     {k.perils.map((id) => {
-      const pr = PERILS[id], m = COMPLAINTS.find((x) => x.id === id)!, met = QUESTS.map((q) => caseById(q.caseId)).filter((c) => c.complaint === id && save.cases[c.id]);
+      const pr = PERILS[id], m = COMPLAINTS.find((x) => x.id === id)!, met = QUESTS.map((q) => metaById(q.caseId)).filter((c) => c.complaint === id && save.cases[c.id]);
       return (
         <div key={id} className="leaf">
           <b>{pr.name}・{m.shadow.name}（{m.name}）</b>
@@ -153,18 +154,23 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
   const consent = useSyncExternalStore(statsSubscribe, statsConsent);
   const exam = examOn ? countdownText(daysLeft()) : null;   // 真實的口試日還有幾天
   const [later, setLater] = useState(false);   // 按了關閉：這一次先不問，下次打開再問
-  const pending = run ? caseById(run.caseId) : null;
+  const pending = run ? metaById(run.caseId) : null;
   const stage = useRef<StageHandle | null>(null), talk = useRef<TalkHandle>(null), speaker = useRef<Who | null>(null), bubble = useRef<HTMLDivElement>(null);
   const open = QUESTS.filter((q) => unlocked(q, save));
   // 終章走到哪裡：值班夜還沒走、燈塔那一張還沒接
-  const ending = caseById(FINALE_ID), nightNew = finaleOpen(save) && !nightDone(save), towerNew = towerOpen(save) && !finaleDone(save);
+  const ending = metaById(FINALE_ID), nightNew = finaleOpen(save) && !nightDone(save), towerNew = towerOpen(save) && !finaleDone(save);
+  const hasDrill = CATALOG.some((c) => !!save.cases[c.id] || save.trials.some((t) => t.caseId === c.id) || (save.plays ?? []).some((p) => p.caseId === c.id));
+  const openReading = (id: string) => { const hit = cachedCase(id); if (hit) setReading(hit); else void loadCase(id).then(setReading); };
+  const openRedo = (id: string, kind: 'review' | 'daily') => { const hit = cachedCase(id); if (hit) setRedo({ c: hit, kind }); else void loadCase(id).then((c) => setRedo({ c, kind })); };
+  const openDraw = (id: string) => { const hit = cachedCase(id); if (hit) { setDrawn(hit); setDrawn2(null); } else void loadCase(id).then((c) => { setDrawn(c); setDrawn2(null); }); };
+  const openRelay = (id1: string, id2: string) => { void Promise.all([loadCase(id1), loadCase(id2)]).then(([c1, c2]) => { setDrawn(c1); setDrawn2(c2); }); };
   const fresh = open.find((q) => !save.cases[q.caseId]) ?? (nightNew || towerNew ? true : undefined);
   const todo = nextStep(save, run ? { caseId: run.caseId, trial: !!run.trial, closed: run.session.closedAt !== null } : null), side = run ? null : sideStep(save);
   const go = (a: NextAction) => {
     if (a.kind === 'resume') onResume();
-    else if (a.kind === 'quest') { setIsle(a.island); setView(a.island); setReading(caseById(a.caseId)); }
+    else if (a.kind === 'quest') { setIsle(a.island); setView(a.island); void loadChapter(ISLANDS[a.island].chapter as ChapterKey); openReading(a.caseId); }
     else if (a.kind === 'night') onNight();
-    else if (a.kind === 'tower') setReading(ending);
+    else if (a.kind === 'tower') openReading(FINALE_ID);
     else if (a.kind === 'trial') setTrialSheet(true);
     else if (a.kind === 'tide') onTide(a.n);
     else setCodex(true);
@@ -232,17 +238,17 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
                 </div>
               ))}
               {COMPLAINTS.map((m) => {
-                const mine = QUESTS.filter((q) => caseById(q.caseId).complaint === m.id);
+                const mine = QUESTS.filter((q) => metaById(q.caseId).complaint === m.id);
                 if (!mine.length || islandOf({ complaint: m.id }) !== isle) return null;
                 const seen = mine.some((q) => unlocked(q, save));
                 return (
                   <Fragment key={m.id}>
                     <div className="quest-head">{seen ? m.name + '的委託（' + mine.filter((q) => save.cases[q.caseId]).length + '／' + mine.length + '）' : '還沒送到的委託'}</div>
                     {mine.map((q) => {
-                      const c = caseById(q.caseId), res = save.cases[c.id];
+                      const c = metaById(q.caseId), res = save.cases[c.id];
                       if (!unlocked(q, save)) return <div key={c.id} className="quest paper locked" aria-disabled="true"><b>？？？</b><span>{q.chapter > 1 && !seen ? CHAPTERS[q.chapter - 1] + '走完之後才會送到' : '完成上一張委託之後才會送到'}</span><em>還沒出現</em></div>;
                       return (
-                        <button key={c.id} type="button" className={'quest paper' + (res ? '' : ' hint')} onClick={() => { sfx.page(); setReading(c); }}>
+                        <button key={c.id} type="button" className={'quest paper' + (res ? '' : ' hint')} onClick={() => { sfx.page(); openReading(c.id); }}>
                           <i className="seal" aria-hidden="true" />
                           <b>{questName(c, !!res)}</b>
                           <span>{res ? c.patient.name + '｜' : ''}{c.complaintName}{placeOf(c.scene) === 'dock' ? '｜出診' : ''}</span>
@@ -275,25 +281,25 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
                 {pending && run && run.session.closedAt === null && <button type="button" className="skip" onClick={() => { sfx.miss(); onDropRun(); }}>{run.trial ? '不考了，放掉這一場' : '不接了，放掉這一張'}</button>}
               </div>
               <TodayCard save={save} trials={trialOpen(save)} sprint={sprint} daily={daily} dailyOk={dailyOk} due={due} soon={soon}
-                onDaily={() => setRedo({ c: daily, kind: 'daily' })}
-                onDraw={() => { if (!drawn) setDrawn(pickSprint(save, Math.random())); setTrialSheet(true); }}
-                onReview={(r) => { const c = caseById(r.caseId); if (r.trial) setRedo({ c, kind: 'review' }); else setReading(c); }} />
+                onDaily={() => openRedo(daily.id, 'daily')}
+                onDraw={() => { if (!drawn) openDraw(pickSprint(save, Math.random()).id); setTrialSheet(true); }}
+                onReview={(r) => { if (r.trial) openRedo(r.caseId, 'review'); else openReading(r.caseId); }} />
               {side && <div className="side"><span>{side.text}</span><button type="button" className="pick" onClick={() => { sfx.page(); go(side.action); }}>{side.button}</button></div>}
               <div className="map-help">
                 <p><b>地圖：一座島一種症狀。</b>島名是故事裡的地名，底下寫的是那裡的病人來看什麼（例如「胸痛 1/4」）。點有名字的島，看那裡的委託。</p>
                 <button type="button" className="pick" onClick={() => { sfx.page(); setFilm(true); }}>看前導片（60 秒）</button>
               </div>
-              <SeaChart isles={isles} picked={boat} boat={boat} home={finaleDone(save)} onPick={(id) => { setIsle(id); setView(id); }} />
+              <SeaChart isles={isles} picked={boat} boat={boat} home={finaleDone(save)} onPick={(id) => { setIsle(id); setView(id); void loadChapter(ISLANDS[id].chapter as ChapterKey); }} />
               {finaleOpen(save) && <>
                 <div className="quest-head">終章　大霧值班夜</div>
                 <button type="button" className={'quest paper' + (nightNew ? ' hint' : '')} onClick={() => { sfx.page(); onNight(); }}><i className="seal" aria-hidden="true" /><b>值班夜</b><span>門口同時有兩三位：先看誰、怎麼交代、什麼時候回頭</span><em>{nightDone(save) ? '走過了・可以再走' : '今晚'}</em></button>
-                {towerOpen(save) && <button type="button" className={'quest paper' + (towerNew ? ' hint' : '')} onClick={() => { sfx.page(); setReading(ending); }}><i className="seal" aria-hidden="true" /><b>{questName(ending, !!save.cases[FINALE_ID])}</b><span>{save.cases[FINALE_ID] ? ending.patient.name + '｜' : ''}{ending.complaintName}｜燈塔</span><em>{save.cases[FINALE_ID] ? '最佳 ' + save.cases[FINALE_ID].best + ' 分・' + SAFETY_LABEL[save.cases[FINALE_ID].safety] : '最後一張'}</em></button>}
+                {towerOpen(save) && <button type="button" className={'quest paper' + (towerNew ? ' hint' : '')} onClick={() => { sfx.page(); openReading(FINALE_ID); }}><i className="seal" aria-hidden="true" /><b>{questName(ending, !!save.cases[FINALE_ID])}</b><span>{save.cases[FINALE_ID] ? ending.patient.name + '｜' : ''}{ending.complaintName}｜燈塔</span><em>{save.cases[FINALE_ID] ? '最佳 ' + save.cases[FINALE_ID].best + ' 分・' + SAFETY_LABEL[save.cases[FINALE_ID].safety] : '最後一張'}</em></button>}
               </>}
-              {(trialOpen(save) || drillCases(save).length > 0) && <>
+              {(trialOpen(save) || hasDrill) && <>
                 <div className="quest-head">練習{exam ? '・' + exam : ''}</div>
                 {trialOpen(save) && <button type="button" className="quest paper" onClick={() => { sfx.page(); setTrialSheet(true); }}><i className="seal" aria-hidden="true" /><b>試弓・連戰</b><span>抽一位病人，15 分鐘、沒有提示；或兩站連著考</span><em>{save.trials.length ? '最高 ' + Math.max(...save.trials.map((t) => t.score)) + ' 分・考過 ' + save.trials.length + ' 次' : '還沒考過'}</em></button>}
-                {drillCases(save).length > 0 && <button type="button" className="quest paper" onClick={() => { sfx.page(); setDrill(true); }}><i className="seal" aria-hidden="true" /><b>刻意練習</b><span>線索解讀・問題摘要・回報的評估，一次只練一個環節</span><em>不計分</em></button>}
-                <button type="button" className="quest paper" onClick={() => { sfx.page(); openNotes(); }}><i className="seal" aria-hidden="true" /><b>考前速記頁</b><span>十二種主訴的鑑別方向、重點評估、陷阱和教學重點</span><em>可列印</em></button>
+                {hasDrill && <button type="button" className="quest paper" onClick={() => { sfx.page(); setDrill(true); }}><i className="seal" aria-hidden="true" /><b>刻意練習</b><span>線索解讀・問題摘要・回報的評估，一次只練一個環節</span><em>不計分</em></button>}
+                <button type="button" className="quest paper" onClick={() => { sfx.page(); location.hash = '#notes'; }}><i className="seal" aria-hidden="true" /><b>考前速記頁</b><span>十二種主訴的鑑別方向、重點評估、陷阱和教學重點</span><em>可列印</em></button>
               </>}
               {finaleDone(save) && <><div className="quest-head">十二斧之試</div><div className="paper axes-card"><Axes save={save} /></div></>}
               {CANTOS.filter((k) => !k.island && cantoOpen(k.id, save)).map((k) => (
@@ -333,7 +339,7 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
           <ul>
             <li>下面一排是順序：開場 → 主訴 → 病史 → 系統回顧 → 評估 → 診斷 → 檢查。前面的隨時可以回去補；後面的要做完前一段才會打開。</li>
             <li>畫面上的四盞燈，是這個主訴的四個鑑別診斷。問到或檢查到重要的線索，遊戲會停下來問你：這條線索讓哪一個診斷更像，或是比較不像。答對了，那一盞燈會變亮或變暗。</li>
-            <li>「穩定度」是病人現在的狀況，會跟著時間和你做的事變化。「未釐清」是離診斷還有多遠：線索判斷對了，數字就往下掉，畫面上的霧也會散一點。</li>
+            <li>「穩定度」量過生命徵象之後才會顯示，會跟著時間和你做的事變化。「未釐清」是離診斷還有多遠：線索判斷對了，數字就往下掉，畫面上的霧也會散一點。</li>
             <li>時間只在你做事（問一題、做一項檢查）的時候走。看字、想事情、下診斷都不算時間。</li>
             <li>病人等不了的時候，按「緊急通報」（敲值班鐘），醫師會馬上過來；病人穩定就不用按，照順序做到最後再「向醫師回報」。不知道下一步的時候，按「要提示」，孟拓會告訴你。</li>
             <li>一張委託大約 10 到 12 分鐘。</li>
@@ -347,13 +353,13 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
           // 連戰：抽兩位不同主訴的病人
           sfx.page(); const a = pickTrial(save, Math.random()); let b = pickTrial(save, Math.random());
           for (let i = 0; i < 50 && b.complaint === a.complaint; i++) b = pickTrial(save, Math.random());
-          setDrawn(a); setDrawn2(b);
-        }}>連戰：兩站</button><button type="button" className="act demo" onClick={() => { sfx.page(); setDrawn(pickTrial(save, Math.random())); setDrawn2(null); }}>抽題</button></div>}>
+          openRelay(a.id, b.id);
+        }}>連戰：兩站</button><button type="button" className="act demo" onClick={() => { sfx.page(); openDraw(pickTrial(save, Math.random()).id); }}>抽題</button></div>}>
           <p>照甄審口試的條件，完整走一次。</p>
           <ul>
-            <li><b>用抽的。</b>四十八位病人都可能出，包括你還沒遇過的。抽了就不能重抽。</li>
+            <li><b>用抽的。</b>{finaleDone(save) ? '四十九位病人都可能出（包含終章的不典型變體），抽了就不能重抽。' : '四十八位病人都可能出，包括你還沒遇過的。抽了就不能重抽。'}</li>
             <li><b>站內 15 分鐘，照真的時間倒數。</b>看字、想事情的時間也算。剩 3 分鐘會提醒；時間到，手上有什麼就交什麼。</li>
-            <li><b>沒有提示。</b>孟拓不在；線索判讀得對不對，當下不會告訴你；劫影和四盞燈都收起來。</li>
+            <li><b>沒有提示。</b>孟拓不在；線索判讀得對不對，當下不會告訴你；劫影、四盞燈和穩定度都收起來。</li>
             <li><b>交卷之後才有成績和回顧。</b>{TRIAL_PASS} 分及格（115 年度甄審的規定）。</li>
             <li>不會寫進圖鑑，也不算完成委託。之後在委託板遇到同一位病人，會覺得眼熟，這沒有關係。</li>
             <li><b>連戰。</b>兩站連著考，不同主訴、中間不休息；回顧等兩站都考完再一起看。練的是換站之後馬上切換。</li>
@@ -362,7 +368,7 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
           <p className="dim">遊戲的分數是訓練用的，不代表正式甄審的成績。病例依文獻與臨床指引撰寫，僅供練習，不能取代臨床判斷。</p>
           {save.trials.length > 0 && <>
             <h3>考過的</h3>
-            <ul className="path">{save.trials.slice(0, 6).map((t) => <li key={t.at} className={t.score >= TRIAL_PASS ? 'up' : 'down'}><b>{new Date(t.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}</b>　{caseById(t.caseId).patient.name}（{caseById(t.caseId).complaintName}）：{t.score} 分，{t.timeUp ? '時間到' : '用了 ' + Math.floor(t.seconds / 60) + ' 分'}</li>)}</ul>
+            <ul className="path">{save.trials.slice(0, 6).map((t) => <li key={t.at} className={t.score >= TRIAL_PASS ? 'up' : 'down'}><b>{new Date(t.at).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })}</b>　{metaById(t.caseId).patient.name}（{metaById(t.caseId).complaintName}）：{t.score} 分，{t.timeUp ? '時間到' : '用了 ' + Math.floor(t.seconds / 60) + ' 分'}</li>)}</ul>
           </>}
         </Sheet>
       )}
@@ -377,7 +383,7 @@ export function Hall({ save, run, onHome, onHero, onBeatSeen, onStart, onTrial, 
           <TrialBrief c={redo.c} />
         </Sheet>
       )}
-      {drill && <DrillSheet save={save} onClose={() => setDrill(false)} />}
+      {drill && <Suspense fallback={<Sheet title="刻意練習" onClose={() => setDrill(false)}><p className="dim">載入中……</p></Sheet>}><DrillSheet save={save} onClose={() => setDrill(false)} /></Suspense>}
       {settings && <Settings save={save} onImport={onImport} onReset={onReset} onReplayIntro={() => { setSettings(false); setBeat(BEATS[0]); setStep(0); }} onClose={() => setSettings(false)} />}
       {statsBuilt && consent === 'ask' && !later && !beat && save.hero !== null && !settings && !reading && !codex && (
         <Sheet title="先問你一件事" onClose={() => setLater(true)} footer={<div className="two"><button type="button" className="act" onClick={() => { sfx.tap(); setConsent('no'); }}>不要回傳</button><button type="button" className="act demo" onClick={() => { sfx.done(); setConsent('yes'); }}>可以回傳</button></div>}>

@@ -1,7 +1,7 @@
 // 史書的一段：一張插圖慢慢推近，字卡一句一句出現；點一下看下一句。可以跳過，圖鑑「史詩」裡可以重看。
 // 故事插圖還沒畫之前，先借現有的圖：長老那一段用長老，其他用那一劫的劫影。
 import { useEffect, useRef, useState } from 'react';
-import { COMPLAINTS } from '../data/index.ts';
+import { COMPLAINTS } from '../data/complaints.ts';
 import { ELDERS } from '../data/islands.ts';
 import { CANTOS, PERILS } from '../data/odyssey.ts';
 import { TALES, TALE_ELDER, TALE_PARTS } from '../data/tales.ts';

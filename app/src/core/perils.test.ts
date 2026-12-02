@@ -47,6 +47,16 @@ test('故意掉進陷阱：每一位都被困住，也說得出是哪一個動�
   }
 });
 
+test('斯庫拉之劫（腹痛）：問了六題卻漏掉「會傳到哪」或沒做腹部觸診，一樣被困住', () => {
+  const c = CASES.find((x) => x.complaint === 'abdomen')!, good = run(c, idealActions(c));
+  const missRad = perilOf(c, { ...good, asked: good.asked.filter((id) => id !== 'q-radiate') })!;
+  assert.equal(missRad.trapped, true);
+  assert.ok(missRad.why.includes('會傳到哪'));
+  const missAbd = perilOf(c, { ...good, examined: good.examined.filter((k) => !['x-abd-light', 'x-abd-deep', 'x-abd-sign'].includes(k.id)) })!;
+  assert.equal(missAbd.trapped, true);
+  assert.ok(missAbd.why.includes('腹部觸診'));
+});
+
 test('劫的名字不會跑進病室：病例的文字裡沒有任何一劫的名字', () => {
   const names = Object.values(PERILS).map((p) => p.name.replace('之劫', ''));
   for (const c of CASES) {

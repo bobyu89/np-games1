@@ -15,8 +15,11 @@ const RULES: Record<string, (c: CaseDef, s: Session) => string | null> = {
   'chest-pain': (_c, s) => (!s.board.likely ? '這一場沒有下診斷。' : s.board.exclude.length ? null : '下診斷的時候，「還要排除」一個都沒有選。'),
   dyspnea: (c, s) => (!s.report ? '這一場沒有向醫師回報，也就沒有說出你要哪些處置。' : badRequest(c, s) ? '回報的時候，你提了一項這位病人不該要的處置。' : null),
   abdomen: (c, s) => {
-    const all = c.questions.filter((q) => q.group === 'cc').length, need = Math.min(6, all), got = askedIn(c, s, 'cc');
-    return got >= need ? null : '主訴的細節只問了 ' + got + ' 題（至少要 ' + need + ' 題）：痛從哪裡開始、怎麼變，還沒問完。';
+    const need = ['q-onset', 'q-location', 'q-assoc', 'q-factors', 'q-radiate'];
+    const miss = need.filter((id) => c.questions.some((q) => q.id === id) && !s.asked.includes(id)).map((id) => c.questions.find((q) => q.id === id)!.label);
+    if (miss.length) return '只盯著痛的那一點，還沒有問出痛的來龍去脈（漏了：' + miss.join('、') + '）。';
+    const abd = s.examined.some((k) => ['x-abd-light', 'x-abd-deep', 'x-abd-sign'].includes(k.id));
+    return abd ? null : '只聽他說痛在哪裡，沒有親手做腹部觸診或特殊徵象。';
   },
   fever: (c, s) => (badRequest(c, s) ? '回報的時候，你提了一項還沒有根據、或對這位病人不對的處置。' : !s.ordered.length ? '這一場沒有提出任何檢查，就結案了。' : null),
   headache: (c, s) => {

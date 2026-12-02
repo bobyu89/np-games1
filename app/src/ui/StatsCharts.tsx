@@ -2,7 +2,8 @@
 // 不用圖表套件：SVG 自己畫，滑過去有數字，每一張圖底下都可以攤開看表格。
 // 顏色（四色）用 dataviz 的驗證腳本在 #fffaf0 底上檢查過：亮度、彩度、色盲分辨、對比都過。順序固定，不會因為篩選換色。
 import { useState, type ReactNode } from 'react';
-import { CASES, COMPLAINTS, FINALE_ID } from '../data/index.ts';
+import { CATALOG, FINALE_ID } from '../data/catalog.ts';
+import { COMPLAINTS } from '../data/complaints.ts';
 
 export const SERIES = ['#00897a', '#b4532b', '#5b62b0', '#9a7410'] as const;
 const SURFACE = '#fffaf0', GRID = '#e2d5b3', AXIS = '#6a6352';
@@ -89,10 +90,10 @@ interface CaseCell { case_id: string; dones: number; found: number }
 /** 熱圖：每個主訴一列，同一個主訴的四位病人各一格，顏色是診斷正確的比例（一個色相，淺到深）。不到 3 場的格子畫斜線，不給顏色 */
 export function CaseHeatmap({ cases }: { cases: CaseCell[] }) {
   const of = (id: string) => cases.find((c) => c.case_id === id);
-  const rows = COMPLAINTS.map((m) => ({ m, ids: CASES.filter((c) => c.complaint === m.id && c.id !== FINALE_ID).map((c) => c.id) }));
+  const rows = COMPLAINTS.map((m) => ({ m, ids: CATALOG.filter((c) => c.complaint === m.id && c.id !== FINALE_ID).map((c) => c.id) }));
   const cols = Math.max(...rows.map((r) => r.ids.length));
   const cell = (id: string) => {
-    const c = of(id), rate = c && c.dones >= 3 ? c.found / c.dones : null, name = CASES.find((k) => k.id === id)!.patient.name;
+    const c = of(id), rate = c && c.dones >= 3 ? c.found / c.dones : null, name = CATALOG.find((k) => k.id === id)!.patient.name;
     const tip = name + '（' + id + '）：' + (c ? c.found + '／' + c.dones + ' 場診斷正確' : '還沒有人結案');
     if (rate === null) return <td key={id} className="hm none" title={tip}><span>{name}</span><small>{c ? c.dones + ' 場' : '—'}</small></td>;
     return <td key={id} className={'hm' + (rate >= 0.6 ? ' dark' : '')} style={{ background: `color-mix(in srgb, ${SERIES[0]} ${Math.round(12 + rate * 88)}%, ${SURFACE})` }} title={tip}><span>{name}</span><small>{pctText(rate)}・{c!.dones} 場</small></td>;

@@ -126,3 +126,53 @@ test('速記頁：用到才下載，十二種主訴都在', async () => {
   assert.deepEqual(errorsOf(p), []);
   await p.close();
 });
+
+test('試弓防劇透：不顯示穩定度條、選錯線索不洩漏標準答案、交卷確認不提醒緊急通報', async () => {
+  const p = await open(saveWith());
+  // 2026-11-27 的今日之劫是林秋（c01a，不穩定、需要緊急通報）
+  await p.locator('.today-card').getByRole('button', { name: '閱題' }).click();
+  for (let i = 0; i < 20 && !(await p.locator('.sheet h2').count()); i++) { await p.clock.runFor(100); await p.waitForTimeout(50); }
+  await p.getByRole('button', { name: '進場，開始倒數' }).click();
+  await p.clock.runFor(600);
+  // 1. 試弓不顯示穩定度條（連量完生命徵象也不顯示）
+  assert.equal(await p.locator('.stab').count(), 0);
+  await p.locator('.vitals').click();
+  await p.clock.runFor(400);
+  assert.equal(await p.locator('.stab').count(), 0);
+  // 2. 問主訴「何時開始」拿到線索，故意選「比較不像」＋「肌肉骨骼」（標準答案是「更像」＋「心因性」）
+  await p.getByRole('tab', { name: '主訴' }).click();
+  await p.clock.runFor(200);
+  await p.getByRole('button', { name: '何時開始' }).click();
+  await p.clock.runFor(400);
+  await p.locator('.ask-read').getByRole('button', { name: /比較不像/ }).click();
+  await p.locator('.ask-read').getByRole('button', { name: /肌肉骨骼/ }).click();
+  await p.clock.runFor(400);
+  // 打開「線索」：只看到自己選的「－肌」，不能出現標準答案「＋心」
+  await p.locator('.foot').getByRole('button', { name: /^線索/ }).click();
+  await p.clock.runFor(300);
+  const clueText = await p.locator('.sheet').innerText();
+  assert.ok(clueText.includes('－肌'), '應顯示考生自己記的方向和診斷：' + clueText);
+  assert.ok(!clueText.includes('＋心'), '不能洩漏標準答案：' + clueText);
+  await p.locator('.sheet .x').click();
+  // 3. 進到檢查階段按「提交摘要，交卷」：確認視窗不應該提醒「還沒有緊急通報醫師」
+  await p.getByRole('tab', { name: '評估' }).click();
+  await p.getByRole('button', { name: '開始評估' }).click();
+  await p.getByRole('tab', { name: '診斷' }).click();
+  await p.getByRole('button', { name: '去下診斷' }).click();
+  await p.getByRole('button', { name: '下診斷' }).click();
+  await p.getByRole('button', { name: '跳過，直接選' }).click();
+  // 推理板上也只顯示在「肌肉骨骼」底下，不顯示在「心因性」底下
+  const cardiacText = await p.locator('.hyp', { hasText: '心因性' }).innerText();
+  const mskText = await p.locator('.hyp', { hasText: '肌肉骨骼' }).innerText();
+  assert.ok(cardiacText.includes('還沒有線索談到它'), '心因性不該偷亮標準答案：' + cardiacText);
+  assert.ok(mskText.includes('－ '), '肌肉骨骼應顯示考生自己記的線索：' + mskText);
+  await p.locator('.hyp', { hasText: '心因性' }).getByRole('button', { name: '最可能' }).click();
+  await p.getByRole('button', { name: '這是我的診斷' }).click();
+  await p.clock.runFor(300);
+  await p.getByRole('button', { name: '提交摘要，交卷' }).click();
+  await p.clock.runFor(300);
+  const confirmText = await p.locator('.sheet').innerText();
+  assert.ok(!confirmText.includes('緊急通報'), '交卷確認不能劇透需要緊急通報：' + confirmText);
+  assert.deepEqual(errorsOf(p), []);
+  await p.close();
+});
