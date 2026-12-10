@@ -12,6 +12,7 @@
 //   2026-11-28 起的圖卡是第二版（v2）：底圖是 social/art/base.jpg（作者用 ChatGPT 生成、挑過的），字疊在紙卡上，劫影用 app/public/art/shadows 的插圖。
 // 需要 playwright（不在專案的相依套件裡，要另外裝）：圖是用遊戲自己的畫（app/src/art）在瀏覽器裡畫出來再截下來的。
 // 改了第一天、病例的閱題卡或版型，就重跑一次，把產生的檔一起提交。
+// 2026-12-10 起日程照發文計畫 v4，由 social/tales.mjs 從這支產生的結果再重排、插進史書。這支不要再直接跑（會排回一天一則）。
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

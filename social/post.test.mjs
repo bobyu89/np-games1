@@ -5,13 +5,21 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { alreadyPosted, checkToken, headOf, lastDate, main, pick, pickId, taipeiDate } from './post.mjs';
+import { TALES } from '../app/src/data/tales.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const schedule = JSON.parse(readFileSync(join(here, 'schedule.json'), 'utf8'));
+const V4_FROM = '2026-12-10';
+const isCase = (d) => /^c\d/.test(d.id);
 
 test('日程：每日一案 01–10 照舊，接著歸航記一天一則、日期連續；每一則都放得進 Threads、不重複', () => {
   const daily = schedule.filter((d) => d.date).sort((x, y) => x.date.localeCompare(y.date));
-  daily.forEach((d, i) => { if (i) assert.equal(Date.parse(d.date) - Date.parse(daily[i - 1].date), 86_400_000, d.date + ' 沒有接著前一天'); });
+  // 2026-12-10 以前一天一則、日期連續；之後照發文計畫 v4（social/tales.mjs）：一週四天，病例和史書交錯，日期不重複
+  const before = daily.filter((d) => d.date <= V4_FROM), after = daily.filter((d) => d.date > V4_FROM);
+  before.forEach((d, i) => { if (i) assert.equal(Date.parse(d.date) - Date.parse(before[i - 1].date), 86_400_000, d.date + ' 沒有接著前一天'); });
+  assert.equal(new Set(daily.map((d) => d.date)).size, daily.length, '同一天排了兩則');
+  for (const d of after) assert.ok(![0, 3].includes(new Date(d.date + 'T00:00:00Z').getUTCDay()) || d.date < '2026-12-21', d.date + ' 是週三或週日（觀點、海巡的日子），不排自動發文');
+  after.forEach((d, i) => { if (i && isCase(d) && isCase(after[i - 1])) assert.notEqual(Date.parse(d.date) - Date.parse(after[i - 1].date), 86_400_000, d.date + ' 連兩天發病例'); });
   assert.equal(daily.filter((d) => !d.head).length, 10, '已經發過的每日一案是十則');
   const journey = daily.filter((d) => d.head?.startsWith('【歸航記'));
   assert.equal(journey[0].date, '2026-11-23');
@@ -30,6 +38,32 @@ test('日程：每日一案 01–10 照舊，接著歸航記一天一則、日�
     assert.ok(statSync(file).size < (d.video ? 1024 : 8) * 1024 * 1024, file + ' 太大');
   }
   assert.equal(new Set(schedule.map(headOf)).size, schedule.length, '每一則的開頭要不一樣，才認得出發過沒有');
+});
+
+test('史書（發文計畫 v4）：每一劫 起 在病例之前、合 在病例之後；只摘遊戲原文；承 不放講後果的那一張', () => {
+  const after = schedule.filter((d) => d.date > V4_FROM).sort((x, y) => x.date.localeCompare(y.date));
+  const tales = after.filter((d) => d.id.startsWith('tale-'));
+  assert.ok(tales.length > 0);
+  const byComplaint = Map.groupBy(after, (d) => d.complaint);
+  for (const [complaint, list] of byComplaint) {
+    const cases = list.filter(isCase), intro = list.find((d) => d.id.startsWith('peril-')), end = list.find((d) => /^tale-.*4$/.test(d.id));
+    assert.ok(end, complaint + ' 沒有收尾（合）');
+    if (intro) assert.ok(cases.every((c) => intro.date < c.date), complaint + ' 的起要在病例之前');
+    assert.ok(cases.every((c) => c.date < end.date), complaint + ' 的合要在最後一位病人之後');
+    if (intro) assert.match(intro.text, /史書・起（1／4）/);
+  }
+  for (const d of tales) {
+    const [, cid, ns] = d.id.match(/^tale-(.+)-(\d+)$/), segs = [...ns].map((n) => TALES[cid][Number(n) - 1]);
+    assert.ok(d.text.startsWith(d.head) && d.tag === '護理', d.id);
+    // 每一句都是遊戲裡的原文（不改字）
+    const all = new Set(Object.values(TALES).flat().flatMap((t) => t.cards.map((c) => c.text)));
+    const forms = (l) => [l, l.replace(/^「/, ''), l.replace(/」$/, ''), l.replace(/^「/, '').replace(/」$/, '')];
+    for (const line of d.text.split('\n')) {
+      const bare = forms(line).at(-1);
+      if (bare.length > 6 && segs.some((s) => s.cards.some((c) => c.text.includes(bare.slice(1, 7))))) assert.ok(forms(line).some((l) => all.has(l)), d.id + ' 改了原文：' + line);
+    }
+    if (ns === '2') { const last = segs[0].cards.at(-1).text; assert.ok(!d.text.includes(last), d.id + ' 放進了講後果的那一張：' + last); }
+  }
 });
 
 test('歸航記：拿掉口試倒數；公告沒有日期、附前導片，只能指定發', () => {
@@ -55,7 +89,7 @@ test('今天是哪一天照臺灣時間算；發過的不會再發', () => {
 });
 
 test('權杖的狀況：寫出哪一天過期；短期的、撐不到日程走完的要提醒；不能發文的直接停', () => {
-  const now = Date.parse('2026-11-13T12:00:00Z'), at = (iso) => Math.floor(Date.parse(iso) / 1000), last = schedule.at(-1).date;
+  const now = Date.parse('2026-11-13T12:00:00Z'), at = (iso) => Math.floor(Date.parse(iso) / 1000), last = '2027-01-11';   // 檢查的是判斷的規則，日程排到哪一天用固定的
   const scopes = ['threads_basic', 'threads_content_publish'];
   const long = checkToken({ issued_at: at('2026-11-13T11:00:00Z'), expires_at: at('2027-01-12T11:00:00Z'), scopes }, last, now);
   assert.deepEqual(long, ['權杖到 2027-01-12 過期（還有 59 天）。']);
