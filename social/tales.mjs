@@ -101,7 +101,7 @@ function tale(g, ns) {
   const id = 'tale-' + g.cid + '-' + ns.join('');
   const cards = ns[0] === 2 ? memoryCards(segs[0].cards) : segs.flatMap((s) => s.cards);
   const medal = ns[0] === 2 ? 'live/elder-' + TALE_ELDER[g.cid] + '.webp' : 'shadows/' + COMPLAINTS.find((x) => x.id === g.cid).shadow.look + '.webp';
-  return { entry: { date: null, id, head, name: perilName(g.cid) + '・' + part, complaint: g.intro?.complaint ?? g.cases[0].complaint, image: 'social/' + id + '.jpg', tag: TAG, text },
+  return { entry: { no: 0, date: null, id, head, name: perilName(g.cid) + '・' + part, complaint: g.intro?.complaint ?? g.cases[0].complaint, image: 'social/' + id + '.jpg', tag: TAG, text },
     card: { id, tag: label(g) + '・' + part, medal, stand: ns[0] === 2, cards, cid: g.cid } };
 }
 
