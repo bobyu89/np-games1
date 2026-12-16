@@ -1,8 +1,8 @@
 // 考前衝刺：口試前兩週，大廳多一張計畫卡。
 // 每天一場試弓（從你最弱的主訴抽）＋把到期的錯題複習做掉；試弓交卷之後，告訴你十二種主訴哪幾種最弱。
 // 全部從存檔裡「最近幾場」（plays）算，不加新的存檔欄位；口試的日期只寫在 exam.ts。
-import { CASES, COMPLAINTS, FINALE_ID } from '../data/index.ts';
-import type { CaseDef } from '../core/types.ts';
+import { CATALOG, FINALE_ID, type CaseMeta } from '../data/catalog.ts';
+import { COMPLAINTS } from '../data/complaints.ts';
 import { EXAM, daysLeft } from './exam.ts';
 import type { PlayRecord, Save } from './store.ts';
 import { dayKey, shift } from './streak.ts';
@@ -30,14 +30,14 @@ export interface Weak {
 /** 十二種主訴，最弱的在前面：完全沒碰過的 → 以前結案過、最近沒練的 → 掌握度低的。
  *  掌握度 = 診斷對的比例 50%、沒掉進陷阱的比例 30%、平均分數 20% */
 export function weakness(save: Pick<Save, 'plays'> & Partial<Pick<Save, 'cases'>>): Weak[] {
-  const byId = new Map(CASES.map((c) => [c.id, c.complaint]));
+  const byId = new Map(CATALOG.map((c) => [c.id, c.complaint]));
   const plays = save.plays ?? [];
   const rows = COMPLAINTS.map((m) => {
     const mine = plays.filter((p) => byId.get(p.caseId) === m.id).sort((a, b) => b.at - a.at).slice(0, RECENT);
     const n = mine.length, found = mine.filter((p) => p.found).length, trapped = mine.filter((p) => p.trapped === true).length;
     const score = n ? Math.round(mine.reduce((k, p) => k + p.score, 0) / n) : null;
     const mastery = n ? 0.5 * (found / n) + 0.3 * (1 - trapped / n) + 0.2 * (score! / 100) : null;
-    const before = CASES.filter((c) => c.complaint === m.id && save.cases?.[c.id]).length;
+    const before = CATALOG.filter((c) => c.complaint === m.id && save.cases?.[c.id]).length;
     return { complaint: m.id, name: m.name, n, found, trapped, score, mastery, before };
   });
   const tier = (w: Weak) => (w.mastery !== null ? 2 : w.before ? 1 : 0), order = (w: Weak) => COMPLAINTS.findIndex((m) => m.id === w.complaint);
@@ -54,12 +54,12 @@ export function whyWeak(w: Weak): string {
 }
 
 /** 衝刺用的抽題：從最弱的三種主訴裡抽一位。同一種主訴裡，沒遇過的先、不重複上一場。r 是 0 到 1 的亂數 */
-export function pickSprint(save: Pick<Save, 'plays' | 'cases' | 'trials'>, r: number): CaseDef {
+export function pickSprint(save: Pick<Save, 'plays' | 'cases' | 'trials'>, r: number): CaseMeta {
   const weak = weakness(save).slice(0, 3);
   const k = Math.min(2, Math.floor(Math.min(0.999999, Math.max(0, r)) * 3));
   const complaint = weak[k].complaint, last = save.trials[0]?.caseId;
-  const pool = CASES.filter((c) => c.complaint === complaint && c.id !== FINALE_ID);
-  const seen = (c: CaseDef) => !!save.cases[c.id] || save.trials.some((t) => t.caseId === c.id) || (save.plays ?? []).some((p) => p.caseId === c.id);
+  const pool = CATALOG.filter((c) => c.complaint === complaint && c.id !== FINALE_ID);
+  const seen = (c: CaseMeta) => !!save.cases[c.id] || save.trials.some((t) => t.caseId === c.id) || (save.plays ?? []).some((p) => p.caseId === c.id);
   const fresh = pool.filter((c) => !seen(c) && c.id !== last), rest = pool.filter((c) => c.id !== last);
   const from = fresh.length ? fresh : rest.length ? rest : pool;
   // 同一個 r 再拿來挑病人：先用掉選主訴的那一段，剩下的比例拿來挑

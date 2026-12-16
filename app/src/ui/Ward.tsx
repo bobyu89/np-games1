@@ -196,7 +196,8 @@ export function Ward({ c, tier, hero, elders = [], takeaway, coach, trial, doneL
     sfx.miss(); talk.current?.say([{ who: 'sys', text: session.phase === 3 ? '先下診斷，才會進到檢查。' : '照順序來：先把前面的做完。' }]);
   };
   const leftAsk = c.questions.length - session.asked.length, leftExam = c.exams.length - examsDone;
-  const missing = [!session.board.likely && '還沒有下診斷。', c.safety.some((r) => r.type === 'call') && session.calledAt === null && '還沒有緊急通報醫師。', session.dxAt !== null && !session.ordered.length && '還沒有提出任何檢查。',
+  // 只提醒所有病例共通的步驟，不偷看 c.safety（不然會提前劇透這一位是不是要緊急通報）
+  const missing = [!session.board.likely && '還沒有下診斷。', session.dxAt !== null && !session.ordered.length && '還沒有提出任何檢查。',
     !session.report && '還沒有向值班醫師回報。', !session.explained && '還沒有向' + who + '說明。', leftAsk > 0 && '問診還有 ' + leftAsk + ' 題沒問。', leftExam > 0 && '身體評估還有 ' + leftExam + ' 項沒做。'].filter(Boolean) as string[];
   const nextLines = session.phase === 1
     ? [...(['open', 'cc', 'hx', 'ros'] as const).map((g) => GROUP_NAME[g] + '：問了 ' + askedIn(g) + '／' + inGroup(g).length), '進到評估之後，想到還可以回來補問。']
@@ -215,7 +216,7 @@ export function Ward({ c, tier, hero, elders = [], takeaway, coach, trial, doneL
           <div className="veil" ref={veilTag} />
           <div className={'banner' + (banner.show ? ' show' : '') + (banner.bad ? ' bad' : '')} role="status">{banner.text}</div>
           {gain && <div key={gain.n} className={'gain' + (gain.key ? ' key' : '')}>＋ {gain.text}</div>}
-          <div className={'stab' + (stab < 40 ? ' low' : '')} aria-label={'穩定度 ' + stab}><span>穩定度</span><i><b style={{ width: stab + '%' }} /></i></div>
+          {!trial && v && <div className={'stab' + (stab < 40 ? ' low' : '')} aria-label={'穩定度 ' + stab}><span>穩定度</span><i><b style={{ width: stab + '%' }} /></i></div>}
         </Stage>
         {v ? (
           <button type="button" className={'vitals' + (stale && !closed ? ' stale' : '')} disabled={closed || !!reading || session.needCommit} onClick={() => act({ type: 'vitals' })} aria-label={'生命徵象：血壓 ' + v.v.bp + '、心跳 ' + v.v.hr + '、呼吸 ' + v.v.rr + '、血氧 ' + v.v.spo2 + '%。點一下重測'}>
@@ -308,10 +309,10 @@ export function Ward({ c, tier, hero, elders = [], takeaway, coach, trial, doneL
         </div>
       </div>
 
-      {sheet === 'board' && <BoardSheet c={c} s={session} onClose={() => setSheet(null)} onSave={(board) => { setSheet(null); act({ type: 'board', board }); }} />}
+      {sheet === 'board' && <BoardSheet c={c} s={session} trial={trial} onClose={() => setSheet(null)} onSave={(board) => { setSheet(null); act({ type: 'board', board }); }} />}
       {sheet === 'report' && <ReportSheet c={c} s={session} trial={trial} onClose={() => setSheet(null)} onSend={(a, r) => { setSheet(null); act({ type: 'report', a, r }); }} />}
       {sheet === 'explain' && <ExplainSheet c={c} s={session} trial={trial} onClose={() => setSheet(null)} onSend={(ids) => { setSheet(null); act({ type: 'explain', ids }); }} />}
-      {sheet === 'clues' && <CluesSheet c={c} s={session} onClose={() => setSheet(null)} />}
+      {sheet === 'clues' && <CluesSheet c={c} s={session} trial={trial} onClose={() => setSheet(null)} />}
       {sheet === 'ask' && <AskSheet elders={elders} left={session.tier >= 1 ? Math.max(0, HINT_LIMIT - session.hints) : null} onClose={() => setSheet(null)} onAsk={(by) => { setSheet(null); act(by ? { type: 'hint', by } : { type: 'hint' }); }} />}
       {sheet === 'confirm' && <ConfirmSheet title={trial ? '要交卷了嗎？' : '要結案了嗎？'} yes={trial ? '交卷' : '結案'} no="回去補" onNo={() => setSheet(null)} onYes={() => { setSheet(null); act({ type: 'close' }); }}
         lines={trial ? [...missing, '交卷之後就不能再補了。還剩 ' + mmss(left) + '。'] : missing.length ? ['孟拓：「提交之前再看一眼。」', ...missing, '結案之後就不能再補了。'] : ['孟拓：「該做的都做了。」', '提交之後會進到這一關的回顧。']} />}

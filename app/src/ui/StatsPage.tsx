@@ -1,7 +1,8 @@
 // 給管理者看的總表：網址後面加 #stats。要管理密碼；密碼只留在這個分頁，關掉就沒有了。
 // 數字來自 worker/ 那個端點。每一關的名字從病例檔補上，端點那邊只認得代號。
 import { useEffect, useState } from 'react';
-import { CASES } from '../data/index.ts';
+import { CATALOG } from '../data/catalog.ts';
+import { COMPLAINTS } from '../data/complaints.ts';
 import { STATS_URL, statsBuilt } from './stats.ts';
 import { Bars, CaseHeatmap, LineChart, SERIES } from './StatsCharts.tsx';
 
@@ -36,7 +37,7 @@ const PHASE = ['問診', '評估', '診斷', '檢查'];
 const RANGES: [string, string][] = [['7', '最近 7 天'], ['30', '最近 30 天'], ['90', '最近 90 天'], ['', '全部']];
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) + '%' : '—');
 const mins = (s: number | null) => (s === null ? '—' : Math.round(s / 60) + ' 分');
-const nameOf = (id: string) => { const c = CASES.find((k) => k.id === id); return c ? c.patient.name + '｜' + c.complaintName + '・' + (c.forms.find((f) => f.id === c.answer.truth)?.name ?? '') : id; };
+const nameOf = (id: string) => { const c = CATALOG.find((k) => k.id === id); return c ? c.patient.name + '｜' + c.complaintName + '・' + (COMPLAINTS.find((m) => m.id === c.complaint)?.forms.find((f) => f.id === c.answer.truth)?.name ?? '') : id; };
 
 export function StatsPage({ onClose }: { onClose(): void }) {
   const [key, setKey] = useState(() => { try { return sessionStorage.getItem('mist-guild.admin') ?? ''; } catch { return ''; } });

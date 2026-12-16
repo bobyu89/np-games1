@@ -3,7 +3,7 @@
 // 裝置上的那一份永遠是主要的：遊戲只讀裝置上的進度，雲端連不到也不影響。
 // 同步的做法是「兩邊併起來」（backup.ts 的 mergeSaves）：每個病例留比較好的那一次，所以不會互相蓋掉。
 // 後端在同一個網址的 api/ 底下（worker/）。放在沒有後端的地方（別的靜態主機、離線），這個檔什麼都不做。
-import { CASES } from '../data/index.ts';
+import { loadAllCases } from '../data/loader.ts';
 import { mergeSaves, packSave, readBackup, sameSave } from './backup.ts';
 import type { Save } from './store.ts';
 
@@ -80,7 +80,7 @@ export function syncNow(): Promise<void> {
       const cloud = (await res.json()) as { save: string | null; at: number | null };
       let merged = getSave(), upload = true, behind = false;
       if (cloud.save) {
-        const r = readBackup(cloud.save, CASES);
+        const r = readBackup(cloud.save, await loadAllCases());
         // 雲端那一份這一版讀不了，或是裡面有這一版不認得的病例：是比較新的遊戲存的。這一台只下載、不上傳，免得把新的蓋掉
         if (!r.ok) { set({ sync: 'old' }); return; }
         behind = r.dropped > 0;

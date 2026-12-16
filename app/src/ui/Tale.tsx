@@ -2,7 +2,7 @@
 // 有史書插圖的段落（data/tale-art.ts）：幾張圖照字卡的進度平均分配，跟著換、淡入淡出。
 // 還沒畫的段落先借現有的圖：長老那一段用長老，其他用那一劫的劫影。
 import { useEffect, useRef, useState } from 'react';
-import { COMPLAINTS } from '../data/index.ts';
+import { COMPLAINTS } from '../data/complaints.ts';
 import { ELDERS } from '../data/islands.ts';
 import { CANTOS, PERILS } from '../data/odyssey.ts';
 import { TALES, TALE_ELDER, TALE_PARTS } from '../data/tales.ts';

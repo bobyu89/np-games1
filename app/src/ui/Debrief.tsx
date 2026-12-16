@@ -152,13 +152,17 @@ export function Debrief({ gains, relay, weak, c, session, seconds, hero = null, 
                 <p className="dim">這一題不計分。</p>
               </div>
             )}
-            {!trial && (
-              <div className="leaf">
-                <b>{me.name}的盲點：{me.blind}</b>
-                <p>{me.ask}</p>
-                <p className="dim">想一想就好，不用作答，不計分。</p>
-              </div>
-            )}
+            {!trial && (() => {
+              const hit = !!pr && me.perils.includes(c.complaint);
+              return (
+                <div className={'leaf' + (hit && pr.trapped ? ' trapped' : '')}>
+                  <b>{me.name}的盲點：{me.blind}</b>
+                  {hit && <p className={pr.trapped ? 'down' : 'up'}>{pr.trapped ? '「' + pr.peril.name + '」正好撞上' + me.name + '的盲點。' : '「' + pr.peril.name + '」最容易撞上' + me.name + '的盲點，這一次你守住了。'}</p>}
+                  <p>{me.ask}</p>
+                  <p className="dim">想一想就好，不用作答，不計分。</p>
+                </div>
+              );
+            })()}
             {echo && (echo.got
               ? <div className="leaf"><b>{echo.before ? '歸鄉的消息' : '歸鄉的消息（新的）'}</b><p>{echo.text}</p></div>
               : <div className="leaf"><b>歸鄉的消息</b><p className="dim">這一次，{c.patient.name}由公會的前輩接手安頓。重接這一張，診斷對、也回應{c.patient.pronoun}擔心的事，才會收到{c.patient.pronoun}的近況。</p></div>)}

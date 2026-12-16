@@ -70,6 +70,12 @@ export function lights(c: CaseDef, s: Session): Record<string, number> {
   return out;
 }
 
+/** 畫面上看得到的線索解讀：試弓只照考生自己記下的方向和診斷顯示（不透露對錯、不看標準答案）；一般委託只顯示解讀對的，和明眼燈一致 */
+export function visibleReads(c: CaseDef, s: Session, trial = false): { clue: string; form: string; dir?: 1 | -1 }[] {
+  if (trial) return s.reads.map((r) => ({ clue: r.clue, form: r.form, dir: r.dir }));
+  return s.reads.filter((r) => r.ok).map((r) => ({ clue: r.clue, form: r.form, dir: r.dir ?? clueOf(c, r.clue).tell?.dir }));
+}
+
 const hit = (k: Clue, form: string) => [k.tell, ...(k.alsoOk ?? [])].some((t) => (t as Tell).form === form);
 const vitalsAfterChange = (s: Session) => s.worsenedAt === null || s.vitalsLog.some((t) => t >= s.worsenedAt!);
 
@@ -248,8 +254,9 @@ export function perform(c: CaseDef, prev: Session, a: Action): { session: Sessio
       if (!formOf(c, a.form)) return reject('沒有這個診斷。');
       if (s.tier >= 1 && a.dir === undefined) return reject('先決定這條線索是讓它更像，還是比較不像。');
       const k = clueOf(c, a.clue), formOk = hit(k, a.form), ok = formOk && (s.tier === 0 || a.dir === k.tell!.dir);
+      const dir = s.tier === 0 ? k.tell!.dir : a.dir!;
       s.pending = s.pending.slice(1);
-      s.reads = [...s.reads, { clue: a.clue, form: a.form, ok, t: s.time }];
+      s.reads = [...s.reads, { clue: a.clue, form: a.form, dir, ok, t: s.time }];
       note(x, 'read', a.clue, ok ? 'ok' : 'miss');
       x.ev.push({ type: 'read', id: a.clue, ok }, { type: 'say', who: 'mentor', text: (ok ? '對。' : formOk ? '診斷選對了，方向反了。' : '不是這一個。') + (k.why ?? '') });
       if (!s.pending.length && s.reads.length >= COMMIT_AFTER && !s.commits.length) {

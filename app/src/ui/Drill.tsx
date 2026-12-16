@@ -1,7 +1,9 @@
 // 刻意練習的那一張紙：選一種練習 → 一題一題做，每題馬上看回饋 → 最後看這一輪對了幾題。規則在 drill.ts。
-import { useState } from 'react';
-import type { Tell } from '../core/types.ts';
-import { DRILLS, buildDrill, drillCases, factsOf, readOk, stemOf, type DrillItem, type DrillKind } from './drill.ts';
+import { useEffect, useState } from 'react';
+import type { CaseDef, Tell } from '../core/types.ts';
+import { CATALOG } from '../data/catalog.ts';
+import { loadChapter } from '../data/loader.ts';
+import { DRILLS, buildDrillFrom, factsOf, readOk, seenIds, stemOf, type DrillItem, type DrillKind } from './drill-core.ts';
 import { Sheet } from './Sheets.tsx';
 import type { Save } from './store.ts';
 import { sfx } from './sound.ts';
@@ -11,11 +13,26 @@ type Answer = { ok: boolean; pick: string };
 
 export function DrillSheet({ save, onClose }: { save: Save; onClose(): void }) {
   const [kind, setKind] = useState<DrillKind | null>(null);
+  const [cases, setCases] = useState<CaseDef[] | null>(null);
   const [items, setItems] = useState<DrillItem[]>([]);
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
-  const start = (k: DrillKind) => { sfx.page(); setKind(k); setItems(buildDrill(k, save, Date.now())); setI(0); setAnswers([]); };
-  const pool = drillCases(save).length;
+  const seen = seenIds(save);
+  const poolMeta = CATALOG.filter((c) => seen.has(c.id));
+  useEffect(() => {
+    let live = true;
+    const chs = [...new Set(poolMeta.map((c) => c.chapter))];
+    void Promise.all(chs.map(loadChapter)).then((parts) => {
+      if (live) setCases(parts.flat().filter((c) => seen.has(c.id)));
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const start = (k: DrillKind) => {
+    if (!cases) return;
+    sfx.page(); setKind(k); setItems(buildDrillFrom(k, save, Date.now(), cases)); setI(0); setAnswers([]);
+  };
+  const pool = cases ? cases.length : 0;
   const done = kind !== null && answers.length === items.length && items.length > 0;
   const item = items[i], answered = answers[i];
   const answer = (a: Answer) => {

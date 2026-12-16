@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CASES, COMPLAINTS, FINALE_ID, caseById } from '../data/index.ts';
 import { C01A } from '../data/c01a.ts';
 import { resolveCase } from './module.ts';
-import { createSession, perform, stability, veil, lights, hintFor, COMMIT_AFTER, COST, HINT_LIMIT } from './engine.ts';
+import { createSession, perform, stability, veil, lights, visibleReads, hintFor, COMMIT_AFTER, COST, HINT_LIMIT } from './engine.ts';
 import { scoreSession, moments, takeaways, trajectory, harvest } from './scoring.ts';
 import { validateCase } from './validate.ts';
 import { idealActions, run, step } from './autoplay.ts';
@@ -510,10 +510,18 @@ test('提示只講你做過什麼，不看這位病人的答案', () => {
   }
 });
 
-test('判斷錯的線索，燈不動', () => {
+test('判斷錯的線索，燈不動；線索列表和推理板也不會洩漏標準答案', () => {
   const s = run(A, [ask('q-onset')], true);   // 第三個參數：解讀故意選錯
   assert.ok(s.reads.length > 0 && s.reads.every((r) => !r.ok));
   assert.ok(Object.values(lights(A, s)).every((v) => v === 0), '選錯了，設定好的那一盞不能照樣亮');
+  assert.deepEqual(visibleReads(A, s, false), [], '一般委託：選錯的線索不應該照標準答案顯示');
+  // 試弓（tier 1）：故意選錯診斷和反方向，畫面只顯示考生自己記的，不洩漏標準答案
+  let t = perform(A, createSession(A, 1), ask('q-onset')).session;
+  const clueId = t.pending[0], truth = A.clues.find((k) => k.id === clueId)!.tell!;
+  const wrongForm = A.forms.find((f) => f.id !== truth.form)!.id, wrongDir: 1 | -1 = truth.dir > 0 ? -1 : 1;
+  t = perform(A, t, { type: 'read', clue: clueId, form: wrongForm, dir: wrongDir }).session;
+  assert.deepEqual(visibleReads(A, t, true), [{ clue: clueId, form: wrongForm, dir: wrongDir }]);
+  assert.deepEqual(visibleReads(A, t, false), []);
 });
 
 test('回顧：時間點照順序；看得出想法有沒有跟著線索變', () => {

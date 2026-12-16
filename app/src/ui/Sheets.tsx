@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ISLANDS, elderOf } from '../data/islands.ts';
 import { shuffled } from '../core/order.ts';
+import { visibleReads } from '../core/engine.ts';
 import type { Board, CaseDef, Clue, Session } from '../core/types.ts';
 import { sfx } from './sound.ts';
 import { SPEAK_SECONDS, speakOn, speakSubscribe } from './speak.ts';
@@ -24,15 +25,21 @@ export function Sheet({ title, onClose, children, footer }: { title: string; onC
 const clueOf = (c: CaseDef, id: string) => c.clues.find((k) => k.id === id)!;
 const toggle = (list: string[], id: string, max = 99) => (list.includes(id) ? list.filter((k) => k !== id) : list.length >= max ? list : [...list, id]);
 const KIND: Record<Clue['kind'], string> = { pos: '有的', neg: '沒有的', info: '背景' };
-/** 解讀過的線索，後面標上它指向哪一盞燈 */
-const markOf = (c: CaseDef, s: Session, k: Clue) => (k.tell && s.reads.some((r) => r.clue === k.id) ? '　' + (k.tell.dir > 0 ? '＋' : '－') + c.forms.find((f) => f.id === k.tell!.form)!.mark : '');
+/** 解讀過的線索，後面標上它指向哪一盞燈（不看標準答案：試弓照考生自己記的，委託只標解讀對的） */
+function markOf(c: CaseDef, s: Session, k: Clue, trial: boolean): string {
+  const r = visibleReads(c, s, trial).find((x) => x.clue === k.id);
+  if (!r) return '';
+  const form = c.forms.find((f) => f.id === r.form);
+  if (!form) return '';
+  return '　' + (r.dir !== undefined ? (r.dir > 0 ? '＋' : '－') : '') + form.mark;
+}
 
 function Pick({ on, onClick, children, tone = '' }: { on: boolean; onClick(): void; children: ReactNode; tone?: string }) {
   return <button type="button" className={'pick ' + tone + (on ? ' on' : '')} aria-pressed={on} onClick={() => { sfx.tap(); onClick(); }}>{children}</button>;
 }
 
 /** 下診斷：一句問題摘要 → 最可能的診斷、還要排除的診斷。證據是你一路解讀下來的線索 */
-export function BoardSheet({ c, s, onSave, onClose }: { c: CaseDef; s: Session; onSave(b: Board): void; onClose(): void }) {
+export function BoardSheet({ c, s, trial = false, onSave, onClose }: { c: CaseDef; s: Session; trial?: boolean; onSave(b: Board): void; onClose(): void }) {
   const [b, setB] = useState<Board>(s.board);
   // 第一次下診斷：先不看四盞燈，自己寫（可以跳過）。之後回來改，就直接看選項
   const [writing, setWriting] = useState(!s.board.likely && !s.board.written);
@@ -55,7 +62,8 @@ export function BoardSheet({ c, s, onSave, onClose }: { c: CaseDef; s: Session; 
   }
   const unasked = c.questions.filter((q) => q.weight > 0 && !s.asked.includes(q.id)).map((q) => q.label);
   const unexamined = c.exams.filter((e) => !s.examined.some((k) => k.id === e.id)).map((e) => e.label);
-  const readsOf = (form: string) => s.reads.map((r) => ({ r, k: clueOf(c, r.clue) })).filter((x) => x.k.tell!.form === form);
+  const shown = visibleReads(c, s, trial);
+  const readsOf = (form: string) => shown.filter((r) => r.form === form).map((r) => ({ r, k: clueOf(c, r.clue) }));
   return (
     <Sheet title="下診斷" onClose={onClose} footer={<button type="button" className="act demo" disabled={!b.likely} onClick={() => onSave(b)}>{b.likely ? '這是我的診斷' : '先選一個最可能的'}</button>}>
       {written && <>
@@ -75,7 +83,7 @@ export function BoardSheet({ c, s, onSave, onClose }: { c: CaseDef; s: Session; 
             <span><i className="mark" aria-hidden="true">{f.mark}</i>{f.name}{hitForms.includes(f.id) && <small className="wrote">你寫到</small>}</span>
             <Pick tone="likely" on={b.likely === f.id} onClick={() => setB({ ...b, likely: b.likely === f.id ? null : f.id, exclude: b.exclude.filter((k) => k !== f.id) })}>最可能</Pick>
             <Pick tone="exclude" on={b.exclude.includes(f.id)} onClick={() => setB({ ...b, exclude: toggle(b.exclude, f.id, 3), likely: b.likely === f.id ? null : b.likely })}>要排除</Pick>
-            <ul>{readsOf(f.id).map(({ k }) => <li key={k.id} className={k.tell!.dir > 0 ? 'up' : 'down'}>{k.tell!.dir > 0 ? '＋' : '－'} {k.text}</li>)}{!readsOf(f.id).length && <li className="none">還沒有線索談到它</li>}</ul>
+            <ul>{readsOf(f.id).map(({ r, k }) => <li key={k.id} className={r.dir === undefined ? '' : r.dir > 0 ? 'up' : 'down'}>{r.dir === undefined ? '' : r.dir > 0 ? '＋ ' : '－ '}{k.text}</li>)}{!readsOf(f.id).length && <li className="none">還沒有線索談到它</li>}</ul>
           </div>
         ))}
       </div>
@@ -139,7 +147,7 @@ export function ExplainSheet({ c, s, onSend, onClose, trial = false }: { c: Case
 }
 
 /** 已知線索 */
-export function CluesSheet({ c, s, onClose }: { c: CaseDef; s: Session; onClose(): void }) {
+export function CluesSheet({ c, s, trial = false, onClose }: { c: CaseDef; s: Session; trial?: boolean; onClose(): void }) {
   const mine = s.clues.map((id) => clueOf(c, id));
   const ready = c.tests.filter((t) => t.result && (t.kind === 'record' ? s.log.some((l) => l.type === 'record' && l.id === t.id) : s.results.includes(t.id)));
   return (
@@ -147,7 +155,7 @@ export function CluesSheet({ c, s, onClose }: { c: CaseDef; s: Session; onClose(
       {!mine.length && <p className="dim">還沒有線索。</p>}
       {(['pos', 'neg', 'info'] as const).map((kind) => {
         const list = mine.filter((k) => k.kind === kind);
-        return list.length ? <div key={kind}><h3>{KIND[kind]}</h3><div className="chips wrap">{list.map((k) => <span key={k.id} className={'chip ' + kind + (k.key ? ' key' : '')}>{k.key ? '★ ' : ''}{k.text}{markOf(c, s, k)}</span>)}</div></div> : null;
+        return list.length ? <div key={kind}><h3>{KIND[kind]}</h3><div className="chips wrap">{list.map((k) => <span key={k.id} className={'chip ' + kind + (k.key ? ' key' : '')}>{k.key ? '★ ' : ''}{k.text}{markOf(c, s, k, trial)}</span>)}</div></div> : null;
       })}
       {ready.length > 0 && <><h3>資料和檢查結果</h3>{ready.map((t) => <p key={t.id} className="quote"><b>{t.label}</b>：{t.result}</p>)}</>}
     </Sheet>
