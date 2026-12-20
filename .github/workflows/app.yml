@@ -1,6 +1,5 @@
-# 每次推送都檢查一遍；合併到 main 之後，把遊戲和後端一起部署到 Cloudflare（同一個 Worker、同一個網址）。
-# 第一次要先在 GitHub 放 Cloudflare 的兩個 secret，不然部署那一步會失敗並說明缺什麼。說明在 worker/README.md。
-# social/ 也會觸發：Worker 每天早上發的「每日一案」，日程和發文的流程是部署當下那一份。
+# 每次推送都檢查一遍（包括用瀏覽器走一遍的 e2e）。
+# 部署不在這裡：合併到 main 之後，由 Cloudflare 的 Workers Builds 建置和部署，在 Cloudflare 儀表板看得到。設定在 worker/README.md。
 name: 霧脈公會
 
 on:
@@ -16,7 +15,7 @@ permissions:
 
 concurrency:
   group: app-${{ github.ref }}
-  # 分支上新的推送會取代舊的檢查；main 上不取消，免得部署做到一半被打斷
+  # 分支上新的推送會取代舊的檢查
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -87,75 +86,3 @@ jobs:
         run: npm test
       - name: 型別檢查
         run: npm run check
-
-  deploy:
-    name: 部署到 Cloudflare
-    needs: [check, worker]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      STATS_ADMIN_KEY: ${{ secrets.STATS_ADMIN_KEY }}
-      # 登入（選用）：哪一家的代號和密鑰都有放，那一家才會出現
-      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-      LINE_CHANNEL_ID: ${{ secrets.LINE_CHANNEL_ID }}
-      LINE_CHANNEL_SECRET: ${{ secrets.LINE_CHANNEL_SECRET }}
-      # Threads 的每日一案（選用）：有放，Worker 每天早上的定時器才會發；沒放，它醒來什麼都不做
-      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
-      WRANGLER_SEND_METRICS: 'false'
-    steps:
-      - name: 金鑰設定了沒
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::還沒有設定 CLOUDFLARE_API_TOKEN 和 CLOUDFLARE_ACCOUNT_ID 這兩個 secret，沒辦法部署。照 worker/README.md 設定好之後，到 Actions 重跑這個流程。"
-            exit 1
-          fi
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # 遊戲的版本號看的是最後一次動到 app/ 的提交，要有完整的歷史才找得到
-          # 原畫、參考圖、原型和說明文件（assets/、handoff/、prototypes/、docs/）都留在倉庫裡，但建置用不到：CI 只下載建置和檢查要用的資料夾（docs/review 是病例檢查要比對的）
-          sparse-checkout: |
-            app
-            worker
-            social
-            docs/review
-          filter: blob:none
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: |
-            app/package-lock.json
-            worker/package-lock.json
-      - name: 建置遊戲
-        working-directory: app
-        env:
-          # 匿名的使用統計：有設定看總表的密碼（STATS_ADMIN_KEY），遊戲才會詢問、回傳；沒有設定就完全不會
-          VITE_STATS_URL: ${{ secrets.STATS_ADMIN_KEY != '' && '/api' || '' }}
-        run: |
-          npm ci
-          npm run build
-      - name: 部署
-        working-directory: worker
-        run: |
-          npm ci
-          npx wrangler deploy | tee deploy.log
-          # 把有放的 secret 一次交給 Worker（沒放的不動）。內容不會印出來
-          node -e 'const o = {}; for (const [k, e] of [["ADMIN_KEY", "STATS_ADMIN_KEY"], ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_ID"], ["GOOGLE_CLIENT_SECRET", "GOOGLE_CLIENT_SECRET"], ["LINE_CHANNEL_ID", "LINE_CHANNEL_ID"], ["LINE_CHANNEL_SECRET", "LINE_CHANNEL_SECRET"], ["THREADS_ACCESS_TOKEN", "THREADS_ACCESS_TOKEN"]]) if (process.env[e]) o[k] = process.env[e]; process.stdout.write(JSON.stringify(o));' > "$RUNNER_TEMP/worker-secrets.json"
-          if [ "$(cat "$RUNNER_TEMP/worker-secrets.json")" != "{}" ]; then npx wrangler secret bulk "$RUNNER_TEMP/worker-secrets.json"; fi
-          rm -f "$RUNNER_TEMP/worker-secrets.json"
-          url=$(grep -o 'https://[A-Za-z0-9.-]*workers\.dev' deploy.log | head -n 1)
-          {
-            echo "### 部署好了"
-            echo
-            echo "網址：${url:-（在上面的紀錄裡找 workers.dev）}"
-            echo
-            if [ -n "$STATS_ADMIN_KEY" ]; then echo "匿名的使用統計：開著。總表在網址後面加 \`#stats\`。"; else echo "匿名的使用統計：關著（沒有設定 \`STATS_ADMIN_KEY\`）。"; fi
-            echo
-            if [ -n "$GOOGLE_CLIENT_ID" ] && [ -n "$GOOGLE_CLIENT_SECRET" ]; then echo "Google 登入：這一次有設定。回呼網址要在 Google 那邊登記：\`${url}/api/auth/google/callback\`"; else echo "Google 登入：這一次沒有設定（要 \`GOOGLE_CLIENT_ID\` 和 \`GOOGLE_CLIENT_SECRET\`）。"; fi
-            if [ -n "$THREADS_ACCESS_TOKEN" ]; then echo "Threads 每日一案：這一次有把權杖交給 Worker，每天臺灣時間早上 7:37 的定時器會發。"; else echo "Threads 每日一案：沒有設定 \`THREADS_ACCESS_TOKEN\`，定時器醒來什麼都不做。"; fi
-            if [ -n "$LINE_CHANNEL_ID" ] && [ -n "$LINE_CHANNEL_SECRET" ]; then echo "LINE 登入：這一次有設定。回呼網址要在 LINE 那邊登記：\`${url}/api/auth/line/callback\`"; else echo "LINE 登入：這一次沒有設定（要 \`LINE_CHANNEL_ID\` 和 \`LINE_CHANNEL_SECRET\`）。"; fi
-          } >> "$GITHUB_STEP_SUMMARY"
