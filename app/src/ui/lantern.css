@@ -7,13 +7,13 @@
 .studio[data-actor=jian]{--window-tint:#b3d5e2}
 .studio[data-actor=tong]{--window-tint:#80a6d9}
 .studio .room-back,.studio .rimlight,.studio .lamp-stage.vista,
-.studio .window-glint,.studio .lamp-stage canvas {
+.studio .window-glint,.studio .lamp-stage.vista canvas {
  position:absolute;inset:0;width:100%;height:100%;mask-image:none;z-index:auto;
 }
 .studio .room-back{background:50% 50%/cover no-repeat}
 .studio.set-entry .room-back{background-position:50% 94%}
 .studio .lamp-stage.vista:after{content:none}
-.studio .lamp-stage canvas{opacity:0;transition:opacity .22s}
+.studio .lamp-stage.vista canvas{opacity:0;transition:opacity .22s}
 .studio .window-glint path{fill:none;stroke:#fff6b8;stroke-width:2;filter:drop-shadow(0 0 4px #ffb62e)}
 .studio .rimlight{
  background:radial-gradient(ellipse at 52% 37%,transparent 32%,#33110929 69%,#1d161ff0 115%),

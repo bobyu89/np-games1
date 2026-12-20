@@ -333,6 +333,9 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
         const copy=document.querySelector('.spoken')!.getBoundingClientRect();
         return face.bottom<=copy.top||face.right<=copy.left;
       }));
+      // 窗外的 3D 畫面要墊在人物後面：疊在上面時，病人和孟拓都會被窗景蓋掉（打包後 CSS 的先後順序不一定）
+      assert.deepEqual(await p.locator('.studio .lamp-stage canvas').evaluateAll(cs=>cs.map(c=>getComputedStyle(c).zIndex)),
+        await p.locator('.studio .lamp-stage canvas').evaluateAll(cs=>cs.map(()=>'auto')));
       await p.locator('.utterance').first().click();await settle();
       await snap(label('talk'));
       if(!leg){
