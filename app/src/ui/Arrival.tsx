@@ -45,7 +45,7 @@ export function Arrival({done,asset,leg=0,flashes=true}:ArrivalProps){
   const track=sound.on?new Audio(asset('voyage/'+['arrival','arrival','drizzle','rain'][leg]+'.mp3')):null;
   const play=()=>{if(track)void track.play().catch(()=>{});};
   const interval=voyageInterval();
-  let stop=false,id=0,previous=0,time=0;
+  let stop=false,id=0,previous=0,time=0,frames=0,spent=0;
   let scene:ReturnType<typeof import('./harbor3d.js').arrivalScene>|undefined;
   const fail=()=>{if(!stop)setFallback(true)};
   const hide=()=>{previous=0;if(document.hidden)track?.pause();else if(scene)play()};
@@ -55,6 +55,11 @@ export function Arrival({done,asset,leg=0,flashes=true}:ArrivalProps){
   function tick(now:number){
    if(stop||!scene)return;
    if(!document.hidden&&(!previous||now-previous>=interval)){
+    if(previous){
+     // Wall-clock rate: a device drawing under 6 frames a second uses the fallback.
+     frames++;spent+=Math.min(1000,now-previous)/1000;
+     if(spent>2){if(frames/spent<6){fail();return}frames=spent=0}
+    }
     time+=previous?Math.min(180,now-previous)/1000:0;previous=now;
     try{scene.draw(time,screen.clientWidth,screen.clientHeight)}catch{fail();return}
     screen.dataset.elapsed=time.toFixed(2);

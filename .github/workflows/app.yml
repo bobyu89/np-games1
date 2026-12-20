@@ -29,6 +29,13 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 原畫、參考圖、原型和說明文件（assets/、handoff/、prototypes/、docs/）都留在倉庫裡，但建置用不到：CI 只下載這三個資料夾
+          sparse-checkout: |
+            app
+            worker
+            social
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -61,6 +68,13 @@ jobs:
         working-directory: worker
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 原畫、參考圖、原型和說明文件（assets/、handoff/、prototypes/、docs/）都留在倉庫裡，但建置用不到：CI 只下載這三個資料夾
+          sparse-checkout: |
+            app
+            worker
+            social
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -100,6 +114,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # 遊戲的版本號看的是最後一次動到 app/ 的提交，要有完整的歷史才找得到
+          # 原畫、參考圖、原型和說明文件（assets/、handoff/、prototypes/、docs/）都留在倉庫裡，但建置用不到：CI 只下載這三個資料夾
+          sparse-checkout: |
+            app
+            worker
+            social
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
