@@ -38,7 +38,8 @@ export async function pocket(assets,images,code,atlas,css){
   if(!key.endsWith('.webp')||key==='art/live/shadow-moth.webp')continue;
   const name=key.split('/').at(-1).split('.')[0];
   let path='public/'+key,w=826,q=69;
-  if(key.startsWith('voyage/aeolia/')){
+  if(key==='voyage/beacon.webp'){w=224;q=82}
+  else if(key.startsWith('voyage/aeolia/')){
    if(name==='bellows')continue;
    path='../assets/'+(['frog','props','railDay'].includes(name)?'companions':'aeolia')+'/'+name+'.png';
    const profile={frog:[770,84],props:[716,78],railDay:[910,74],burro:[515,81],'west-wind':[564,80],

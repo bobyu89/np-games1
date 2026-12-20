@@ -19,17 +19,8 @@ body:has(.ith.wind-passage) { padding:0; }
 .ith button:not(:disabled):hover {box-shadow:inset 0 0 0 2px #bc9249}
 .ith button:not(:disabled):active {transform:translateY(1px)}
 .ith button.it-primary {background:linear-gradient(#f8dfa3,#e7bc6e);color:#222f29;font-weight:bold;letter-spacing:.06em;border:1px solid #f7de9b;box-shadow:0 3px 0 #876031;min-height:51px}
-.it-home {overflow:auto;background:#0c252b}
-.it-harbor {position:absolute;inset:0 25% 0 0;background:#122e33;z-index:-1}
-.it-harbor:after {content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 35%,#0c252b30 54%,#0c252b 100%),linear-gradient(0deg,#0c252b88,transparent 33%)}
-.it-harbor img {position:absolute;width:31%;left:29%;bottom:42%;filter:drop-shadow(0 6px 6px #432d2166);animation:it-bob 6s infinite ease-in-out}
-.it-welcome {margin-left:53%;min-height:100%;padding:4vh 7% 4vh 3%;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.8vh,20px)}
-.it-kicker,.it-route,.it-lore {color:var(--gold);letter-spacing:.14em;font-size:.85em}
-.it-welcome h1 {font-size:clamp(54px,6.8vw,94px);letter-spacing:.16em;margin:0;line-height:1.24;text-shadow:0 3px 12px #13201b80}
-.it-route {border-top:1px solid #c6a35670;padding-top:16px;margin-top:6px}
-.it-tools {display:flex;justify-content:space-around}
-.it-tools button,.it-game header button {background:none;border:none;padding:6px 10px;font-size:.92em}
-.it-welcome small {font-size:.77em;color:#ced6bf;text-align:center}
+.it-lore {color:var(--gold);letter-spacing:.14em;font-size:.85em}
+.it-game header button {background:none;border:none;padding:6px 10px;font-size:.92em}
 .it-game {display:grid;grid-template-columns:54% 46%;grid-template-rows:auto minmax(0,1fr);background:radial-gradient(ellipse at top,#1c474c,#0b2027);padding:0 1.5% 1.5%;column-gap:0}
 .it-game header {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:62px;color:var(--gold);letter-spacing:.1em}
 .it-game button.it-call {background:#9f3727;border:1px solid #f4a783;color:white;opacity:1;font-weight:bold;padding-inline:16px}
@@ -70,13 +61,6 @@ body:has(.ith.wind-passage) { padding:0; }
 @keyframes it-reveal {from{opacity:0}to{opacity:1}}
 @keyframes it-spark {from{opacity:0}20%{opacity:1}to{transform:translate(18px,-180px);opacity:0}}
 @media(max-width:760px),(max-aspect-ratio:1/1){
-  .it-home {display:flex;flex-direction:column}
-  .it-harbor {position:relative;inset:auto;min-height:200px;flex:1 0 32%;background-position:center 58%}
-  .it-harbor:after {background:linear-gradient(0deg,#0c252b,transparent 42%)}
-  .it-harbor img {height:54%;width:38%;object-fit:contain;left:31%;bottom:27%}
-  .it-welcome {min-height:auto;margin:-29px auto 0;padding:0 7% 16px;gap:10px;max-width:550px}
-  .it-welcome h1 {font-size:48px}
-  .it-route {padding-top:9px}
   .it-game {grid-template-columns:100%;grid-template-rows:auto auto minmax(0,1fr);padding:0}
   .it-game header {min-height:50px;letter-spacing:0;font-size:.91em}
   .it-game button.it-call {padding-inline:10px}
@@ -97,7 +81,6 @@ body:has(.ith.wind-passage) { padding:0; }
   .it-art,.it-art.it-room {height:auto;flex:1}
   .it-speech{min-height:70px}
   .it-lair{max-height:none;width:100%}
-  .it-harbor{display:none}.it-welcome{margin:10px auto}
 }
 @media(prefers-reduced-motion:reduce){.ith *{animation:none!important;transition:none!important}}
 

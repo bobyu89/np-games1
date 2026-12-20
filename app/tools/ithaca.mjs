@@ -23,6 +23,7 @@ function inline(path){
 const classicVoyage=['prow.png','limestone.jpg','fogport.glb','arrival.mp3','clear.webp',
   'cloud.webp','mist.webp','door.webp','crossing.mp4'];
 const files=[
+  'voyage/beacon.webp',
   ...readdirSync('public/voyage/lantern').filter(x=>x.endsWith('.webp')&&(landing||!x.startsWith('room-')||/^room-(lin|jian|tong)\./.test(x))).map(x=>'voyage/lantern/'+x),
   ...(landing?[]:classicVoyage.map(name=>'voyage/'+name)),
   'voyage/balance.glb','voyage/rain.mp3','voyage/drizzle.mp3','voyage/night.webp',
@@ -41,7 +42,7 @@ if(landing){
     'art/live/shadow-moth.webp',
     ...CASES.filter(c=>c.id!==FINALE_ID&&!['lin','jian','tong'].includes(c.patient.look)).map(c=>'voyage/cast/'+c.patient.look+'.webp'));
 }
-const css=['styles','ithaca','arrival','storyboard','bedside','assessment','starmap','balance','chapter','polish','archipelago','moth','lantern','station','harbor-light','wind/wind'].map(name=>readFileSync('src/ui/'+name+'.css','utf8')).join('\n')
+const css=['styles','ithaca','arrival','storyboard','bedside','assessment','starmap','balance','chapter','polish','archipelago','moth','lantern','station','harbor-light','wind/wind','harbor-menu'].map(name=>readFileSync('src/ui/'+name+'.css','utf8')).join('\n')
   .replace(/url\('\/(.*?)'\)/g,(_,path)=>'url("'+inline(path)+'")');
 const embed=(type,file)=>'data:'+type+';base64,'+readFileSync(file).toString('base64');
 const assets=landing?{
@@ -83,7 +84,7 @@ const setup='Object.assign(globalThis,'+JSON.stringify({...assets,ithacaImages})
 const words=Object.keys(compiled.metafile.inputs)
  .filter(f=>f.startsWith('src/ui/')&&/\.[jt]sx?$/.test(f)).map(f=>readFileSync(f,'utf8')).join('');
 const {font,license}=await ink(words+JSON.stringify([CASES,atlas,pages]));
-const type=font+'.ith :is(h1,h2,h3,.it-kicker,.it-route,.map-title,.exam-heading,.it-welcome>p,.spoken p,.log-dedication b,.landfall-notes blockquote,.story-line,.first-words,.handover-slip p,.silk-question h2,.harbor-entry,.ae-subtitle,.ae-history,.ae-question,.ae-opening,.wind-oral blockquote){font-family:WenkaiTC,var(--font)}';
+const type=font+'.ith :is(h1,h2,h3,.map-title,.exam-heading,.spoken p,.log-dedication b,.landfall-notes blockquote,.story-line,.first-words,.handover-slip p,.silk-question h2,.harbor-entry,.ae-subtitle,.ae-history,.ae-question,.ae-opening,.wind-oral blockquote){font-family:WenkaiTC,var(--font)}';
 // Send the compass in the first few KB, before the font, score and paintings.
 // The React root replaces it when the first playable screen is ready.
 const htmlSource=readFileSync('index.html','utf8');
@@ -91,7 +92,8 @@ const sky=htmlSource.match(/<style id="harbor-sky">[\s\S]+?<\/style>/)?.[0];
 const boot=htmlSource.match(/<div id="app">[\s\S]+?<\/div><\/div>/)?.[0];
 if(!sky||!boot)throw Error('missing initial compass');
 const html='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b2d30"><meta name="apple-mobile-web-app-title" content="歸航記"><title>歸航記｜'+title+'</title>'+sky+'</head><body>'+boot+'<!--'+license+'--><style>'+type+'</style><style id="pressed">'+(mobile?'':css)+'</style>'+shell+script+setup+game.replaceAll('</script','<\\/script')+'</script></body></html>';
-const destination='../handoff/preview/歸航記-'+(landing?'08-':'')+(mobile&&!solo?'隨身巡診':title)+'.html';
-mkdirSync('../handoff/preview',{recursive:true});
+const outputDir=process.env.ITHACA_OUTPUT||'../handoff/preview';
+const destination=outputDir+'/歸航記-'+(landing?'08-':'')+(mobile&&!solo?'隨身巡診':title)+'.html';
+mkdirSync(outputDir,{recursive:true});
 writeFileSync(destination,html);
 console.log(destination, Buffer.byteLength(html),'bytes');

@@ -49,7 +49,7 @@ try{
    const insets=!notch?{top:0,bottom:0,left:0,right:0}:width>height?{left:52,right:52,top:0,bottom:21}:{top:50,bottom:34,left:0,right:0};
    await cd.send('Emulation.setSafeAreaInsetsOverride',{insets});
    await page.evaluate(([k,v])=>localStorage.setItem(k,v),[key,previous]);await page.reload();
-   await page.getByRole('button',{name:/繼續試玩/}).tap();
+   await page.getByRole('button',{name:/繼續(?:旅程|試玩)/}).tap();
    const field=page.locator('.recall-log form input'),button=page.locator('.recall-log form button');
    const panel=page.locator('.firmament');
    await page.locator('.recall-list .proof-card').first().tap();
@@ -91,7 +91,7 @@ try{
     assert.equal(await field.inputValue(),'');
     await shot(tag+'-done');
     await page.reload();
-    await page.getByRole('button',{name:/繼續試玩/}).tap();
+    await page.getByRole('button',{name:/繼續(?:旅程|試玩)/}).tap();
     await page.locator('.idea-star').last().waitFor();
     assert.deepEqual(await page.locator('.idea-star b').allTextContents(),['第二次巡診','下一次巡診']);
     const restored=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).recall,key);

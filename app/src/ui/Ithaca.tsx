@@ -20,7 +20,7 @@ import {conditions} from './SeaWeather.tsx';
 import {MemoryPage,Orders,Council,Crossings,LogSlip} from './StationArt.tsx';
 import {LanternRoom} from './LanternRoom.tsx';
 import {painted,layer,viewFromWindow,painting as image} from './lantern.ts';
-import {HarborLight,Insignia} from './HarborLight.tsx';
+import {HarborMenu} from './HarborMenu.tsx';
 import {Dust,TileMark,sendTile,ThreadSeal} from './HarborArt.tsx';
 import './bedside.css';
 import './assessment.css';
@@ -130,7 +130,7 @@ function battle(s: Session, stage:number) {
   ][stage];
 }
 
-export function Ithaca({hero, onClassic, onSettings, landing}: {hero:string; landing?:{replay:(start?:number,weather?:number)=>void; storageKey:string; harbor:string; atlas:Anchorage[]; windOnly?:boolean}; onClassic?():void; onSettings?():void}) {
+export function Ithaca({hero, onSettings, landing}: {hero:string; landing?:{replay:(start?:number,weather?:number)=>void; storageKey:string; harbor:string; atlas:Anchorage[]; windOnly?:boolean}; onSettings?():void}) {
   const saveKey=landing?.storageKey??KEY;
   const preview=!!landing?.windOnly;
   const windKey=saveKey+'.aeolia';
@@ -169,7 +169,6 @@ export function Ithaca({hero, onClassic, onSettings, landing}: {hero:string; lan
   );
   const [muted,mute]=useState(!sound.on);
   const [book,openBook]=useState(false);
-  const [restart,confirmRestart]=useState(false);
   const [failed,fail]=useState(false);
   const [spot,setSpot]=useState('');
   // Visual cues are ephemeral. Never store an unfinished reaction in a case.
@@ -250,7 +249,7 @@ export function Ithaca({hero, onClassic, onSettings, landing}: {hero:string; lan
   function clearPanels(){
     signal('');
     setBrief(0);setSpot('');selectTest('');choosePart('整體');showManual(false);
-    openBook(false);confirmRestart(false);setReveal(false);returnHome(false);fly(null);
+    openBook(false);setReveal(false);returnHome(false);fly(null);
   }
   function imported(){
     const c1=saved(saveKey),c2=saved(windKey,undefined,true);
@@ -293,51 +292,43 @@ export function Ithaca({hero, onClassic, onSettings, landing}: {hero:string; lan
       const item=readPractice(id);
       return item?{step:item.page==='port'?'診間準備':pages[item.page],finished:!!item.finished,complete:!!(item.finished||item.previousNote)}:null;
     }}/>;
-  const audio=<button onClick={()=>{sound.on=!sound.on; mute(!sound.on);sfx.tap();}}>{muted?'開啟聲音':'關閉聲音'}</button>;
+  const flipSound=()=>{sound.on=!sound.on; mute(!sound.on);sfx.tap()};
+  const audio=<button onClick={flipSound}>{muted?'開啟聲音':'關閉聲音'}</button>;
   function start(at:'tale'|'sea'|'quay'|'inside'){
-    confirmRestart(false);setBrief(0);setSpot('');selectTest('');choosePart('整體');showManual(false);openBook(false);
+    setBrief(0);setSpot('');selectTest('');choosePart('整體');showManual(false);openBook(false);
     store({...fresh(windMenu?heights[0]:coast[0]),page:at==='tale'?'tale':'port'});
     if(at==='sea'||at==='quay'){
       if(windMenu)fly(0);else landing?.replay(at==='sea'?0:13);
     }
   }
-  if(!trip||!page) return <main className="ith it-home" data-wind={windMenu} onClickCapture={tapFeedback}>
-    <span ref={glint} className="tap-glint" aria-hidden="true"/>
-    <div className="it-harbor" aria-hidden="true">
-      {landing?<HarborLight art={windMenu?aeolian('zephyr'):landing.harbor}/>:<video muted autoPlay loop playsInline poster={image('voyage/sea.webp')} src={image('voyage/crossing.mp4')}/>}
-    </div>
-    {/* Decode the two page paintings before the cover opens, including on rotation. */}
-    <img hidden src={image('voyage/journal-tall.webp')} alt="" decoding="async"/>
-    <img hidden src={image('voyage/journal.webp')} alt="" decoding="async"/>
-    <Dust count={16}/><div className="it-welcome">
-      {landing&&friend&&!preview&&!restart?<nav className="volumes" aria-label="切換主線章節">
-       <button aria-pressed={!windMenu} onClick={()=>selectChapter(false)}>一　伊塔洛斯</button>
-       <button aria-pressed={windMenu} onClick={()=>selectChapter(true)}>二　埃俄利亞</button>
-      </nav>:<div className="it-kicker">{windMenu?'埃俄利亞　✦　第二章':'伊塔洛斯　✦　第一章'}</div>}
-      <Insignia/>
-      {windMenu?<><div className="it-route">風的方向　·　喘</div>
-       <p>老船長在床沿坐了一夜。岸邊的帆全鼓著，桅頂的旗子卻一動也沒動。</p>
-       <p>帶著伊安的巡診包，走過風車原和雲橋。三封委託都只寫了一個「喘」字。</p></>:<>
-      <div className="it-route">鐘聲之前　·　胸痛巡診</div>
-      <p>鐘響了，霧港的燈塔卻一片漆黑。唯一能點燈的林秋，正喘著氣等你靠岸。</p>
-      <p>你是見習專科護理師伊安。照顧三位病人，帶著手記出海，找出讓人只看見一個答案的劫影。</p></>}
-      {last&&!restart?<><button className="it-primary" onClick={()=>store(last)}>繼續試玩 · {windMenu?last.page==='won'?last.wind?.scene==='log'?'回港手記':'聽風':last.page==='sail'?'風門試煉':last.page==='port'?'診間準備':last.page==='tale'?'風的方向':pages[last.page]:pages[last.page]}　→</button>
-        <div className="last-stop">✧　{windMenu&&last.wind?'風門試煉　·　'+(last.page==='won'?'已破劫':'第 '+(last.wind.step+1)+' 步'):caseById(last.session.caseId).patient.name+'　·　已記錄 '+last.session.clues.length+' 條線索'}</div></>:<>
-        {restart&&<p role="alert">選擇起點後會取代這一章的進度。已收集的船伴會保留。</p>}
-        <button className="it-primary" onClick={()=>start('tale')}>{restart?'確定重開':'開始試玩'} · 翻開航海日誌　→</button>
-        {landing&&<div id="entry-choices"><button id="from-sea" onClick={()=>start('sea')}>從出航開始</button>
-          {!windMenu&&<button id="from-quay" onClick={()=>start('quay')}>沿石階上岸</button>}
-          <button id="inside" onClick={()=>start('inside')}>直接進屋</button></div>}
-      </>}
-      {landing&&friend&&!windMenu&&!restart&&!lastWind&&<button className="it-primary" onClick={openWind}>翻開第二章 · 風的方向　→</button>}
-      {landing&&!restart&&!preview&&<button className="chart-open" onClick={()=>enterChart()}><b>✧　自由巡診</b><span>十二島海圖　›</span></button>}
-      {!restart&&friend&&frog&&<Crew mate={mate} choose={boardShip}/>}
-      {onClassic&&<button onClick={onClassic}>原版公會與練習</button>}
-      <div className="it-tools">{landing&&!restart&&<button onClick={()=>rehearse(windMenu?'frog':'moth')}>{windMenu?'風門試煉':'劫影試煉'}</button>}{last&&<button onClick={()=>confirmRestart(!restart)}>{restart?'取消':'重新開始'}</button>}{landing&&!restart&&<button onClick={()=>{sfx.page();carry(true)}}>航程存檔</button>}{onSettings&&<button onClick={onSettings}>設定</button>}{audio}</div>
+  if(!trip||!page){
+    const progress=last&&(
+      last.page==='tale'?(windMenu?'第二章 · 風的方向':'第一章 · 鐘聲之前'):
+      last.page==='won'?(windMenu?(last.wind?.scene==='log'?'回港手記':'聽風'):'多元之眼'):
+      last.wind?'風門試煉 · 第 '+(last.wind.step+1)+' 步':
+      last.silk?'金絲之劫 · 第 '+(last.silk.step+1)+' 步':
+      ['sail','cave','duel'].includes(last.page)?pages[last.page]:
+      caseById(last.session.caseId).patient.name+' · '+(last.page==='port'?'診間準備':pages[last.page])
+    );
+    return <main className="ith it-home" data-wind={windMenu} onClickCapture={tapFeedback}>
+      <span ref={glint} className="tap-glint" aria-hidden="true"/>
+      <img hidden src={image('voyage/journal-tall.webp')} alt="" decoding="async"/>
+      <img hidden src={image('voyage/journal.webp')} alt="" decoding="async"/>
+      <HarborMenu wind={windMenu} solo={preview} harbor={windMenu?aeolian('zephyr'):landing?.harbor}
+        log={last&&!['tale','won','cave','sail','duel'].includes(last.page)?
+          '巡診 '+((last.previous?.length??0)+1)+' / 3　·　手記已收錄 '+last.session.clues.length+' 條線索':undefined}
+        resume={progress||undefined} muted={muted} sound={flipSound} begin={start} play={resumeMain}
+        settings={onSettings} chart={landing&&!preview?()=>enterChart():undefined}
+        trial={()=>rehearse(windMenu?'frog':'moth')} backup={()=>{sfx.page();carry(true)}}
+        next={landing&&friend&&!windMenu&&!lastWind?openWind:undefined}
+        chapters={landing&&friend&&!preview&&<nav className="volumes" aria-label="切換主線章節">
+          <button aria-pressed={!windMenu} onClick={()=>selectChapter(false)}>一　伊塔洛斯</button>
+          <button aria-pressed={windMenu} onClick={()=>selectChapter(true)}>二　埃俄利亞</button>
+        </nav>}
+        crew={friend&&frog&&<Crew mate={mate} choose={boardShip}/>}/>
       {passbook&&<Passbook storageKey={saveKey} solo={preview} restored={imported} close={()=>carry(false)}/>}
-      <small>{preview?'第二章獨立試玩 · 進度另存本機':'虛構教學試演 · 進度僅存本機'} · 內容待審閱</small>
-    </div>
-  </main>;
+    </main>;
+  }
 
   const t=trip,b=t.board,previous=t.previous??[];
   const wind=!t.practice&&secondIsland(t.session.caseId);

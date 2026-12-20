@@ -33,7 +33,7 @@ try{
   const width=[390,320,390,430,390,844][i%6],height=({320:568,390:844,430:932,844:390})[width];
   await p.setViewportSize({width,height});
   await p.reload();
-  await p.getByRole('button',{name:/繼續試玩/}).first().tap();
+  await p.getByRole('button',{name:/繼續(?:旅程|試玩)/}).first().tap();
   await p.waitForFunction(()=>!!document.querySelector('.regions'));
   await p.locator('.regions button').filter({hasText:'胸部'}).tap();
   await p.locator('[data-exam=x-chest-listen]').tap();

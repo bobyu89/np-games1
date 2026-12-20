@@ -714,3 +714,10 @@ ol.weak li span { margin-left: 8px; }
 .tale-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
 .tale-row .pick { padding: 4px 10px; }
 @media (prefers-reduced-motion: reduce) { .tale-art img, .tale-art.frames img.on, .tale-card { animation: none; } .tale-art.frames img { transition: none; } }
+
+.harbor-preferences{width:min(500px,calc(100% - 20px));height:min(92dvh,760px);margin:auto;padding:0;border:0;background:transparent;color:var(--ink);overflow:visible}
+.harbor-preferences::backdrop{background:#03191dbd}
+.harbor-preferences .sheet{box-shadow:0 12px 60px #04201fd9;border:2px solid #b38a51;border-radius:16px}
+.harbor-preferences .sheet-top{color:#ffe8b9;background:#103e40;border-radius:14px 14px 0 0}
+.harbor-preferences .sheet-top .x{color:inherit}
+.archive-data summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0}

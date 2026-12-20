@@ -110,7 +110,7 @@ export function Passbook({storageKey,solo,restored,close}:{
       <button className="it-primary" disabled={!contents.trim()} onClick={()=>read(contents)}>檢查內容</button></>}
    </>}
    <p role="status">{message}</p>
-   <small>航程留在目前的瀏覽器。{solo?'獨立版與主線進度分開。':'原版公會的帳號同步與進度另存。'}</small>
+   <small>航程留在目前的瀏覽器。{solo?'獨立版與主線進度分開。':'換裝置前，請先匯出航程。'}</small>
   </article>
  </dialog>;
 }

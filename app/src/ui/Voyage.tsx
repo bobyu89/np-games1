@@ -37,7 +37,7 @@ export function Departure({ c, onEnter, onBack }: { c: CaseDef; onEnter(): void;
       <p>孟拓說：「帶上手記，我們去看看。」</p>
     </>}
     <button className="port-go" onClick={() => { sfx.page(); if (landed) onEnter(); else land(true); }}>{landed ? '進入病室' : '靠岸探查'}　→</button>
-    <button onClick={onBack}>回到原版首頁</button>
+    <button onClick={onBack}>回到首頁</button>
     <small>虛構教學病例・尚待臨床審閱</small>
   </Port>;
 }

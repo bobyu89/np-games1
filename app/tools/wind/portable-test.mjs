@@ -37,7 +37,7 @@ try{
  assert.deepEqual(openPassport(value,false).items,retained);
  await source.close();
  const phone=await open(320,568);
- await tap(phone,/直接進屋/);await tap(phone,/1\/3/);
+ await tap(phone,/航海指南/);await tap(phone,/直接進屋/);await tap(phone,/1\/3/);
  const old=await status(phone);assert.notEqual(old,first);
  await tap(phone,/首頁/);await tap(phone,/航程存檔/);await shot(phone,'small');
  await choose(phone,'{"bad":false}');await phone.getByRole('status').filter({hasText:'不完整'}).waitFor();
@@ -46,10 +46,10 @@ try{
  assert.equal(await status(phone),old);
  await choose(phone,value);await tap(phone,/確認接續/);await shot(phone,'done-small');await tap(phone,/闔上/);
  assert.equal(await status(phone),first);assert.equal(await status(phone,key+'.aeolia'),journey);
- await tap(phone,/繼續試玩/);
+ await tap(phone,/繼續(?:旅程|試玩)/);
  await phone.locator('.ae-cards').waitFor();await shot(phone,'resumed');
  await tap(phone,/首頁/);await tap(phone,/一 伊塔洛斯/);
- await tap(phone,/繼續試玩/);
+ await tap(phone,/繼續(?:旅程|試玩)/);
  await phone.locator('.ledger').waitFor();
  assert.equal(await status(phone,key+'.aeolia'),journey);
  await phone.close();
@@ -60,7 +60,7 @@ try{
  await tap(solo,/貼上文字/);
  await solo.getByLabel('貼上航程').fill(test.data);
  await tap(solo,/檢查內容/);await tap(solo,/確認接續/);await tap(solo,/闔上/);
- await solo.reload();await tap(solo,/繼續試玩/);
+ await solo.reload();await tap(solo,/繼續(?:旅程|試玩)/);
  await solo.locator('.ae-cards').waitFor();
  assert.equal(await status(solo,second+'.aeolia'),journey);await solo.close();
  assert.deepEqual(errors,[]);

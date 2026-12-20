@@ -3,19 +3,43 @@
 // 跑法：npm run e2e（CI 在「檢查和建置」裡跑）。
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { preview, type PreviewServer } from 'vite';
+import { createServer, preview, type ViteDevServer, type PreviewServer } from 'vite';
 import { chromium, type Browser, type Page } from 'playwright';
 import { BEATS } from '../src/ui/progress.ts';
 
 const NOW = new Date('2026-11-27T09:00:00');   // 11-27：今日之劫是林秋（胸痛）；口試前 8 天，考前衝刺開著
 let server: PreviewServer, browser: Browser, url = '';
 
+// 舊病例引擎單獨測試，測試用按鈕不打進玩家用的遊戲。
+let guildServer: ViteDevServer;
+async function guildUrl() {
+  if (!guildServer) {
+    guildServer = await createServer({
+      server: { host: '127.0.0.1', port: 43128, strictPort: false, hmr: false },
+      logLevel: 'silent',
+      plugins: [{
+        name: 'guild-test-controls', enforce: 'pre',
+        load(id) {
+          if (id.endsWith('/src/ui/Title.tsx')) return `
+            export function Title({onPlay, onVoyage, run}) {
+              return <><button onClick={onPlay}>繼續遊戲</button>
+                <button onClick={onVoyage}>{run ? '接續航程' : '啟航'}</button></>;
+            }
+          `;
+        },
+      }],
+    });
+    await guildServer.listen();
+  }
+  return guildServer.resolvedUrls!.local[0];
+}
+
 before(async () => {
   server = await preview({ preview: { port: 0, strictPort: false }, logLevel: 'silent' });
   url = server.resolvedUrls!.local[0];
   browser = await chromium.launch({ channel: process.env.PW_CHANNEL });
 });
-after(async () => { await browser?.close(); await new Promise<void>((r) => server.httpServer.close(() => r())); });
+after(async () => { await browser?.close(); await guildServer?.close(); await new Promise<void>((r) => server.httpServer.close(() => r())); });
 
 const day = (d: string) => new Date(d + 'T10:00:00').getTime();
 const rec = { best: 80, safety: 'met', plays: 1, seconds: 600, found: true, concern: true, reads: [] };
@@ -35,9 +59,8 @@ async function open(save: object): Promise<Page> {
     localStorage.clear();
     localStorage.setItem('mist-guild.v1', JSON.stringify(s));
   }, save);
-  await p.goto(url);
+  await p.goto(await guildUrl());
   await p.clock.runFor(1000);
-  await p.getByText('原版公會與練習').click();
   await p.getByText('繼續遊戲').first().click();
   await p.clock.runFor(1500);
   return p;
@@ -139,8 +162,7 @@ for (const width of [390, 1280]) test('伊塔洛斯航程、續玩和手記 ' + 
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   };
   try {
-    await p.goto(url);
-    await click('原版公會與練習');
+    await p.goto(await guildUrl());
     await click('啟航');
     await p.waitForTimeout(420);
     await snapshot('sea');
@@ -148,8 +170,7 @@ for (const width of [390, 1280]) test('伊塔洛斯航程、續玩和手記 ' + 
     await click('纜繩');
     await p.getByText(/一縷金絲/).waitFor();
     await snapshot('port');
-    await click('回到原版首頁');
-    await click('原版公會與練習');
+    await click('回到首頁');
     await click('啟航');
     await click('靠岸探查');
     await click('進入病室');
@@ -160,7 +181,6 @@ for (const width of [390, 1280]) test('伊塔洛斯航程、續玩和手記 ' + 
     const first = await loadRun();
     assert.ok(first.voyage && first.session.asked.length);
     await p.reload();
-    await click('原版公會與練習');
     await click('接續航程');
     await click('緊急通報');
     await click('馬上通報');
@@ -170,17 +190,15 @@ for (const width of [390, 1280]) test('伊塔洛斯航程、續玩和手記 ' + 
     const { caseById } = await import('../src/data/index.ts');
     const { run, idealActions } = await import('../src/core/autoplay.ts');
     const c = caseById('c01a');
-    await p.goto(url);
+    await p.goto(await guildUrl());
     await p.evaluate(r => localStorage.setItem('mist-guild.run', JSON.stringify(r)), { ...first, session: run(c, idealActions(c).slice(0, -1)) });
     await p.reload();
-    await click('原版公會與練習');
     await click('接續航程');
     await click('提交摘要，結案');
     await p.getByRole('button', { name: '結案', exact: true }).click();
     if (width === 390) {
       await p.reload();
-      await click('原版公會與練習');
-    await click('接續航程');
+      await click('接續航程');
     } else {
       await click('回甲板');
     }
@@ -199,6 +217,69 @@ for (const width of [390, 1280]) test('伊塔洛斯航程、續玩和手記 ' + 
 });
 
 
+test('霧港首頁可用鍵盤操作，開指南、試玩及取消重開都保留進度', async () => {
+  const p=await browser.newPage({reducedMotion:'reduce', viewport:{width:390,height:844}});
+  p.setDefaultTimeout(5500);
+  const errors:string[]=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  const click=(name:RegExp)=>p.getByRole('button',{name}).first().click();
+  const progress=()=>p.evaluate(()=>localStorage.getItem('mist-guild.ithaca.preview.1'));
+  try {
+    await p.goto(url);
+    await p.locator('.harbor-sign img').evaluate((img:HTMLImageElement)=>img.decode());
+    await p.evaluate(()=>document.fonts.ready);
+    for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[768,1024],[1280,720],[2560,1080],[1080,2340]]){
+      await p.setViewportSize({width,height});
+      assert(await p.evaluate(()=> {
+        const screen=document.querySelector<HTMLElement>('.it-home')!;
+        return screen.scrollWidth<=screen.clientWidth+1 && [...document.querySelectorAll('.route-button')].every(el=>{
+          const r=el.getBoundingClientRect();
+          return r.top>=0 && r.bottom<=innerHeight && r.height>=44 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        });
+      }),width+' × '+height);
+    }
+    await p.setViewportSize({width:390,height:844});
+    const onlyHarbor=async()=>{
+      await p.locator('.harbor-menu').waitFor();
+      assert.equal(await p.locator('.screen.title,.harbor-classic,.sail-link').count(),0);
+      assert.equal(await p.getByRole('button',{name:/原版|公會與練習/}).count(),0);
+    };
+    await onlyHarbor();
+    const settings=p.getByRole('button',{name:'設定',exact:true});
+    await settings.focus();
+    await p.keyboard.press('Enter');
+    await p.locator('.harbor-preferences .sheet').waitFor();
+    await onlyHarbor();
+    await p.keyboard.press('Escape');
+    await p.locator('.harbor-preferences').waitFor({state:'detached'});
+    assert(await settings.evaluate(el=>document.activeElement===el));
+    await onlyHarbor();
+    await p.evaluate(s=>localStorage.setItem('mist-guild.v1',JSON.stringify(s)),saveWith());
+    await p.reload();
+    await onlyHarbor();
+    await settings.click();
+    await p.locator('.sheet-top .x').click();
+    await onlyHarbor();
+    assert.equal(await p.locator('#inside').count(),0);
+    const guide=p.locator('.guide-trigger');
+    await guide.focus();await p.keyboard.press('Enter');
+    await p.locator('#inside').waitFor();await p.keyboard.press('Escape');
+    await p.locator('dialog').waitFor({state:'detached'});
+    assert(await guide.evaluate(el=>el===document.activeElement));
+    await p.keyboard.press('ArrowRight');
+    assert(await p.evaluate(()=>document.activeElement?.getAttribute('aria-label')?.includes('聲音')));
+    await click(/自由巡診/);await p.locator('.chart-head').waitFor();await click(/首頁/);
+    assert.equal(await progress(),null);
+    await click(/航海指南/);await click(/直接進屋/);await click(/1\/3/);
+    await click(/首頁/);const saved=await progress();assert(saved);
+    await click(/重新開始/);await click(/取消/);assert.equal(await progress(),saved);
+    await p.reload();await p.getByRole('button',{name:/繼續旅程.*林秋/}).click();
+    await p.getByRole('button',{name:/2\/3/}).waitFor();
+    assert.equal(await progress(),saved);
+    assert.deepEqual(errors,[]);
+  }finally{await p.close()}
+});
+
 for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+width, async () => {
   const p = await browser.newPage({viewport:{width,height:width===390?844:800}});
   p.setDefaultTimeout(3500);
@@ -214,7 +295,7 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
   };
   try{
     await p.goto(process.env.ITHACA_URL || url);await p.locator('.it-home').waitFor();await p.waitForTimeout(500);await snap('home');
-    await click('開始試玩','顯示全文');
+    await click('開始旅程','顯示全文');
     await p.getByRole('img',{name:/鐘聲之前/}).waitFor();
     await click('霧港傳說','回到書頁','重新翻閱','靜音','開啟聲音');await sail('開船前往霧港');
     const harbor=!!(await p.locator('#landing').count());
@@ -317,7 +398,7 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
         if(step===0){
           await p.locator('[data-pick="'+((q.answer+1)%q.options.length)+'"]').click();
           await p.locator('.silk-hint').waitFor();
-          await p.reload();await click('繼續試玩');
+          await p.reload();await click('繼續旅程');
           await p.locator('.silk-hint').waitFor();await prompt.waitFor();
         }
         await p.locator('[data-pick="'+q.answer+'"]').click();
@@ -346,7 +427,7 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
     await snap('duel');
     await click('職業');await p.getByText(/再選一次/).waitFor();
     await click('兩週來出力','迎接下一擊');await snap('bias');
-    await p.reload();await click('繼續試玩');
+    await p.reload();await click('繼續旅程');
     await p.getByText(/70 \/ 100/).waitFor();
     await click('按壓胸壁','迎接下一擊');await snap('new');await click('先聽他描述','解開金繭');
     await p.getByText(/補練 1 次/).waitFor();await snap('won');

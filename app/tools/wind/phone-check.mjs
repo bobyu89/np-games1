@@ -43,6 +43,7 @@ try{
  for(const name of ['second','full']){
   await m.locator('section>a[href="'+name+'"]').tap();
   await m.locator('.it-home').waitFor();
+  await m.locator('.guide-trigger').tap();
   await m.getByRole('button',{name:'直接進屋'}).tap();
   await m.locator('.scene-port').waitFor();
   await m.waitForTimeout(420);
@@ -58,7 +59,7 @@ try{
   assert(readFileSync(await item.path()).equals(readFileSync((process.env.PORTABLE_GAME||'../handoff/preview')+'/'+names[tag])));
  }
  await m.locator('a.main').tap();
- await m.getByRole('button',{name:/繼續試玩/}).tap();
+ await m.getByRole('button',{name:/繼續(?:旅程|試玩)/}).tap();
  await m.locator('.scene-port').waitFor();
  await p.getByRole('button',{name:/停止分享/}).click();
  await p.locator('button.main').waitFor();

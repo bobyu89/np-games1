@@ -22,7 +22,7 @@ try{
    await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:0,right:0,top:54,bottom:34}});
    await p.goto(url);await p.locator('.it-home').waitFor();
    const canvas=first?'#landing-camera':'.wind-passage canvas';
-   await p.locator('#from-sea').tap();
+   await p.locator('.guide-trigger').tap();await p.locator('#from-sea').tap();
    const clock=()=>p.evaluate(()=>performance.now());
    const until=t=>p.waitForFunction(([css,t])=>+document.querySelector(css)?.dataset.elapsed>=t,[canvas,t]);
    await until(.15);const start=await clock();

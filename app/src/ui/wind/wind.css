@@ -2,9 +2,7 @@
 .ith .volumes,.ae-crew{display:flex;align-items:center;gap:7px}
 .ith .volumes button{min-width:0;flex:1;border:0;border-radius:0;padding:6px 3px;color:#f2deb7;background:transparent;letter-spacing:.08em;border-bottom:1px solid #ffdc974f}
 .ith .volumes button[aria-pressed=true]{color:#ffe3a3;border-bottom:2px solid #f9cd7d;background:linear-gradient(#31504e00,#9bc8bf22)}
-.ith.it-home[data-wind=true] #entry-choices{grid-template-columns:repeat(2,1fr)}
 .ith.it-home[data-wind=true] .harbor-day{background-position:55% 44%}
-.ith.it-home[data-wind=true] .it-route{color:#ffda94}
 .ith .ae-crew{margin:3px 0;justify-content:center}
 .ith .ae-crew button{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;min-height:57px;padding:5px 6px;color:#fff3d9;font-size:.93em;flex:1;white-space:nowrap;position:relative}
 .ith .ae-crew button[aria-pressed=true]{background:#2a514f;box-shadow:inset 0 0 0 1px #dfbb75;color:#ffdd98}
@@ -203,8 +201,6 @@
 @media(max-width:370px){.ith.wind-passage header>*{padding-inline:9px;letter-spacing:.02em}}
 
 /* A local passbook, also available in a browser without a download shelf. */
-.ith.it-home .it-welcome .it-tools{gap:0 5px;flex-wrap:wrap;justify-content:center}
-.ith.it-home .it-tools button{min-height:44px;white-space:nowrap;padding:4px clamp(6px,1.5vw,14px)}
 .ith.it-home .wind-leaf.wind-pass{width:min(92%,440px);margin:auto;padding:0;text-align:left;color:#17393b}
 .ith .wind-pass article{display:grid;gap:12px;padding:15px clamp(14px,4.8vw,26px) 27px;font-size:16px;line-height:1.64}
 .ith .wind-pass h2,.ith .wind-pass h3,.ith .wind-pass p{margin:0;font-size:1em}

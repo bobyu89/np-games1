@@ -66,9 +66,6 @@
 .chart-cases button[data-drawn=true] :is(em,small,.chart-number){color:#673b20}
 .chart-friend{display:flex;align-items:center;gap:.7em;color:#ffd48b}
 .chart-friend .light-moth{flex:0 0 50px}
-.it-home .chart-open{min-height:48px;background:var(--grain),linear-gradient(170deg,#214a45,#143639);color:#f9db9c;border:1px solid #ddb778ba;border-radius:5px 16px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 5%}
-.chart-open span{font-size:.87em;letter-spacing:.04em}
-.chart-open b{font-weight:500;letter-spacing:.1em}
 .landfall{display:grid;grid-template-columns:1.1fr 1fr}
 .landfall-view{position:relative;background-position:33% center;background-size:cover;isolation:isolate}
 .landfall-view:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 78%,#0c252a),linear-gradient(transparent 78%,#051b2369);pointer-events:none}

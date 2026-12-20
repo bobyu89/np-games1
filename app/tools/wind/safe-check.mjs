@@ -27,7 +27,7 @@ try{
   if(tag!=='home'){
    const state=readFileSync(root+(coast?'v08-pocket-lantern-quick/':'wind-quick/')+tag+'.json','utf8');
    await p.evaluate(([k,v])=>localStorage.setItem(k,v),[key,state]);await p.reload();
-   await tap(/繼續試玩/);
+   await tap(/繼續(?:旅程|試玩)/);
    if(tag==='letter')await tap(/讀出診信/);
   }
   await p.waitForTimeout(540);
@@ -59,7 +59,7 @@ try{
     const overflow=[];
     // Paint effects may overhang the frame. Measure actual scroll panes and
     // the browser's scale to catch unintentional mobile auto-zoom.
-    for(const n of document.querySelectorAll('.exam-scroll,.ae-return>section,.ae-sheet,.it-welcome,.it-body,.wind-leaf,.it-tabs,.watch,.exam-desk,.ae-scroll,header,footer')){
+    for(const n of document.querySelectorAll('.exam-scroll,.ae-return>section,.ae-sheet,.harbor-menu,.it-body,.wind-leaf,.it-tabs,.watch,.exam-desk,.ae-scroll,header,footer')){
       if(n.offsetWidth&&n.scrollWidth-n.clientWidth>6)overflow.push([n.className||n.nodeName,n.scrollWidth-n.clientWidth]);
     }
     return {valid,outside,hidden,overflow,buttons:buttons.length,layout:innerWidth,scale:visualViewport.scale};
