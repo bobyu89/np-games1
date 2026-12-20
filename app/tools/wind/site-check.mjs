@@ -1,14 +1,17 @@
 import {chromium} from 'playwright';
-import {mkdtempSync,mkdirSync} from 'node:fs';
-import {join} from 'node:path';
+import {mkdtempSync,mkdirSync,rmSync} from 'node:fs';
+import {dirname,join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
 import {siteHost} from './site-host.mjs';
 
 const here=join(tmpdir(),'ithaca-clips','island','pocket-install');
 mkdirSync(here,{recursive:true});
-const folder=mkdtempSync(join(here,'client-'));
 const host=await siteHost();
+// A nested Windows TEMP can push Chrome's CacheStorage filenames past
+// its path limit. Keep the reusable profile separate from screenshots.
+const tempRoot=resolve(tmpdir());
+const folder=mkdtempSync(join(tempRoot,'np08-'));
 const key='ithaca.gangway.c01a.v1';
 const errors=[];
 const open=async(offline=false)=>{
@@ -112,7 +115,13 @@ try{
   console.log('Persistent context restarted disconnected, web server gone, first case resumed and interviewed');
   await context.close();ctx=null;
  }
-}finally{await ctx?.close();await host.stop()}
+}finally{
+ await ctx?.close();
+ await host.stop();
+ // Only the new, private test profile is disposable. Keep the screenshots.
+ assert.equal(dirname(folder),tempRoot);
+ rmSync(folder,{recursive:true,maxRetries:5,retryDelay:150});
+}
 
 // If the cache fails partway through, still serve the game directly online.
 const second=await siteHost();
