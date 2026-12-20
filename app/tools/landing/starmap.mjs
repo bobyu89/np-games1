@@ -1,0 +1,53 @@
+import {chromium} from 'playwright';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const b=await chromium.launch({channel:'chrome',args:['--enable-gpu']});
+try{
+ const p=await b.newPage({offline:true});p.setDefaultTimeout(7000);
+ p.on('pageerror',e=>{console.log(e.message.slice(-135));process.exitCode=1});
+ p.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(-460));process.exitCode=1}});
+ await p.goto(pathToFileURL('../handoff/preview/歸航記-霧港公會.html').href);
+ const click=name=>p.getByRole('button',{name}).first().click();
+ const snap=async name=>{await p.waitForTimeout(350);await p.screenshot({path:tmpdir()+'/ithaca-clips/sky'+name+'.jpg',quality:93})};
+ const fit=async(width,height)=>{await p.setViewportSize({width,height});await p.waitForTimeout(190)};
+ await fit(390,844);
+ await p.locator('#inside').click();
+ for(let i=1;i<=3;i++)await click(new RegExp(i+'/3'));
+ await click(/開始床邊問診/);await p.locator('.vista canvas').waitFor();
+ await p.waitForFunction(()=>document.querySelector('.vista canvas')?.style.opacity==='1');
+
+ await click(/今天是哪裡/);await click(/身體評估/);
+ await click(/量生命/);await click(/取得同意/);await click(/整體外觀/);await click(/鑑別星圖/);
+ await snap('start');
+ const star=i=>p.locator('.sky-node').nth(i).click();
+ const card=i=>p.locator('.proof-card').nth(i).click();
+ assert.equal(await p.locator('.sky-node').count(),0);
+ await click(/思考提示/);
+ assert.equal(await p.locator('.sky-node').count(),0);
+ await click(/看評分方向/);
+ assert.equal(await p.locator('.sky-node').count(),4);
+ await p.locator('summary').click(); await click(/返回自由推演/);
+ const add=async title=>{await p.locator('.recall-log input').fill(title);await click(/點星/);};
+ await card(1);await add('ACS');await snap('one');
+ await p.locator('.recall-log input').fill('acs');
+ assert.equal(await p.locator('.recall-log form button').isDisabled(),true);
+ await card(0);await add('其他假設');await snap('two');
+ await fit(320,568);await snap('compact');await fit(390,844);
+ await click(/補問或複查/);await click(/鑑別星圖/);
+ assert.equal(await p.locator('.idea-star').count(),2);
+ await click(/對照題庫/);await p.locator('summary').click();
+ assert.match(await p.locator('.compare-ideas').innerText(),/ACS.*心因性/);
+ assert.match(await p.locator('.compare-ideas').innerText(),/其他假設.*未對應/);
+ await snap('compare');await p.locator('summary').click();
+ await card(1);await star(0);await star(1);await snap('lit');
+ await click(/復原/);assert.equal(await p.locator('[data-watch=true]').count(),0);
+ await click(/②/);await star(2);await star(1);await click(/上移心因性/);
+ assert.equal(await p.locator('[data-first=true] b').innerText(),'心因性');
+ for(const [w,h] of [[320,568],[844,390],[1120,630],[390,844]]){await fit(w,h);await snap(w)}
+ await click(/補問或複查/);await click(/^補問$/);await click(/身體評估/);await click(/鑑別星圖/);
+ assert.equal(await p.locator('[data-watch=true]').count(),1);
+ await click(/證據天秤/);await p.locator('.scene-scale').waitFor();
+ await click(/重排假設/);assert.equal(await p.locator('.sky-rank').count(),2);
+ console.log('Stars: link, undo, comparison, rank, bedside and scale roundtrip OK');
+}finally{await b.close()}

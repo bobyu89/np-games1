@@ -1,3 +1,4 @@
+import { ROOM_ART } from './roomArt.js';
 // 病室：林秋的床、孟拓、劫影「獨眼蛾」和霧。
 // 不會動的背景只畫一次存起來，每一格直接貼上；會動的東西每一格重畫。
 import { C, K, TAU, hash, clamp, smooth, ell, rect, rrect, prep, trace, shape, oval, wline, limb, dot, leaf, fillRect, star, createBase } from './sketch.js';
@@ -410,8 +411,6 @@ function drawProps(g, who) {
   }
 }
 
-/** 外島的診間借哪一間的畫 */
-const ROOM_ART = { wind: 'market', sun: 'archive', boar: 'yard', whirl: 'yard', lotus: 'quiet', circe: 'quiet', shade: 'quiet' };
 /** 場景的名字（ward、dock-rain、wind…）→ 畫的是哪一間（ward、dock、market…），和是不是雨天 */
 export function placeOf(scene) {
   const asked = String(scene || 'ward'), rain = asked.endsWith('-rain'), named = ROOM_ART[asked.replace('-rain', '')] ?? asked.replace('-rain', '');

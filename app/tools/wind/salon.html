@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071f22">
+<title>歸航記｜風的方向 · 觀映室</title>
+<!--%%LICENSE%%-->
+<style>
+%%FONT%%
+:root{color-scheme:dark;--g:#edd09a;--i:#fbf1d4;--m:#a8c7b8;--bd:#edd09a40;--serif:WenkaiTC,"Songti TC",serif;--sea:#0c2a2c}
+*{box-sizing:border-box}
+html{background:#061a1e;color:var(--i);font:16px/1.6 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;justify-content:safe center;background:radial-gradient(ellipse at 75% 91%,#164442ad,transparent 63%),linear-gradient(95deg,#041d20c9 29%,#071d23e3 52%,#071f21d9),url(%%CITY%%) 50% 52%/cover fixed;padding:clamp(16px,4.1vh,56px) max(22px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+main{width:min(100%,1080px);margin:auto;display:grid;grid-template-columns:min(42%,394px,41vh) minmax(0,1fr);align-items:center;justify-content:space-between;gap:clamp(30px,6vw,84px)}
+h1,p{margin:0}
+a,button{font:inherit;color:inherit;outline-offset:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;padding:0}
+a{text-decoration:none}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:2px solid #ffe096}
+#theatre{position:relative;isolation:isolate;background:linear-gradient(115deg,#7d5938,#f0c882 28%,#926544 77%,#bf9c61);border-radius:18px;padding:2px;box-shadow:0 26px 82px #010e11bf,0 0 0 6px #091a1aaa,0 0 0 7px #b98c5355;overflow:hidden;align-self:center}
+#theatre>div{background:#000;aspect-ratio:390/844;position:relative;border-radius:16px;overflow:hidden}
+video,#inspect{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+#inspect{cursor:zoom-in;outline-offset:-3px}
+.still{width:100%;height:100%;object-fit:contain}
+#lightbox{background:#041a1d;border:none;padding:0;color:var(--i);max-width:none;max-height:none;width:100%;height:100%;overflow:hidden}
+#lightbox[open]{display:flex;flex-direction:column;align-items:center;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#lightbox::backdrop{background:#061b1f}
+#lightbox img{display:block;width:100%;height:0;flex:1;object-fit:contain;min-height:0;touch-action:pan-y pinch-zoom}
+#lightbox div{display:flex;width:min(100%,680px);gap:4px;align-items:center;padding-top:6px}
+#lightbox button{min-width:44px;min-height:44px;color:var(--g);font-size:21px;border:1px solid var(--bd);border-radius:6px}
+#lightbox button:last-child{font-size:15px;padding:3px 8px}
+#lightbox small{flex:1;text-align:center;font:17px var(--serif)}
+#lightbox button:disabled{opacity:.38}
+body:has(#lightbox[open]){overflow:hidden}
+video{background:#061b1f}
+.still{background:#061b1f;pointer-events:none}
+video[hidden],.still[hidden],p[hidden],button[hidden]{display:none!important}
+#resume{position:absolute;inset:auto 6% 3%;border:1px solid var(--g);color:#ffeab3;padding:11px;background:#0b282aed;border-radius:8px;box-shadow:0 3px 14px #061717a4}
+#resume:hover{background:#175356}
+#catalog{display:flex;flex-direction:column;max-height:min(89dvh,853px);min-height:0;gap:clamp(12px,2.35vh,22px)}
+.mast{display:flex;align-items:center;color:var(--g);gap:17px}
+.mast:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--bd),transparent)}
+.mast span{font-size:14px;letter-spacing:.22em}
+.mast b{font-family:var(--serif);font-size:clamp(23px,2.1vw,30px);font-weight:400;letter-spacing:.17em}
+.mast svg{width:34px;height:34px}
+h1{font:400 clamp(45px,5.2vw,74px)/1.2 var(--serif);letter-spacing:.16em;color:#fff2d3;text-shadow:0 3px 7px #011316;margin:.17em 0 .25em}
+header p{font:clamp(17px,1.55vw,21px)/1.72 var(--serif);max-width:24em;text-wrap:pretty}
+#editions{display:flex;align-items:stretch;border-bottom:1px solid var(--bd);gap:18px;color:#b4d1c3}
+#editions button{position:relative;flex:auto;padding:11px 3px;min-height:48px;white-space:nowrap}
+#editions button[aria-pressed=true],#editions button:hover{color:var(--g)}
+#editions button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:linear-gradient(90deg,#c09050,#f7d793,#ae7a40)}
+#editions small,.stamp,time{font:15px Georgia,serif;font-variant-numeric:tabular-nums;color:var(--g);margin-left:6px;letter-spacing:.03em}
+#caption{font-size:14px;color:var(--m);display:flex;gap:8px;justify-content:space-between;align-items:center}
+#caption em{font:inherit;letter-spacing:.08em}
+#list{min-height:0;height:min(32.5dvh,359px);overflow:auto;scrollbar-color:#dfb67570 transparent;scrollbar-width:thin;overscroll-behavior:contain;padding:0 8px 2px 0;margin-top:-5px}
+#list button{display:flex;align-items:center;text-align:left;gap:19px;min-height:50px;width:100%;border-bottom:1px solid #c7b98f23;padding:8px 13px 8px 6px;font:18px/1.57 var(--serif);color:var(--i)}
+#list button:focus-visible{outline-offset:-2px}
+#list time{min-width:43px}
+#list button:after{content:"›";margin-left:auto;color:#dfb675a6}
+#list button:hover,#list button[aria-current=true]{background:#ffffff0c;color:#ffe09e}
+#list button[aria-current=true]{background:linear-gradient(90deg,#eec26b25,#c3dc9c04);box-shadow:inset 3px 0 #e5b765}
+#list button[aria-current=true]:after{content:"✦";font-size:15px}
+#list.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:12px}
+#list.tiles button{display:block;padding:0;border:none;position:relative;border-radius:5px;overflow:hidden;min-height:0;background:#062429}
+#list.tiles button[aria-current=true]{outline:2px solid #f3c065;outline-offset:-2px}
+#list.tiles button:after{display:none}
+#list.tiles img{width:100%;height:auto;aspect-ratio:1.26;display:block;object-fit:cover;object-position:50% 13%;opacity:.94}
+#list.tiles button span{position:absolute;display:block;inset:auto 0 0;background:linear-gradient(transparent,#011c1ed4 45%,#021619ed);line-height:1.55;text-align:center;padding:25px 4px 8px;font-size:16px}
+#list.tiles button time{display:block;position:absolute;right:6px;top:6px;margin:0;font-size:13px;background:#07262ae8;border-radius:3px;text-align:center}
+#list.tiles button:hover img{opacity:1}
+footer{display:flex;align-items:center;gap:clamp(15px,2.4vw,37px);border-top:1px solid var(--bd);padding-top:clamp(14px,2.2vh,25px)}
+footer a{color:var(--g);font-size:15px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+footer a:hover{text-decoration:underline;color:#ffeca9}
+footer .gold{font-weight:700;background:linear-gradient(#ffe6a8,#dcaf66);border:1px solid #fce1a6;border-radius:7px 14px;color:#112e2e;justify-content:center;flex:1;max-width:226px;padding:10px 17px;letter-spacing:.05em;box-shadow:inset 0 1px #fff3cf}
+footer .gold:hover{text-decoration:none;background:#ffe1a0;color:#0c2627}
+#notice{color:#f0c499;font-size:14px}
+@media(min-width:881px) and (max-height:630px),(orientation:landscape) and (max-height:540px){
+ body{padding-block:12px}
+ main{grid-template-columns:min(38%,42.5vh) minmax(0,1fr);max-width:885px;gap:clamp(22px,4vw,53px)}
+ #catalog{max-height:92dvh;gap:8px}
+ .mast,header p{display:none}
+ h1{font-size:30px;line-height:1.1;margin:0}
+ #list{height:49dvh}
+ #list button{min-height:44px;font-size:16px;gap:10px}
+ footer{gap:13px;padding-top:7px}
+ footer a,footer .gold{font-size:14px;padding:5px}
+ #editions{gap:8px}
+ #editions button{padding:4px;font-size:15px;min-height:40px}
+}
+@media(max-width:880px) and (min-height:541px),(orientation:portrait) and (max-width:880px){
+ body{background-attachment:scroll;--top:max(11px,env(safe-area-inset-top));--bottom:max(11px,env(safe-area-inset-bottom));padding:var(--top) 15px var(--bottom)}
+ main{display:flex;flex-direction:column;height:calc(100svh - var(--top) - var(--bottom));max-height:1200px;gap:clamp(6px,1.14svh,14px);max-width:610px}
+ main>*{flex-shrink:0}
+ #catalog{display:contents}
+ header{order:-1;width:100%;display:flex;align-items:center;justify-content:center;gap:13px}
+ h1{font-size:24px;margin:0}
+ .mast{gap:7px}.mast b{font-size:18px}.mast svg{width:25px;height:25px}
+ .mast span,.mast:after,header p{display:none}
+ #theatre{width:clamp(139px,24.65svh,320px);flex:none}
+ #editions,#list,footer,#caption{width:100%}
+ #editions{gap:6px}#editions button{min-height:44px;font-size:15px;padding:6px 0}
+ #editions small{margin-left:4px;font-size:13px}
+ #list{height:0;min-height:88px;flex:1 1 0;padding-right:2px}
+ #list button{font-size:16px;min-height:46px;gap:12px}
+ #list.tiles{gap:5px}
+ #list.tiles img{aspect-ratio:1/1.05;max-height:17svh}
+ #list.tiles button span{font-size:14px}
+ #caption{font-size:13px}
+ footer{gap:12px;padding-top:10px}
+ footer a{font-size:14px}
+ footer .gold{padding:7px}
+ #resume{font-size:13px;inset:auto 2% 2%}
+ #inspect:after{content:"放大";background:#07262ad9;border:1px solid var(--bd);border-radius:4px;position:absolute;top:8%;right:5%;font-size:12px;padding:2px 6px}
+}
+@media(orientation:portrait) and (max-height:720px){
+ header{display:none}
+ body{--top:max(8px,env(safe-area-inset-top));--bottom:max(7px,env(safe-area-inset-bottom))}
+ footer{padding-top:5px}
+ #caption{line-height:1.2}
+ #editions button{padding-block:3px;min-height:40px}
+ #list.tiles img{max-height:15svh}
+ #list.tiles button span{font-size:13px;padding-bottom:4px}
+ #list.tiles button time{top:2px;right:2px}
+ #resume{font-size:13px;padding:9px 1px}
+}
+@media(orientation:portrait) and (max-height:567px){
+ #theatre{width:clamp(108px,22svh,135px)}
+}
+</style>
+</head>
+<body>
+<main>
+<section id="theatre" aria-label="歸航記遊戲錄影">
+ <div>
+  <video controls playsinline preload="metadata" poster="%%POSTER%%" aria-label="第二島遊戲錄影"></video>
+  <button type="button" id="inspect" aria-label="放大畫格" hidden><img class="still" alt="" draggable="false"></button>
+  <button id="resume" hidden>從這裡播放　▷</button>
+ </div>
+</section>
+<section id="catalog" aria-label="影片和遊戲">
+ <header>
+  <div class="mast"><svg aria-hidden="true" viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="2"><circle r="41"/><circle r="36" stroke-dasharray="1 4" stroke-width="3"/><path d="M0-49 7-7 48 0 7 7 0 49-7 7-48 0-7-7Z"/><path fill="currentColor" d="M0-48 7-7 0-2-7-7ZM1-2 7-7 47 0 7 7Z"/><circle r="6" fill="#112f2f"/></svg>
+  <b>歸航記</b><span>第二章　·　埃俄利亞</span></div>
+  <h1>風的方向</h1>
+  <p>三封委託都寫著「喘」。跟著伊安，去聽老船長、燻魚師傅和拍賣人怎麼說。</p>
+ </header>
+ <nav id="editions" aria-label="選擇觀賞方式">
+   <button type="button">精華 <small>%%SHORT%%</small></button>
+   <button type="button">全程 <small>%%LONG%%</small></button>
+   <button type="button">看畫格 <small>%%COUNT%%</small></button>
+ </nav>
+ <p id="notice" role="alert" hidden></p>
+ <p id="caption"><em></em><span></span></p>
+ <nav id="list" aria-label="從這一段開始"></nav>
+ <footer>
+   <a class="gold" href="歸航記-08-風的方向.html">試玩第二島　›</a>
+   <a href="歸航記-08-隨身巡診.html">從第一島開始</a>
+   <a href="歸航記-08-手機試玩說明.txt">連手機</a>
+ </footer>
+</section>
+</main>
+<dialog id="lightbox" aria-label="放大畫格">
+ <img alt="" draggable="false">
+ <div>
+  <button type="button" aria-label="上一張">‹</button>
+  <small aria-live="polite"></small>
+  <button type="button" aria-label="下一張">›</button>
+  <button type="button" autofocus>關閉</button>
+ </div>
+</dialog>
+<script>
+const cuts=%%CUTS%%;
+%%PLAYER%%
+</script>
+</body></html>

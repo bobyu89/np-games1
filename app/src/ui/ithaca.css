@@ -1,0 +1,115 @@
+/* The body in styles.css already reserves the status and gesture bars.
+   Share one inset for the entire playable page, including the landscape HUD.
+   The camera may run edge-to-edge. Its controls have their own insets. */
+body:has(.ith) {
+  --port-inset:env(safe-area-inset-left,0px);
+  --starboard-inset:env(safe-area-inset-right,0px);
+  --deck-width:calc(100vw - var(--port-inset) - var(--starboard-inset));
+  background:#0b2027;
+  padding-inline:var(--port-inset) var(--starboard-inset);
+}
+body:has(.ith.wind-passage) { padding:0; }
+@media(orientation:landscape){
+  body:has(.ith) dialog:modal { max-width:calc(var(--deck-width) - 14px); }
+}
+#app:has(.ith) { max-width:1280px; max-height:850px; padding:0; overflow:clip; }
+.ith { --gold:#efcc87; --sea:#103238; --ivory:#fff6de; height:100%; color:var(--ivory); background:#102b32; font-size:clamp(16px,1.28vw,19px); line-height:1.55; isolation:isolate; position:relative; }
+.ith button { border:1px solid #bda46f88; min-height:45px; border-radius:9px; background:#102c35aa; cursor:pointer; padding:9px 14px; line-height:1.42; transition:background .15s,box-shadow .2s; }
+.ith button:disabled {cursor:default; opacity:.52}
+.ith button:not(:disabled):hover {box-shadow:inset 0 0 0 2px #bc9249}
+.ith button:not(:disabled):active {transform:translateY(1px)}
+.ith button.it-primary {background:linear-gradient(#f8dfa3,#e7bc6e);color:#222f29;font-weight:bold;letter-spacing:.06em;border:1px solid #f7de9b;box-shadow:0 3px 0 #876031;min-height:51px}
+.it-home {overflow:auto;background:#0c252b}
+.it-harbor {position:absolute;inset:0 25% 0 0;background:#122e33;z-index:-1}
+.it-harbor:after {content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 35%,#0c252b30 54%,#0c252b 100%),linear-gradient(0deg,#0c252b88,transparent 33%)}
+.it-harbor img {position:absolute;width:31%;left:29%;bottom:42%;filter:drop-shadow(0 6px 6px #432d2166);animation:it-bob 6s infinite ease-in-out}
+.it-welcome {margin-left:53%;min-height:100%;padding:4vh 7% 4vh 3%;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.8vh,20px)}
+.it-kicker,.it-route,.it-lore {color:var(--gold);letter-spacing:.14em;font-size:.85em}
+.it-welcome h1 {font-size:clamp(54px,6.8vw,94px);letter-spacing:.16em;margin:0;line-height:1.24;text-shadow:0 3px 12px #13201b80}
+.it-route {border-top:1px solid #c6a35670;padding-top:16px;margin-top:6px}
+.it-tools {display:flex;justify-content:space-around}
+.it-tools button,.it-game header button {background:none;border:none;padding:6px 10px;font-size:.92em}
+.it-welcome small {font-size:.77em;color:#ced6bf;text-align:center}
+.it-game {display:grid;grid-template-columns:54% 46%;grid-template-rows:auto minmax(0,1fr);background:radial-gradient(ellipse at top,#1c474c,#0b2027);padding:0 1.5% 1.5%;column-gap:0}
+.it-game header {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:62px;color:var(--gold);letter-spacing:.1em}
+.it-game button.it-call {background:#9f3727;border:1px solid #f4a783;color:white;opacity:1;font-weight:bold;padding-inline:16px}
+.it-left {display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative;border-radius:14px 0 0 14px;background:#0d2229}
+.it-art {position:relative;flex:1;min-height:0;overflow:hidden;background-size:cover;background-position:center}
+.it-art img {position:absolute;object-fit:contain;object-position:center bottom;bottom:5%;height:78%;width:46%;left:2%;filter:drop-shadow(1px 7px 6px #381a113d)}
+.it-art img:nth-child(2) {left:auto;right:6%;width:35%}
+.it-lair {position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;margin:auto}
+.it-lair img {position:absolute;width:100%;inset:0}
+.it-lair img+img {animation:it-reveal 1.3s ease both}
+.it-lair i {position:absolute;left:26%;bottom:5%;width:4px;height:4px;box-shadow:0 0 12px 3px #ffcb4e;background:#ffec95;border-radius:50%;animation:it-spark 4s infinite}
+.it-lair i:nth-last-child(2){left:74%;animation-delay:-2s}.it-lair i:last-child{left:46%;animation-delay:-3s}
+.it-lore {text-align:center;padding:16px}
+.it-vitals {padding:9px 14px;color:#fcdda5;background:#102d31;font-size:.87em}
+.it-speech {background:var(--grain),#17383d;border-top:1px solid #c5a46388;padding:16px 5%;min-height:115px;max-height:32%;overflow:auto;line-height:1.65;}
+.it-speech p+p {color:#ffdfa2}
+.it-sheet {display:flex;flex-direction:column;min-height:0;overflow:hidden;color:#233c39;border-radius:0 14px 14px 0;background:var(--grain),#faf1d9}
+.it-heading {display:flex;justify-content:space-between;align-items:center;padding:14px 6%;border-bottom:1px solid #bb9b65}
+#app .it-heading h2 {font-size:1.55em;letter-spacing:.08em}
+#app .it-body h3 {font-size:1.12em;color:#83501c}
+.it-sheet button:not(.it-primary) {background:#fffbecbd;border-color:#b69967;color:#193b3c}
+.it-sheet button[aria-pressed=true] {background:#195253;color:#fff6d6;box-shadow:inset 0 0 0 2px #195253,inset 0 0 0 3px #e1bc71}
+.it-body {display:flex;flex-direction:column;gap:13px;overflow:auto;flex:1;padding:5% 6% 7%;justify-content:safe center;overscroll-behavior:contain}
+.it-body>* {flex-shrink:0}
+.it-body>button[aria-pressed],.it-body>button:has(small){text-align:left}
+.it-body blockquote,.it-tile {margin:0;padding:12px 14px;background:#ead9ad66;border-left:3px solid #b78642}
+.it-body small {color:#735635}
+.it-grid,.it-tabs {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it-tabs {display:flex;flex-wrap:wrap;gap:6px}
+.it-tabs button {flex:auto;padding:7px;font-size:.94em}
+.it-tile .it-tabs {margin-top:7px}
+.it-meter {display:flex;gap:12px;align-items:center;color:#82352a}
+.it-meter progress {accent-color:#a3462e;flex:1;width:60px}
+.it-body summary {cursor:pointer;padding:9px 0;color:#754818}
+.it-body details p {padding:7px 0;border-bottom:1px solid #c6a97a}
+@keyframes it-bob {0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes it-sail {from{left:-58%}to{left:23%}}
+@keyframes it-reveal {from{opacity:0}to{opacity:1}}
+@keyframes it-spark {from{opacity:0}20%{opacity:1}to{transform:translate(18px,-180px);opacity:0}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .it-home {display:flex;flex-direction:column}
+  .it-harbor {position:relative;inset:auto;min-height:200px;flex:1 0 32%;background-position:center 58%}
+  .it-harbor:after {background:linear-gradient(0deg,#0c252b,transparent 42%)}
+  .it-harbor img {height:54%;width:38%;object-fit:contain;left:31%;bottom:27%}
+  .it-welcome {min-height:auto;margin:-29px auto 0;padding:0 7% 16px;gap:10px;max-width:550px}
+  .it-welcome h1 {font-size:48px}
+  .it-route {padding-top:9px}
+  .it-game {grid-template-columns:100%;grid-template-rows:auto auto minmax(0,1fr);padding:0}
+  .it-game header {min-height:50px;letter-spacing:0;font-size:.91em}
+  .it-game button.it-call {padding-inline:10px}
+  .it-left,.it-sheet {border-radius:0}
+  .it-art {flex:auto;height:clamp(110px,22dvh,300px)}
+  .it-art.it-room {height:clamp(90px,17dvh,235px)}
+  .it-speech {min-height:0;max-height:13dvh;padding:7px 4%;line-height:1.4}
+  .it-vitals {font-size:.81em;padding:5px 4%}
+  .it-lair {width:min(100%,51dvh);height:auto;max-height:none;flex:none}
+  .it-lore {display:none}
+  .it-heading {padding:6px 4%}
+  #app .it-heading h2 {font-size:1.28em}
+  .it-body {padding:13px 4% 24px;gap:10px}
+  .it-grid button {padding:8px 5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .it-game {grid-template-columns:48% 52%;grid-template-rows:48px minmax(0,1fr)}
+  .it-art,.it-art.it-room {height:auto;flex:1}
+  .it-speech{min-height:70px}
+  .it-lair{max-height:none;width:100%}
+  .it-harbor{display:none}.it-welcome{margin:10px auto}
+}
+@media(prefers-reduced-motion:reduce){.ith *{animation:none!important;transition:none!important}}
+
+.it-dark .it-left {background:radial-gradient(ellipse at center,#294b56 0%,#091924 75%)}
+.it-dark .it-sheet {background:var(--grain),#162b36;color:#fff2d5}
+.it-dark .it-sheet button:not(.it-primary) {background:#243f4a;color:#fff3da}
+#app .it-dark .it-body h3,.it-dark .it-body small,.it-dark .it-meter {color:#f7cf85}
+.it-dark .it-body blockquote,.it-dark .it-tile {background:#06182699}
+.it-dark .it-meter progress {accent-color:#e7875d}
+.it-hit .it-lair img+img {filter:brightness(1.22) saturate(.65);transition:filter .5s}
+.it-hit .it-lair i {animation-duration:1.5s}
+@media(min-width:761px) and (min-aspect-ratio:1/1) {
+ .it-dark {grid-template-columns:58% 42%}
+ .it-lair {border-block:1px solid #a88a51}
+}

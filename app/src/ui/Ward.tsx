@@ -43,12 +43,12 @@ function Forms({ c, onPick }: { c: CaseDef; onPick(id: string): void }) {
 
 /** resume：上次做到一半的那一場。onProgress：每做一個行動就交出去存，中途離開回來可以接著做。coach：第一張委託，孟拓一步一步帶 */
 /** trial：試弓。照真的時間倒數 15 分鐘、沒有提示、不告訴你線索判讀得對不對、劫影和燈都收起來；時間到自動交卷 */
-interface Props { c: CaseDef; tier: 0 | 1; hero: string | null; elders?: string[]; takeaway: string | null; coach?: boolean; trial?: boolean; /** 結案之後那一顆按鈕的字（連戰：進下一站） */ doneLabel?: string; resume?: { session: Session; seconds: number } | null; onProgress?(s: Session, seconds: number): void; onDone(s: Session, seconds: number, timeUp: boolean): void; onQuit(): void }
+interface Props { voyage?: boolean; c: CaseDef; tier: 0 | 1; hero: string | null; elders?: string[]; takeaway: string | null; coach?: boolean; trial?: boolean; /** 結案之後那一顆按鈕的字（連戰：進下一站） */ doneLabel?: string; resume?: { session: Session; seconds: number } | null; onProgress?(s: Session, seconds: number): void; onDone(s: Session, seconds: number, timeUp: boolean): void; onQuit(): void }
 /** 接著做的時候，翻到做到一半的那一頁 */
 const tabFor = (c: CaseDef, s: Session): Tab => (s.phase === 2 ? 'exam' : s.phase === 3 ? 'dx' : s.phase === 4 ? 'plan'
   : (['open', 'cc', 'hx', 'ros'] as QuestionGroup[]).find((g) => c.questions.some((q) => q.group === g && !s.asked.includes(q.id))) ?? 'ros');
 
-export function Ward({ c, tier, hero, elders = [], takeaway, coach, trial, doneLabel, resume, onProgress, onDone, onQuit }: Props) {
+export function Ward({ voyage, c, tier, hero, elders = [], takeaway, coach, trial, doneLabel, resume, onProgress, onDone, onQuit }: Props) {
   const [session, setSession] = useState(() => resume?.session ?? createSession(c, trial ? 1 : tier));
   const [, tick] = useState(0);   // 試煉的倒數：每半秒重畫一次
   const warned = useRef(false), timeUp = useRef(false), ended = useRef<number | null>(null);
@@ -95,7 +95,7 @@ export function Ward({ c, tier, hero, elders = [], takeaway, coach, trial, doneL
   useEffect(() => {
     const s = stage.current;
     if (!s) return;
-    s.state.hide = !!trial;   // 試煉是中性的考場：不畫劫影、霧和燈
+    s.state.hide = !!trial || !!voyage;   // 試煉是中性的考場：不畫劫影、霧和燈
     s.state.veil = session.closedAt !== null ? -0.4 : veil(c, session); s.state.slump = session.worsenedAt !== null ? 1 : 0; s.state.doctor = session.doctorHere ? 1 : 0;
     const l = lights(c, session);
     s.setLights(c.forms.map((f) => ({ mark: f.mark, level: Math.max(-1, Math.min(1, l[f.id] / 4)) })));
@@ -106,7 +106,7 @@ export function Ward({ c, tier, hero, elders = [], takeaway, coach, trial, doneL
     s.state.talker = key;
     const at = key ? s.anchor(key) : null, b = bubble.current, v = veilTag.current;
     if (b) { b.hidden = !at; if (at) { b.style.left = Math.round(at.x) + 'px'; b.style.top = Math.round(at.y) + 'px'; } }
-    if (v) { v.hidden = !!trial; const named = live.current.closedAt !== null; v.textContent = named ? c.shadow.name : '未釐清 ' + Math.max(0, Math.round((s.state.veilShown as number) * 100)) + '%'; v.classList.toggle('named', named); }
+    if (v) { v.hidden = !!trial || !!voyage; const named = live.current.closedAt !== null; v.textContent = named ? c.shadow.name : '未釐清 ' + Math.max(0, Math.round((s.state.veilShown as number) * 100)) + '%'; v.classList.toggle('named', named); }
   };
 
   /** 做一個行動：規則核心算結果，這裡把事件演出來 */
@@ -207,7 +207,7 @@ export function Ward({ c, tier, hero, elders = [], takeaway, coach, trial, doneL
   return (
     <div className="screen ward">
       <div className="left">
-        <Stage kind="ward" patient={c.patient.look} scene={c.scene} shadow={c.shadow.look} hero={hero} stage={stage} onFrame={onFrame} label={PLACES[placeOf(c.scene)].at + '：' + who + '坐在床上，你站在床尾，孟拓拿著紀錄板站在旁邊，房間中間飄著被霧裹住的劫影，底下掛著四盞燈'}>
+        <Stage kind="ward" patient={c.patient.look} scene={c.scene} shadow={c.shadow.look} hero={hero} stage={stage} onFrame={onFrame} label={PLACES[placeOf(c.scene)].at + '：' + who + '坐在床上，你站在床尾，孟拓拿著紀錄板站在旁邊' + (trial || voyage ? '' : '，房間中間飄著被霧裹住的劫影，底下掛著四盞燈')}>
           <button type="button" className="tag tag-back" onClick={() => (closed ? finish() : setSheet('quit'))}>‹ 公會</button>
           {trial ? <span className={'tag tag-clock' + (left <= TRIAL_WARN ? ' low' : '')} role="timer" aria-label={'還剩 ' + mmss(left)}>剩 {mmss(left)}</span>
             : <span className="tag tag-clock" aria-label={'已經過了 ' + mmss(session.time)}>{mmss(session.time)}</span>}
@@ -303,7 +303,7 @@ export function Ward({ c, tier, hero, elders = [], takeaway, coach, trial, doneL
         <div className="foot">
           <button type="button" onClick={() => { sfx.page(); setSheet('clues'); }}>線索 {session.clues.length}</button>
           {!trial && !closed && !reading && !session.needCommit && <button type="button" aria-label={session.tier >= 1 ? '向孟拓要提示，這一張委託還可以問 ' + Math.max(0, HINT_LIMIT - session.hints) + ' 次' : undefined} onClick={() => (elders.length ? (sfx.page(), setSheet('ask')) : act({ type: 'hint' }))}>要提示{session.tier >= 1 ? ' ×' + Math.max(0, HINT_LIMIT - session.hints) : ''}</button>}
-          {!closed && !reading && !session.needCommit && <button type="button" className={session.bell ? 'rung' : ''} onClick={() => (session.bell ? act({ type: 'call' }) : (sfx.page(), setSheet('bell')))}>{session.bell ? '已通報' : '緊急通報'}</button>}
+          {!closed && <button type="button" className={session.bell ? 'rung' : ''} onClick={() => (session.bell ? act({ type: 'call' }) : (sfx.page(), setSheet('bell')))}>{session.bell ? '已通報' : '緊急通報'}</button>}
           <button type="button" onClick={() => { sound.on = !sound.on; setSoundOn(sound.on); }}>聲音：{soundOn ? '開' : '關'}</button>
         </div>
       </div>

@@ -90,7 +90,8 @@ export function Settings({ save, onImport, onReset, onReplayIntro, onClose }: Pr
       <h3>帳號與同步</h3>
       <AccountPanel />
 
-      <h3>進度</h3>
+      <h3>原版公會進度</h3>
+      <p className="note">兩章主線與自由巡診另存在這個瀏覽器裡。換裝置前，請回遊戲首頁選「航程存檔」。這些紀錄不會隨帳號同步。</p>
       <p>{brief(save)}。</p>
       <p className="dim">{acct.account ? '進度存在這台裝置上，雲端也有一份（見下面的「登入與同步」）。' : '進度存在這台裝置的這個瀏覽器裡。清除瀏覽器資料、換瀏覽器或換裝置，進度不會跟著走；可以登入同步，或是先匯出一份帶過去。'}</p>
       <div className="stack">
@@ -149,7 +150,7 @@ export function Settings({ save, onImport, onReset, onReplayIntro, onClose }: Pr
         <button type="button" className="pick" onClick={() => { sfx.page(); openPrivacy(); }}>隱私說明</button>
         {onReplayIntro && <button type="button" className="pick" onClick={() => { sfx.page(); onReplayIntro(); }}>重看開場</button>}
         {!sure ? <button type="button" className="pick" onClick={() => { sfx.tap(); setSure(true); }}>從頭來過（清除這台裝置上的進度）</button>
-          : <><p className="note bad">確定要清除嗎？完成的委託、圖鑑、還沒結案的那一張都會不見，沒辦法復原。{acct.account ? '你現在有登入：雲端那一份還在，下一次同步會把它帶回來。要真的從頭來過，先到上面「刪除雲端的資料和帳號」，再回來清除。' : ''}</p>
+          : <><p className="note bad">確定要清除嗎？此瀏覽器內的兩章航程、船伴、自由巡診、原版公會的委託與圖鑑都會消失。請先把要保留的進度另存一份。{acct.account ? '你已登入。下次同步只會帶回原版公會的雲端進度。' : ''}</p>
             <button type="button" className="pick" onClick={() => { sfx.miss(); onReset(); onClose(); }}>確定清除</button>
             <button type="button" className="pick on" onClick={() => setSure(false)}>不要，留著</button></>}
       </div>

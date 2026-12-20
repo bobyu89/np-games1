@@ -1,0 +1,149 @@
+/* World-space view of the same coastline at the start and the end. */
+.harbor-lights{
+ position:absolute;inset:0;container-type:size;isolation:isolate;overflow:hidden;pointer-events:none;
+}
+.harbor-day{
+ position:absolute;left:34%;top:40%;translate:-34% -40%;width:max(100%,177.7cqh);
+ aspect-ratio:1672/941;background-size:100% 100%;transform-origin:32% 36%;
+}
+.harbor-day .port-air{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.harbor-day .harbor-gulls{translate:210px 142px;filter:drop-shadow(0 2px 2px #152a4073)}
+.harbor-day .tide-dot{opacity:.47}
+.harbor-day .lamp-beam{opacity:.48;mix-blend-mode:screen}
+.harbor-day .beacon-turn{opacity:.76}
+.harbor-day .quay-lamp{opacity:.64}
+.harbor-lights[data-evening=true] .harbor-day{left:31%;translate:-31% -40%}
+@container (min-aspect-ratio: 18/10){
+ .harbor-lights:not([data-evening=true]) .harbor-day{top:0;translate:-34% 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .harbor-lights[data-evening=true] .harbor-day{animation:tie-up 4.8s cubic-bezier(.1,.48,.22,1) both}
+ .harbor-day .tide-dot{animation-name:tide-crest;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+ .harbor-day .harbor-gulls{animation:whitebirds 29s -5s linear infinite}
+ .harbor-gulls .glide{animation:glide-toward-sea 5.24s var(--beat) ease-in-out infinite}
+ .harbor-gulls .gull-wing{animation:gull-up 4.6s var(--beat) ease-in-out infinite}
+ .harbor-day .harbor-star{animation:after-star 5.3s ease-in-out infinite}
+ .harbor-day .quay-lamp{animation:windows-light 1.8s ease-out backwards}
+ .harbor-day .beacon-turn{animation:beacon-turn 7.6s ease-in-out infinite}
+ .harbor-day .lamp-beam{animation:sweep 7.6s ease-in-out infinite}
+ @keyframes tide-crest{0%,80%,100%{opacity:0;transform:translate(-20px,-1px) scale(.3)}
+  41%{opacity:.93;transform:translate(-4px,2px) scale(.9)}79.9%{opacity:0;transform:translate(14px,0) scale(1.22)}}
+ @keyframes tie-up{from{transform:translate(-2%,.6%) scale(1.1);filter:brightness(.55) saturate(.84)}}
+ @keyframes glide-toward-sea{0%,100%{translate:0 4px;rotate:-8deg}52%{translate:8px -13px;rotate:7deg}}
+ @keyframes gull-up{
+  0%,9%,24%,39%,52%,91%,100%{rotate:-7deg}
+  16%,31%,46%{rotate:33deg}
+  71%{rotate:5deg}
+ }
+ @keyframes whitebirds{
+  0%{translate:-122px 183px;opacity:0}5%{opacity:1}
+  28%{translate:337px 104px}55%{translate:799px 72px;scale:.75}
+  92%{opacity:.65}100%{translate:1730px -27px;scale:.51;opacity:0}
+ }
+ @keyframes after-star{0%,70%,100%{opacity:.14;scale:.65}83%{opacity:1;scale:1.17;rotate:34deg}}
+ @keyframes windows-light{0%{scale:.5;opacity:0}35%{scale:1.26;opacity:.89}100%{scale:1;opacity:.64}}
+ @keyframes beacon-turn{0%,33%,85%,100%{opacity:.37;transform:scale(.8)}19%,69%{opacity:1;transform:scale(1.27)}}
+ @keyframes sweep{
+   0%,100%{transform:skewY(-4deg) scaleX(1);opacity:.52}
+   21%{transform:skewY(1deg) scaleX(.15);opacity:.88}
+   27%,75%{opacity:.04}
+   50%{transform:skewY(-3deg) scaleX(-1);opacity:.37}
+   82%{transform:skewY(-3deg) scaleX(.45);opacity:.57}
+ }
+}
+
+/* Dimensional wing rig, independently posed around the thorax. Sprite cells
+   have equal width. The abdomen sits just ahead of the wing pivots. */
+.light-moth{
+ display:inline-block;position:relative;aspect-ratio:2.16;width:52px;vertical-align:middle;
+ filter:drop-shadow(0 1px 2px #48240f77) drop-shadow(0 0 4px #ffc74e71);
+}
+.light-moth .moth-lift{
+ position:absolute;inset:0;perspective:176px;transform-style:preserve-3d;transform-origin:50% 70%;
+}
+.moth-lift i{
+ position:absolute;width:46.3%;height:100%;top:0;background-image:var(--pinion);background-size:300% 100%;
+ background-repeat:no-repeat;transform-origin:88% 55%;
+}
+.moth-lift .left-pin{left:1%;background-position:0% 50%}
+.moth-lift .right-pin{right:1%;background-position:100% 50%;transform-origin:12% 55%}
+.moth-lift .fluffy{left:26.85%;background-position:50% 50%;transform:translateZ(2px)}
+.rail-landing{
+ position:absolute;bottom:-1%;left:76%;width:min(37cqw,41cqh);aspect-ratio:2/3;
+ translate:-50% 0;transform-origin:58% 126%;
+}
+.anchor-lamp{position:absolute;inset:0 0 12%;text-align:center;isolation:isolate}
+.anchor-lamp:before,.wick-light{
+ content:"";position:absolute;left:50%;top:59%;translate:-50% -50%;width:135%;aspect-ratio:1;
+ background:radial-gradient(circle closest-side,#ffefaa,#fca0296e 38%,transparent);border-radius:50%;
+}
+.wick-light{width:72%;z-index:1;opacity:.68;mix-blend-mode:screen}
+.rail-landing .gunwale{position:absolute;bottom:-8%;left:-94%;width:335%;height:27%;filter:drop-shadow(0 -5px 6px #3a162740)}
+.anchor-lamp img{position:relative;display:inline-block;width:auto;height:100%;max-width:100%}
+.anchor-lamp .perch{position:absolute;width:111%;top:0;left:50%;translate:-50% -81%;aspect-ratio:2.16}
+.anchor-lamp .light-moth{position:absolute;inset:0;width:100%;filter:drop-shadow(0 2px 2px #632614aa) drop-shadow(0 0 6px #ffc957)}
+.perch .pollen{position:absolute;width:2%;aspect-ratio:1;border-radius:50%;opacity:0;background:#fffcd8;top:64%;left:50%;box-shadow:0 0 4px 1px #ffb536}
+.moth-notebook .light-moth{margin-right:7px}
+.ith .landfall-notes button{display:flex;gap:clamp(4px,1.8vw,12px);align-items:center;justify-content:center}
+.landfall-face{position:relative;width:34px;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffe6a3,#b67d3f);border:1px solid #edc484;overflow:hidden;flex:none}
+.landfall-face img{display:block;position:absolute;top:-3%;left:-38%;width:208%;max-width:none}
+.ith .landfall-notes button[aria-pressed=true] .landfall-face{box-shadow:0 0 6px #f6b85e}
+@media(max-width:354px),(max-width:730px) and (orientation:landscape){
+ .ith .landfall-notes button{font-size:14px;gap:4px;padding-inline:2px;white-space:nowrap}
+ .landfall-face{width:27px}
+}
+
+
+@media(prefers-reduced-motion:no-preference){
+ .rail-landing{animation:return-roll 6.6s ease-in-out infinite}
+ .wick-light{animation:welcome-flame 2.4s ease-in-out infinite}
+ .perch .light-moth{animation:settle 4.8s ease-in-out both}
+ .perch .pollen{animation:alight 1.52s calc(4s + var(--seed)*.093s) ease-out both}
+ .light-moth .left-pin{animation:wake-left 4.32s ease-in-out infinite}
+ .light-moth .right-pin{animation:wake-right 4.32s ease-in-out infinite}
+ .perch .left-pin{animation:beat-left .21s ease-in-out 21,wake-left 4.32s 4.41s ease-in-out infinite}
+ .perch .right-pin{animation:beat-right .21s ease-in-out 21,wake-right 4.32s 4.41s ease-in-out infinite}
+ .perch .moth-lift{animation:wing-lift .42s ease-in-out 10}
+ .perch .fluffy{animation:light-nod 5.7s 4.63s ease-in-out infinite}
+ .landfall-face{transition:box-shadow .3s}
+ .landfall button[aria-pressed=true] .landfall-face img{animation:turn-to-light .64s ease-out}
+ @keyframes turn-to-light{0%{transform:translateY(6px) rotate(-5deg)}65%{transform:translateY(-1px)}}
+ @keyframes light-nod{0%,22%,36%,100%{rotate:0deg}27%{rotate:-6deg}75%{rotate:4deg}}
+ @keyframes wing-lift{50%{translate:0 -4%}}
+ @keyframes beat-left{0%,100%{transform:rotateZ(7deg) rotateY(12deg)}46%{transform:rotateZ(-13deg) rotateY(70deg)}}
+ @keyframes beat-right{0%,100%{transform:rotateZ(-7deg) rotateY(-12deg)}46%{transform:rotateZ(13deg) rotateY(-70deg)}}
+ @keyframes wake-left{0%,27%,51%,100%{transform:rotateZ(0) rotateY(9deg)}34%,46%{transform:rotateZ(-6deg) rotateY(39deg)}40%,76%{transform:rotateZ(9deg) rotateY(17deg)}}
+ @keyframes wake-right{0%,27%,51%,100%{transform:rotateZ(0) rotateY(-9deg)}34%,46%{transform:rotateZ(6deg) rotateY(-39deg)}40%,76%{transform:rotateZ(-9deg) rotateY(-17deg)}}
+ @keyframes return-roll{0%,100%{translate:-50% 1%;rotate:.6deg}34%{translate:-51% -1.7%;rotate:-1.1deg}75%{translate:-49.5% -.4%;rotate:1.3deg}}
+ @keyframes welcome-flame{0%,100%{scale:.92;opacity:.52}23%,39%{scale:1.09;opacity:.76}31%{scale:.97;opacity:.41}72%{scale:1.17;opacity:.65}}
+ @keyframes alight{0%{opacity:0}13%{opacity:.95}100%{opacity:0;transform:rotate(calc(var(--seed)*34deg)) translateY(calc(-1500% - var(--seed)*104%)) scale(.24)}}
+ @keyframes settle{
+   0%,8%{opacity:0;transform:translate(-183%,-45%) scale(.14) rotate(19deg)}
+   24%{opacity:.88;transform:translate(-139%,-97%) scale(.35) rotate(-7deg)}
+   44%{opacity:1;transform:translate(-94%,6%) scale(.61) rotate(16deg)}
+   66%{transform:translate(-23%,-96%) scale(.9) rotate(-13deg)}
+   80%{transform:translate(7%,-60%) scale(1.04) rotate(8deg)}
+   93%{transform:translate(0,1.6%) rotate(-2deg)}
+   100%{transform:none}
+ }
+}
+/* Framing ornament is geometric, never part of the rendered title text. */
+.ith.it-home .return-title{display:flex;align-items:center;gap:.08em;padding-left:0;margin-left:-.09em;white-space:nowrap}
+.return-title svg{flex:none;height:1em;width:.52em;color:#f2cb7e;filter:drop-shadow(0 2px 1px #351e0e80)}
+.return-title svg:nth-child(2){order:2;scale:-1 1}
+.return-title span{display:block;padding-left:.13em}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .ith.it-home .return-title{justify-content:center;margin-left:0}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .ith.it-home .it-harbor{display:block}
+ .ith.it-home .return-title{font-size:clamp(35px,6vw,54px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .it-home .return-title svg{animation:laurel .94s .22s cubic-bezier(.23,.68,.1,1) backwards}
+ @keyframes laurel{from{opacity:0;transform:translate(11px,3px) rotate(7deg)}}
+}
+
+
+/* The Three.js arrival plays over this screen. Wait until it hands control back. */
+#app[inert] .harbor-lights *{animation-play-state:paused!important}

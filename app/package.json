@@ -7,15 +7,17 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "check": "tsc --noEmit",
-    "test": "node --test src/core/engine.test.ts src/ui/backup.test.ts src/ui/progress.test.ts src/ui/exam.test.ts src/data/options.test.ts src/core/elders.test.ts src/core/perils.test.ts src/ui/streak.test.ts src/ui/diary.test.ts src/ui/freetext.test.ts src/ui/review.test.ts src/ui/drill.test.ts src/ui/sprint.test.ts src/ui/timing.test.ts src/ui/notes.test.ts src/ui/feats.test.ts src/ui/daily.test.ts src/art/live.test.ts src/ui/tales.test.ts",
+    "test": "node --test src/core/engine.test.ts src/ui/backup.test.ts src/ui/progress.test.ts src/ui/exam.test.ts src/data/options.test.ts src/core/elders.test.ts src/core/perils.test.ts src/ui/streak.test.ts src/ui/diary.test.ts src/ui/freetext.test.ts src/ui/review.test.ts src/ui/drill.test.ts src/ui/sprint.test.ts src/ui/timing.test.ts src/ui/notes.test.ts src/ui/feats.test.ts src/ui/daily.test.ts src/art/live.test.ts src/ui/tales.test.ts src/ui/moth.test.ts src/ui/wind/trial.test.ts src/ui/wind/passport.test.ts",
     "cases": "node tools/cases.ts",
     "review": "node tools/review.ts",
     "preview": "vite preview",
     "e2e": "vite build && node --test --test-concurrency=1 e2e/flows.test.ts"
   },
   "dependencies": {
+    "@dimforge/rapier2d-compat": "^0.21.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "three": "https://registry.npmjs.org/three/-/three-0.180.0.tgz"
   },
   "devDependencies": {
     "@expo-google-fonts/lxgw-wenkai-tc": "^0.4.3",
@@ -23,6 +25,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "hanzi-writer-data": "^2.0.1",
     "playwright": "1.63.0",
     "subset-font": "^2.9.0",
     "typescript": "^5.7.0",

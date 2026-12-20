@@ -9,24 +9,35 @@
 
 為什麼放 Cloudflare、不放 GitHub Pages，看 [`docs/04-system-design.md`](../docs/04-system-design.md) 第 9.3 節。
 
-## 第一次部署（一次性的設定）
+## 部署：Cloudflare 的 Workers Builds（一次性的設定）
 
-做完下面四件、合併到 main，就會自動部署。金鑰直接貼進 GitHub 的 secrets，不要貼到別的地方。
+合併到 main 之後，Cloudflare 自己從 GitHub 拿程式、建置、部署，**每一次建置和部署都在 Cloudflare 儀表板看得到**（Workers & Pages → `mist-guild` → Deployments）。GitHub 那邊只負責檢查 PR（包括用瀏覽器走一遍的 e2e），不再部署。
 
-1. **Cloudflare 的帳號和子網域**：登入 Cloudflare 儀表板 → Workers & Pages。頁面上會看到你的子網域（`某個名字.workers.dev`），第一次進去會請你取一個。**這個名字會出現在遊戲的網址裡**（`https://mist-guild.某個名字.workers.dev`）。想換名字要在第一次部署之前換；玩家開始玩之後再換，等於換了網址。
-2. **Cloudflare 的 API 金鑰**：儀表板右上角的頭像 → My Profile → API Tokens → Create Token → 選「Edit Cloudflare Workers」這個範本 → Account Resources 選你的帳號、Zone Resources 選 All zones → 建立，把金鑰複製起來（只會顯示一次）。
-3. **Cloudflare 的帳號代號**：儀表板 → Workers & Pages，右邊的 Account ID。
-4. **在 GitHub 放 secret**：repo 的 Settings → Secrets and variables → Actions → New repository secret：
+在 Cloudflare 儀表板做一次：Workers & Pages → `mist-guild` → **Settings → Builds → Connect**，選 GitHub、授權 Cloudflare 讀這個 repo，然後填：
 
-   | 名稱 | 值 | 一定要嗎 |
-   |---|---|---|
-   | `CLOUDFLARE_API_TOKEN` | 第 2 步的金鑰 | 要 |
-   | `CLOUDFLARE_ACCOUNT_ID` | 第 3 步的帳號代號 | 要 |
-   | `STATS_ADMIN_KEY` | 你自己想一組看統計總表用的密碼。長一點，不要和別的地方共用 | 不一定。**有放，匿名的使用統計才會開**（見下面） |
-   | `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET` | Google 登入用的代號和密鑰 | 不一定。有放才有 Google 登入（見下面） |
-   | `LINE_CHANNEL_ID`、`LINE_CHANNEL_SECRET` | LINE 登入用的代號和密鑰 | 不一定。有放才有 LINE 登入（見下面） |
+| 欄位 | 填什麼 |
+|---|---|
+| Repository | `bobyu89/np-games1` |
+| Branch（正式的分支） | `main` |
+| Root directory（Path） | `worker` |
+| Build command | `npm run cloudflare-build` |
+| Deploy command | `npx wrangler deploy`（預設值，不用改） |
+| Build watch paths | 只包含 `app/*`、`worker/*`、`social/*` |
+| 非正式分支的建置（Preview builds） | **關掉**：這個 Worker 有 Durable Object，Cloudflare 不給預覽網址；而且多一個網址，玩家就可能把進度留在那裡 |
+| Build variables | `VITE_STATS_URL` = `/api`（匿名的使用統計開著才要；不放就是關） |
 
-合併到 main 之後，「霧脈公會」這個流程（[`.github/workflows/app.yml`](../.github/workflows/app.yml)）會檢查、建置、部署；跑完的摘要裡會印出網址。前兩個 secret 沒放的話，部署那一步會失敗，並說明缺什麼；放好之後到 Actions 重跑就可以。
+`npm run cloudflare-build`（寫在 `package.json`）會依序跑：遊戲的測試、每一個病例都走得到滿分、型別檢查和建置、後端的測試和型別檢查。**任何一項沒過，Cloudflare 就不會部署**，舊版照常上線。用瀏覽器走一遍的 e2e 只在 GitHub 的 PR 檢查跑（Cloudflare 的建置環境沒有瀏覽器）。
+
+金鑰（登入、Threads、看統計的密碼）是 **Worker 的 secret**，存在 Cloudflare：Workers & Pages → `mist-guild` → Settings → Variables and Secrets。部署不會動到它們；要新增、換掉（例如 Threads 權杖到期）或刪掉，都在那裡改，改完馬上生效，不用重新部署。
+
+| Worker 的 secret | 做什麼 | 一定要嗎 |
+|---|---|---|
+| `ADMIN_KEY` | 看統計總表用的密碼。長一點，不要和別的地方共用 | 不一定。和上面的 `VITE_STATS_URL` 一起放，匿名的使用統計才會開（見下面） |
+| `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET` | Google 登入用的代號和密鑰 | 不一定。有放才有 Google 登入（見下面） |
+| `LINE_CHANNEL_ID`、`LINE_CHANNEL_SECRET` | LINE 登入用的代號和密鑰 | 不一定。有放才有 LINE 登入（見下面） |
+| `THREADS_ACCESS_TOKEN` | 每天早上發「每日一案」用的權杖 | 不一定。沒放，定時器醒來什麼都不做 |
+
+第一次開 Cloudflare 帳號的話，Workers & Pages 頁面會先請你取一個子網域（`某個名字.workers.dev`）。**這個名字會出現在遊戲的網址裡**，玩家開始玩之後再換，等於換了網址。
 
 一部署就是公開的：知道網址的人都能玩。
 
@@ -34,7 +45,7 @@
 
 | 你要做的 | 會發生什麼 |
 |---|---|
-| 把修改合併到 main（程式、病例、文字都一樣） | 幾分鐘內自動檢查、建置、部署。檢查沒過就不會部署 |
+| 把修改合併到 main（程式、病例、文字都一樣） | Cloudflare 幾分鐘內自動檢查、建置、部署，儀表板看得到進度。檢查沒過就不會部署 |
 
 玩家那一邊：
 
@@ -42,7 +53,7 @@
 - 進度留著。還沒結案的那一張也留著，除非新版把那張委託裡用到的題目拿掉了（那一張會被放掉，其他進度不受影響）。
 - 沒有網路的玩家繼續用手上的舊版，連上網路之後才會看到新版。
 
-要退回上一版：把那一次的修改在 GitHub 上還原（revert）再合併，會重新部署舊的內容。
+要退回上一版：最快是 Cloudflare 儀表板 → `mist-guild` → Deployments，選上一版按 Rollback（馬上生效）；之後再把那一次的修改在 GitHub 上還原（revert）合併，免得下一次部署又把它帶回來。
 
 **唯一會讓玩家的進度不見的是換網址**：進度是跟著網址存在裝置上的。所以網址（包括要不要用自己的網域）要在把連結發給學員之前決定好。
 
@@ -81,18 +92,18 @@
 2. 設定 OAuth 同意畫面（Google Auth Platform）：使用者類型選 External，填應用程式名稱和支援信箱。
 3. **把它發布成正式版**（Audience → Publish app）。停在測試模式，只有你列在名單上的人能登入，最多 100 人。只要求基本的登入（`openid`），不需要送審。
 4. 建一個 OAuth 用戶端（Clients → Create client）：類型選 Web application；**Authorized redirect URIs** 填 `https://你的網址/api/auth/google/callback`。
-5. 把畫面上的 Client ID 和 Client secret 放進 GitHub 的 secrets：`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`。
+5. 把畫面上的 Client ID 和 Client secret 放進 Worker 的 secret（Cloudflare 儀表板 → `mist-guild` → Settings → Variables and Secrets）：`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`。
 
 ### 開 LINE 登入
 
 1. 到 [LINE Developers Console](https://developers.line.biz/console/)，建一個 Provider，底下建一個 **LINE Login** 的 channel，App types 勾 Web app。
 2. 在 channel 的 LINE Login 分頁，**Callback URL** 填 `https://你的網址/api/auth/line/callback`。
-3. Basic settings 分頁有 Channel ID 和 Channel secret，放進 GitHub 的 secrets：`LINE_CHANNEL_ID`、`LINE_CHANNEL_SECRET`。
+3. Basic settings 分頁有 Channel ID 和 Channel secret，放進 Worker 的 secret：`LINE_CHANNEL_ID`、`LINE_CHANNEL_SECRET`。
 4. **把 channel 的狀態從 Developing 改成 Published。** 還在 Developing 的時候，只有這個 channel 的管理者和測試者能登入。
 
-兩家都一樣：secret 放好之後，到 Actions 重跑「霧脈公會」（或是下一次合併），部署完的摘要會印出要登記的回呼網址。之後換了網址（例如掛上自己的網域），兩邊的回呼網址都要加上新的。
+兩家都一樣：secret 放好就生效。要在對方那邊登記的回呼網址是遊戲網址加上 `/api/auth/google/callback` 或 `/api/auth/line/callback`。之後換了網址（例如掛上自己的網域），兩邊的回呼網址都要加上新的。
 
-想關掉某一家：到 Cloudflare 儀表板 → Worker `mist-guild` → Settings → Variables and Secrets，把那一家的兩個 secret 刪掉（光刪 GitHub 那邊的不夠，Worker 手上還留著）。已經有的帳號和雲端進度還在資料庫裡。
+想關掉某一家：到 Cloudflare 儀表板 → Worker `mist-guild` → Settings → Variables and Secrets，把那一家的兩個 secret 刪掉。已經有的帳號和雲端進度還在資料庫裡。
 
 ### 要知道的事
 
@@ -102,14 +113,14 @@
 
 ## 玩家的回報和隱私說明
 
-- **回報問題**：遊戲的回顧頁、設定頁、首頁的「關於」都有按鈕。匿名送到 `POST /api/report`，在管理頁（遊戲的網址後面加 `#stats`，要 `STATS_ADMIN_KEY`）的「玩家的回報」看得到。一則最多 1,000 個字，一天最多收 200 則。沒有放 `STATS_ADMIN_KEY` 的話回報照樣會收，只是沒有地方看。
+- **回報問題**：遊戲的回顧頁、設定頁、首頁的「關於」都有按鈕。匿名送到 `POST /api/report`，在管理頁（遊戲的網址後面加 `#stats`，要 Worker 的 secret `ADMIN_KEY`）的「玩家的回報」看得到。一則最多 1,000 個字，一天最多收 200 則。沒有放 `ADMIN_KEY` 的話回報照樣會收，只是沒有地方看。
 - **隱私說明**：遊戲的網址後面加 `#privacy`。LINE 和 Google 後台要填 Privacy policy URL 的時候，填這個網址。
 
 ## 匿名的使用統計
 
 讓你看得到：有多少人在玩、玩到哪裡、哪一關卡住。
 
-**沒有放 `STATS_ADMIN_KEY` 之前，遊戲不會詢問、也不會回傳任何東西。** 放了之後（下一次部署起），玩家第一次進大廳會被問一次，選「可以回傳」才會送；之後在「設定」裡可以改。想關掉：把 `STATS_ADMIN_KEY` 這個 secret 刪掉、到 Actions 重跑「霧脈公會」，遊戲就不再詢問和回傳。已經收到的資料還在 Cloudflare。
+**要同時放 Worker 的 secret `ADMIN_KEY` 和 Cloudflare 建置變數 `VITE_STATS_URL=/api`，遊戲才會詢問和回傳。** 放了之後（下一次部署起），玩家第一次進大廳會被問一次，選「可以回傳」才會送；之後在「設定」裡可以改。想關掉：把建置變數 `VITE_STATS_URL` 刪掉，在 Cloudflare 的 Deployments 重新建置一次（Retry build），遊戲就不再詢問和回傳。已經收到的資料還在 Cloudflare。
 
 ### 回傳什麼、不回傳什麼
 
@@ -129,13 +140,13 @@
 
 ### 怎麼看
 
-打開遊戲的網址，後面加 `#stats`，輸入 `STATS_ADMIN_KEY` 那一組密碼。可以選範圍、下載每一筆事件的 CSV。
+打開遊戲的網址，後面加 `#stats`，輸入 Worker 的 secret `ADMIN_KEY` 那一組密碼。可以選範圍、下載每一筆事件的 CSV。
 
 ## Threads 的每日一案（定時器）
 
 這個 Worker 另外有一個定時器（`wrangler.jsonc` 的 `triggers`）：每天臺灣時間早上 7:37 把當天的「每日一案」發到遊戲的 Threads 帳號。程式是 `src/daily.ts`，發文的流程和日程在 [`../social/`](../social/README.md)，設定、怎麼停也寫在那裡。
 
-- 要 Worker 的 secret：`THREADS_ACCESS_TOKEN`。部署的時候，GitHub 那邊有放這個 secret 就會交過來；沒有的話，定時器醒來什麼都不做。
+- 要 Worker 的 secret：`THREADS_ACCESS_TOKEN`（Cloudflare 儀表板 → `mist-guild` → Settings → Variables and Secrets）；沒有的話，定時器醒來什麼都不做。權杖到期換新的，也是在那裡換。
 - 它不是網址，外面叫不到；跟統計、帳號的資料也沒有關係，不讀不寫那兩個資料庫。
 - 這一次有沒有跑、有沒有出錯：Cloudflare 儀表板 → Workers & Pages → `mist-guild` → Settings → Trigger Events 的「View events」，留最近 100 次。
 - 定時器的時間寫的是 UTC。改了時間，部署之後最多要十五分鐘才會在 Cloudflare 那邊生效。

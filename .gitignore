@@ -2,3 +2,16 @@ __pycache__/
 *.pyc
 node_modules/
 *.blend1
+
+# Local exports, reference builds, recording sessions and downloaded tooling
+/archive/
+/handoff/preview/
+/handoff/*.zip
+/handoff/*-SHA256.txt
+/handoff/開發留存/
+/handoff/skill-sources/
+/assets/lantern/history/
+/prototypes/harbor/voyage/群島巡診.html
+/prototypes/harbor/voyage/暮潮.html
+/prototypes/harbor/voyage/暮潮.gif
+/prototypes/harbor/voyage/暮潮.mp4

@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>歸航記 ｜ 港城晨市鋼琴版</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}
+body{background:#0a2731;color:#ffedbd;margin:0;overflow:hidden;font-family:"Noto Serif TC",serif}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;width:min(94vw,565px);padding:5px 10px;gap:8px;background:#09222ad9;border:1px solid #e5cb8499;border-radius:7px;box-shadow:0 2px 16px #031b2545;transition:opacity .4s}
+button{min-height:38px;color:inherit;white-space:nowrap;background:none;font:inherit;border:0;padding:0 8px;cursor:pointer}
+button:hover{color:white}button:focus-visible{outline:2px solid #efc076}
+input{min-width:46px;flex:1;accent-color:#f1cf83;cursor:pointer}
+time{font:14px Georgia,serif;font-variant-numeric:tabular-nums}
+#start{background:#e7c480;color:#382715;border-radius:4px;min-width:83px}
+#hint{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0;letter-spacing:.14em;white-space:nowrap;text-shadow:0 1px 5px #06272b;color:white;padding:7px 14px;border-radius:12px;background:#17334787;font-size:14px;pointer-events:none;transition:opacity .38s}
+.hide{opacity:0;pointer-events:none}
+[hidden]{display:none}
+@media(max-width:440px){nav{gap:4px;padding:4px;font-size:14px}button{padding:0 6px}#start{min-width:71px}}
+</style><canvas aria-label="港城晨市鋼琴版，拖曳看景"></canvas>
+<p id="hint">港城晨市鋼琴版　·　載入中</p>
+<nav hidden><button id="start">出航</button><input type="range" min="0" max="13" step=".02" value="0" aria-label="航程進度"><time>0 / 13</time><button id="view">俯看</button><button id="audio">靜音</button><button id="full" aria-label="全螢幕">⛶</button></nav>
+<script type=module src="./play.js"></script></html>

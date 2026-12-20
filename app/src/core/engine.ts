@@ -170,7 +170,7 @@ export function perform(c: CaseDef, prev: Session, a: Action): { session: Sessio
   const reject = (text: string) => ({ session: prev, events: [{ type: 'reject', text } as GameEvent] });
   if (prev.closedAt !== null) return reject('這張委託已經結案了。');
   // 線索拿到手要先想一下它代表什麼，才能做下一件事。解讀不扣時間
-  if (a.type !== 'read' && a.type !== 'commit') {
+  if (a.type !== 'read' && a.type !== 'commit' && a.type !== 'call') {
     if (prev.pending.length) return reject('先想一下手上這條線索代表什麼。');
     if (prev.needCommit) return reject('先回答孟拓：你現在最擔心哪一個？');
   }

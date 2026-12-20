@@ -1,0 +1,255 @@
+/* A record is composed from the patient actually seen on this visit. */
+.chapter-log,.order-art,.painted-stage{position:absolute;inset:0;pointer-events:none;perspective:1050px;isolation:isolate}
+.chapter-log .open-volume,.order-art img,.painted-stage img,.painted-stage svg{position:absolute;display:block;inset:0;width:100%;height:100%}
+.chapter-log .log-art{
+ position:absolute;left:15.8%;top:11%;width:32%;height:52%;
+ isolation:isolate;border-radius:50% 49% 22% 20%/40% 41% 14% 13%;
+ border:1.1cqw double #e0b168;box-shadow:0 0 0 1px #8a5327ae;
+ background:50% center/cover;overflow:hidden;rotate:-2deg;
+}
+.chapter-log .log-art img{position:absolute;width:96%;left:2%;top:5%;filter:drop-shadow(1px 2px 3px #190e1988)}
+.chapter-log .log-art:after{content:"";position:absolute;inset:0;background:var(--grain),linear-gradient(0deg,#3c181f75,transparent 33%);box-shadow:inset 0 0 12px #32162087}
+.chapter-log .log-dedication,.chapter-log .log-totals{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#452e23;letter-spacing:.07em}
+.log-dedication{left:14%;width:35%;top:62%;gap:1.1cqw}
+.log-dedication b{font-size:clamp(16px,4.8cqw,40px);color:#193731;letter-spacing:.17em;font-family:'Kaiti TC','DFKai-SB',var(--font)}
+.log-dedication span{border:1px solid #996335;background:var(--grain),#1b3937;color:#fff2c2;border-radius:9px 3px;padding:.65cqw 2.1cqw;font-size:clamp(11px,2.9cqw,24px);line-height:1.25}
+.log-totals{width:31%;left:54%;inset-block:11% 13%;gap:1cqw;font-size:clamp(13px,3.42cqw,28px);line-height:1.28}
+.log-totals>span{font-weight:700;color:#1b3937}
+.log-totals strong{font-size:1.7em;font-family:Georgia,var(--font);color:#843b25;letter-spacing:.025em}
+.chapter-log .log-totals small{color:#783720;font-size:.56em}
+.log-totals>div{width:88%;display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:1px solid #925b2e66;padding-top:.8cqw;font-size:.96em}
+.log-totals>div b{font-weight:500;font-variant-numeric:tabular-nums}
+.turn-leaf{
+ background:var(--grain),linear-gradient(85deg,#9f652a,#ffe5b8 10%,#ffedce 72%,#dda667);
+ position:absolute;width:40%;height:90%;top:2%;left:50%;border-radius:4% 4% 8% 4%;
+ transform-origin:0 50%;box-shadow:inset -2px -4px 8px #65351d3d,6px 4px 8px #5f3a225c;display:none;
+}
+.turn-leaf:before{content:'';position:absolute;inset:4%;border:3px double #b18748;border-radius:20% 4%}
+.frame-S3 .volume-lamp{position:absolute;top:20%;left:4%;width:35%;aspect-ratio:1;translate:-50% -50%;mix-blend-mode:screen;background:radial-gradient(#fff4bcaf,#ffc25352 27%,transparent 71%)}
+.signet{
+ position:absolute;display:grid;place-items:center;width:10%;aspect-ratio:1;bottom:6%;right:9%;rotate:-18deg;
+ color:#ffe2a0;border-radius:48% 52% 44% 54%;border:1px solid #9c4426;
+ box-shadow:inset 2px 3px 1px #ffa173,inset -2px -3px 3px #701d14,0 3px 5px #2a110d78;
+ background:var(--grain),radial-gradient(ellipse at 43% 34%,#ca4b31,#8e1b18 75%);
+}
+.signet svg{width:71%;filter:drop-shadow(0 1px 1px #571612)}
+@media(prefers-reduced-motion:no-preference){
+ .chapter-log .turn-leaf{display:block;animation:folio-turn .81s cubic-bezier(.5,.02,.2,1) both}
+ .chapter-log .log-art,.log-dedication{animation:page-wash .92s .44s ease-out backwards}
+ .log-totals>div{animation:jot-line .4s var(--delay) ease-out backwards}
+ .log-totals>span,.log-totals>strong{animation:jot-line .44s .46s ease-out backwards}
+ .signet,.frame-S1 .scroll-live strong{animation:press-mark .42s ease-out}
+ .frame-S3 .volume-lamp{animation:lamp-halo 4s infinite}
+ @keyframes folio-turn{
+  0%{transform:rotateY(0deg);opacity:1}
+  52%{transform:rotateY(-90deg) skewY(5deg) scaleY(.93);opacity:1}
+  83%{opacity:1}
+  100%{transform:rotateY(-180deg);opacity:0}
+ }
+ @keyframes jot-line{0%{clip-path:inset(0 100% 0 0);opacity:.3}100%{clip-path:inset(0);opacity:1}}
+ @keyframes page-wash{0%{opacity:0;filter:sepia(1) brightness(1.22)}65%{opacity:1}100%{opacity:1;filter:none}}
+ @keyframes press-mark{0%{scale:1.66;opacity:0}56%{scale:.89;opacity:1}78%{scale:1.09}100%{scale:1}}
+ @keyframes lamp-halo{0%,100%{opacity:.72}24%{opacity:.92}41%{opacity:.81}54%{opacity:1}61%{opacity:.86}80%{opacity:.98}}
+}
+
+/* Ceramics sit on the ocean chart. No baked diagnosis or patient name. */
+.ith.illuminated .frame-QP .qp-title{
+ width:56%;inset:4% 22% auto;height:19%;border:3px double #906330;color:#16322e;
+ background:var(--grain),linear-gradient(155deg,#fdf0c7,#e7c076);border-radius:4cqw 1cqw;box-shadow:0 3px 7px #241211bd;font-weight:700;
+ font-size:clamp(13px,3.5cqw,25px);letter-spacing:.09em
+}
+.ith.illuminated .theatre .frame-QP .plan-slots{inset:30% 8.5% 10%;gap:3.2%;align-items:stretch}
+.ith.illuminated .plan-slots button{
+ border-radius:2cqw .65cqw;background:var(--grain),radial-gradient(ellipse at 50% 30%,#204269d2,#0a233cb8 86%);
+ border:2px solid #c4975c;box-shadow:inset 0 0 0 2px #161a26,inset 0 0 0 3px #af8957,0 5px 7px #130e1ebd;
+}
+.ith.illuminated .plan-slots button b{background:var(--grain),linear-gradient(110deg,#c99649,#fff1ca 42%,#eeb95f 115%);font-size:1.06em}
+.ith.illuminated .plan-slots button span:not(:has(em)){color:#e7c985bc}
+.ith.illuminated .plan-slots button span:has(em){width:100%;place-content:center stretch;padding-inline:6%}
+.ith.illuminated .plan-slots button span em:not(:only-child){line-height:1.08}
+.ith.illuminated .plan-slots button span em:only-child{
+ padding:.62em 3%;border:2px solid #dca451;border-radius:2cqw .7cqw;box-shadow:0 3px 0 #93613b;
+ color:#203d4a;background:var(--grain),linear-gradient(140deg,#ffedc3,#d7b072);font-weight:bold;
+}
+.ith .order-art .sunpath{
+ position:absolute;top:0;width:17%;height:73%;left:62%;background:linear-gradient(90deg,transparent,#ffdb851c 27%,#ffefcc5c 38%,transparent 45%,#ffedba3d 59%,transparent);
+ mask-image:linear-gradient(#0000 2%,#000 26%,#0000);rotate:33deg;mix-blend-mode:screen
+}
+.ith .order-art .sunpath+.sunpath{left:50%;animation-delay:-3s;width:5%}
+.ith .order-art .blossom{
+ position:absolute;left:calc(3% + var(--i) * 8%);top:3%;opacity:0;
+ width:2cqw;aspect-ratio:.69;background:linear-gradient(35deg,#782335,#f47a95 70%,#ffdb87);
+ border-radius:90% 3% 90% 22%;box-shadow:inset 1px 0 1px #fdebc253;
+}
+.ith .folio-cap .provisional{
+ flex:0 1 auto;max-width:55%;letter-spacing:.03em;color:#ffe6b1;text-align:right;line-height:1.35;
+}
+.ith.illuminated .theatre .frame-J .banner-live,.ith.illuminated .theatre .frame-S4 .banner-live{
+ min-height:30%;border:0;box-shadow:none;background:linear-gradient(transparent,#151f28ed 35%,#102736);color:#ffeac0;
+ padding:5% 4% 2%;font-size:clamp(14px,3.77cqw,24px);line-height:1.45;text-wrap:pretty;letter-spacing:.03em;
+}
+/* The journal, hands and flower are part of the exchange. Give dialogue its
+   own line below the illustrated plate, even if the font is enlarged. */
+.ith.illuminated.scene-reflect[data-frame=S4] .paint,.ith.illuminated.scene-report .frame-J{aspect-ratio:auto}
+.ith.illuminated.scene-reflect[data-frame=S4] .midwatch,.ith.illuminated.scene-report .council{position:relative;inset:auto;aspect-ratio:1672/941;width:100%}
+.ith.illuminated .theatre :is(.frame-S4,.frame-J) .banner-live{
+ position:relative;min-height:0;margin-top:-4.2%;padding:5% 1.8% 2.2%;
+ font-size:clamp(13px,3.69cqw,22px);background:linear-gradient(transparent,#102738e0 29%,#102738 45%);
+}
+@media(orientation:landscape){
+ .ith.illuminated.scene-reflect[data-frame=S4] .theatre,.ith.illuminated.scene-report .theatre{max-width:calc(135dvh - 112px)}
+}
+.ith .frame-S1 .scroll-live strong{display:inline-block;transform-origin:center}
+.painted-stage .review-blink,.painted-stage .talking-lips,.painted-stage .owl-blink{opacity:0}
+.painted-stage .review-blink path{fill:none;stroke:#45281b;stroke-width:5px;stroke-linecap:round}
+.painted-stage .wake-flecks rect{opacity:.35}
+.painted-stage .celestial{opacity:.54}
+.midwatch[data-sky=sun]{filter:contrast(.88) saturate(.79) brightness(.99)}
+.midwatch .wake-flecks{opacity:.67}
+.midwatch .celestial{fill-opacity:.65}
+.painted-stage .steam path{opacity:0}
+.painted-stage .candle-aura{mix-blend-mode:screen}
+.painted-stage .lamplight{transform-origin:center bottom;transform-box:fill-box}
+.ith .shoreline{position:relative;display:flex;justify-content:space-around;width:min(100%,530px);margin:3% auto 0;container-type:inline-size}
+.shoreline svg{position:absolute;left:0;top:1cqw;width:100%;height:16cqw;stroke-width:2;fill:none}
+.shoreline .route-base{stroke:#e0ba7a87;stroke-dasharray:.022 .018;stroke-linecap:round}
+.shoreline .route-taken{stroke:#ffc961;stroke-width:3;filter:drop-shadow(0 0 3px #ff9a26)}
+.shoreline>div{position:relative;display:grid;place-items:center;gap:.5em}
+.shoreline .person-pin{display:grid;place-items:center;position:relative;width:16cqw;aspect-ratio:1;overflow:hidden;background:var(--grain),#0c2433;
+ border-radius:50%;border:1px solid #bc9c72;color:#ccac79}
+.shoreline .person-pin img{position:absolute;width:130%;max-width:none;inset:5% auto auto -3%}
+.shoreline [data-passed=true] .person-pin{border:3px double #eaaf5a;background:var(--grain),#efbe83}
+.shoreline [data-active=true] .person-pin{box-shadow:0 0 12px #e2a64e8f,0 0 0 3px #caa35b40;border-color:#fff0be}
+@media(prefers-reduced-motion:no-preference){
+ .ith .order-art .sunpath{animation:tree-shadow 7.3s ease-in-out infinite}
+ .order-art .blossom{animation:seaward 8s linear calc(var(--i) * -1.8s) infinite}
+ .ith.illuminated .plan-slots button:enabled{animation:timing-choice 1.75s ease-in-out infinite alternate}
+ .ith.illuminated .plan-slots button em{animation:settle-tile .38s .17s ease-out backwards}
+ .painted-stage .candle-aura{animation:lamp-halo 2.88s infinite}
+ .painted-stage .lamplight{animation:lamplight .97s ease-in-out infinite alternate}
+ .painted-stage .owl-blink{animation:night-watcher 7.9s steps(1,end) infinite}
+ @keyframes night-watcher{0%,18%,23%,78%,100%{opacity:0}16%,21%,75%{opacity:1}}
+ .painted-stage .review-blink{animation:eye-rest 6.9s steps(1) infinite}
+ .painted-stage .review-blink.pupil{animation:eye-rest 8.12s -2.72s steps(1) infinite}
+ .painted-stage .talking-lips{animation:question .39s steps(1) 4}
+ .painted-stage .inked{stroke-dasharray:1;animation:hand-detail 1.46s .46s ease-out backwards}
+ .painted-stage .steam path{stroke-dasharray:.42 .58;animation:tea 4.2s linear infinite}
+ .painted-stage .steam path:nth-child(2){animation-delay:-2.3s}
+ .painted-stage .steam path:nth-child(3){animation-delay:-1.2s}
+ .painted-stage .wake-flecks rect{animation:sunset 3.3s ease-in-out infinite both}
+ .painted-stage .celestial{animation:navigate 6s ease-in-out infinite}
+ .shoreline [data-active=true] .person-pin{animation:into-log .75s cubic-bezier(.25,.8,.23,1.24) both}
+ @keyframes tree-shadow{0%,100%{translate:0 0;opacity:.9}50%{translate:-2% 2%;opacity:.3}}
+ @keyframes seaward{0%{translate:0 0;rotate:0deg;opacity:0}5%{opacity:1}30%{translate:8cqw 7cqw;rotate:120deg}59%{translate:2cqw 13cqw;rotate:220deg;opacity:1}92%,100%{translate:-7cqw 31cqw;rotate:440deg;opacity:0}}
+ @keyframes settle-tile{0%{translate:0 20%;opacity:0;scale:.4}76%{scale:1.06}100%{scale:1}}
+ @keyframes timing-choice{to{border-color:#ffecaa;box-shadow:inset 0 0 24px #e5a9357d,0 0 12px #ffea9b70}}
+ @keyframes eye-rest{0%,18%,43%,100%{opacity:0}16%,41.5%{opacity:1}}
+ @keyframes question{0%,43%,73%,100%{opacity:0}16%,61%{opacity:1}}
+ @keyframes hand-detail{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ @keyframes lamplight{0%{rotate:-9deg;scale:.94 1}34%{rotate:1deg;scale:1.1 .85}72%{rotate:8deg;scale:.9 1.15}100%{rotate:5deg;scale:1.07 .92}}
+ @keyframes tea{0%{stroke-dashoffset:.43;opacity:0}21%{opacity:.55}85%,100%{stroke-dashoffset:-.85;opacity:0}}
+ @keyframes sunset{0%,100%{opacity:0;translate:5px 0}55%{opacity:.86;translate:-6px 2px}}
+ @keyframes navigate{0%,48%,100%{opacity:0}78%{opacity:.86}}
+ @keyframes into-log{0%{opacity:.15;translate:0 1em;scale:.45}82%{scale:1.06}100%{scale:1}}
+}
+
+
+/* Glazed discs are cut from one 2 by 2 sheet, including the selected piece in flight. */
+.majolica{
+ display:block;flex:none;width:73%;max-width:78px;aspect-ratio:1;border-radius:50%;
+ box-shadow:0 2px 2px #73390c91,0 -1px 1px #fff8d7;
+}
+.ith .glazed-flight.in-transit{padding:0;border:0;border-radius:50%;z-index:70}
+.ith .glazed-flight .majolica{width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .ceramics [aria-pressed=true] .majolica{animation:choose-disc .56s cubic-bezier(.2,.7,.3,1)}
+ @keyframes choose-disc{42%{transform:perspective(320px) rotateX(13deg) rotate(-12deg) scale(1.1);filter:brightness(1.14)}77%{transform:rotate(4deg)}}
+}
+
+/* The sky follows the patient at every station. The star chart represents
+   the reasoning exercise, so its sky stays clear regardless of the weather. */
+.ith .port-drizzle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.port-drizzle>g>path{opacity:.28}
+.order-art[data-sky=cloud] img{filter:saturate(.68) brightness(.85) contrast(.95)}
+.ith .order-art[data-sky=cloud]:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(167deg,#42587757,transparent 57%);mix-blend-mode:multiply;
+}
+.ith .order-art .bell-light{
+ position:absolute;width:7%;aspect-ratio:1;left:92.7%;top:1%;
+ background:radial-gradient(#fffac869,transparent 70%);mix-blend-mode:screen;
+}
+.ith .balance-view[data-sky=rain] .actors{filter:saturate(.92) brightness(.94)}
+.ith .balance-view[data-sky=rain] .at-terrace{background:linear-gradient(144deg,#ffab5540,transparent 35%,transparent 79%,#ffba6633)}
+.balance-view[data-sky=rain] .terrace-air em{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .port-drizzle>g>path{animation:passing-rain .76s linear infinite}
+ .port-drizzle>g>path:nth-child(2){animation-duration:.58s;animation-delay:-.31s}
+ .port-drizzle>g>path:nth-child(3){animation-duration:.49s;animation-delay:-.13s}
+ .order-art .bell-light{animation:bell-glow 4.25s ease-in-out infinite}
+ @keyframes passing-rain{0%{transform:translate(0,0);opacity:0}13%,83%{opacity:.45}100%{transform:translate(-72px,269px);opacity:0}}
+ @keyframes bell-glow{0%,19%,49%,100%{opacity:.08}32%{opacity:.96}82%{opacity:.4}}
+}
+@media(orientation:portrait) and (min-height:680px){
+ .ith.illuminated.scene-reflect[data-frame=S4] .theatre{margin-top:0}
+ .ith.illuminated.scene-reflect[data-frame=S4] .it-body{padding-top:2.5dvh}
+ .ith.illuminated.scene-reflect[data-frame=S4] .shoreline{margin:3dvh auto 1dvh}
+}
+
+.handover-slip{
+ position:relative;isolation:isolate;flex:none;overflow:hidden;
+ width:100%;padding:clamp(11px,2dvh,20px) 5%;border-radius:3px 12px 4px 13px;
+ background:var(--grain),linear-gradient(108deg,#f1ca8a,#ffebbe 24%,#f2d197 91%,#d5a462);
+ box-shadow:inset 0 0 0 2px #fada9f,inset 0 0 0 3px #b18a51,inset 0 0 10px #77401344,0 5px 9px #0a142973;
+ color:#402617;
+}
+.ith .handover-slip>div{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px;
+ color:#813b24;font-size:.89em;padding-bottom:.32em;border-bottom:1px solid #bd85497a;
+}
+.ith .handover-slip>div small{font:inherit;font-size:.87em;color:#805433;font-variant-numeric:tabular-nums}
+.ith .it-body .handover-slip p{margin:.47em 0 0;line-height:1.55;color:#33291d;text-wrap:pretty}
+.handover-slip svg{position:absolute;z-index:-1;bottom:-19%;right:-3%;height:107%;opacity:.128;color:#8d4827}
+@media(prefers-reduced-motion:no-preference){
+ .handover-slip{animation:remember-passage .72s .19s ease-out backwards}
+ @keyframes remember-passage{from{opacity:0;translate:0 10px;rotate:1deg}}
+}
+@media(max-height:640px){
+ .ith.illuminated.scene-reflect[data-frame=S4] .it-body{gap:8px;padding-top:8px}
+ .ith.illuminated.scene-reflect[data-frame=S4] .shoreline{margin-block:1%}
+ .ith.illuminated.scene-reflect .handover-slip{padding:8px 12px}
+}
+
+.painted-stage .mist-signal{opacity:.4}
+.painted-stage :is(.wind-bird,.window-bead,.wool-drop){opacity:0}
+.evening .port-drizzle{opacity:.59}
+.painted-stage .dusk-wave path{opacity:.4}
+@media(prefers-reduced-motion:no-preference){
+ .evening .review-blink{animation:ship-watch 12.27s steps(1) infinite}
+ .evening .review-blink.pupil{animation:ship-watch 13.45s -4.4s steps(1) infinite}
+ .evening[data-sky=rain] .review-blink.pupil{animation:ship-watch 18.96s -1.9s steps(1) infinite}
+ .evening .lamplight{animation-duration:1.24s}
+ .evening .wind-bird{animation:leeward 13s linear infinite}
+ .evening .wind-bird path{transform-box:fill-box;transform-origin:center 74%;animation:gull-wing .91s alternate ease-in-out infinite}
+ .evening .window-bead{animation:bead-trail var(--drip) linear infinite}
+ .evening .wool-drop{animation:dripping-sleeve 6.23s -3.85s ease-in infinite}
+ .evening .mist-signal{animation:signal-slow 6.4s -1s ease-in infinite}
+ .painted-stage .dusk-wave path{animation:yard-wake 5.1s -3.3s ease-in-out infinite}
+ .painted-stage .dusk-wave path:nth-child(2){animation-delay:-1.9s;animation-duration:6.4s}
+ .painted-stage .dusk-wave path:nth-child(3){animation-delay:-.32s;animation-duration:3.9s}
+ @keyframes ship-watch{0%,16%,42.1%,87.1%,100%{opacity:0}14.8%,40.8%,86%{opacity:1}}
+ @keyframes leeward{
+   0%,5%{transform:translate(1086px,199px);opacity:0}
+   12%{opacity:.7}22%{transform:translate(906px,163px)}32%{opacity:.8}
+   43%,100%{transform:translate(659px,217px);opacity:0}
+ }
+ @keyframes gull-wing{0%,26%{scale:1 1}54%{scale:1 .8}75%{scale:1 -.6}100%{scale:1 .9}}
+ @keyframes bead-trail{
+   0%,37%{opacity:0;translate:0 0}43%{opacity:.79;translate:-1px 5px}
+   59%{translate:-2px calc(var(--track) * .24)}71%{translate:-3px calc(var(--track) * .28)}
+   85%{opacity:.65}96%,100%{translate:-9px var(--track);opacity:0}
+ }
+ @keyframes dripping-sleeve{0%,58%{opacity:0;translate:0 0}69%{opacity:.5;translate:0 6px}75%{opacity:.4}81%,100%{opacity:0;translate:0 191px}}
+ @keyframes signal-slow{0%,39%,78%,100%{opacity:.09}54%{opacity:.94}61%{opacity:.82}}
+ @keyframes yard-wake{0%,100%{transform:translate(24px,0);opacity:0}47%{opacity:.79}80%{transform:translate(-15px,3px);opacity:0}}
+}

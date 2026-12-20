@@ -1,0 +1,13 @@
+<style>
+#landing{position:fixed;inset:0;background:#081c21 center/cover;z-index:2147483000;color:#fff2ca;font-family:var(--font)}
+#landing[hidden]{display:none}
+#landing-camera{display:block;width:100%;height:100%;touch-action:none}
+#walk-skip,#landing-place{position:absolute;bottom:max(4vh,env(safe-area-inset-bottom));background:#081f20ca;color:#fff0cd;border:1px solid #f6cc84a6;padding:10px 15px;border-radius:4px 14px;font:16px var(--font);box-shadow:0 2px 8px #23180d44}
+#walk-skip{right:max(4vw,env(safe-area-inset-right));min-height:44px;cursor:pointer}
+#landing-place{left:max(4vw,env(safe-area-inset-left));letter-spacing:.1em;pointer-events:none;transition:opacity .5s}
+#landing-cover{position:absolute;inset:0;pointer-events:none;background:center 48%/cover;opacity:0;transition:opacity .44s ease-out}
+#landing-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2c394219,#071b2440 52%,#041a20e3)}
+#landing.preparing #landing-cover{opacity:1;transition:none}
+@media(prefers-reduced-motion:reduce){#landing-cover{transition:none}}
+</style>
+<div id="landing" hidden><canvas id="landing-camera"></canvas><div id="landing-cover" aria-hidden="true"></div><span id="landing-place"></span><button id="walk-skip">略過動畫</button></div>

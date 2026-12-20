@@ -2,17 +2,22 @@
 let audio: AudioContext | null = null;
 export const sound = { on: true };
 
+export function gameAudio(){
+ const Ctor=window.AudioContext||(window as unknown as {webkitAudioContext:typeof AudioContext}).webkitAudioContext;
+ audio=audio||new Ctor();
+ if(audio.state==='suspended')void audio.resume();
+ return audio;
+}
+
 function tone(freq: number, dur: number, type: OscillatorType = 'sine', vol = 0.05, when = 0, slide = 0) {
   if (!sound.on) return;
   try {
-    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    audio = audio || new Ctor();
-    if (audio.state === 'suspended') void audio.resume();
-    const t0 = audio.currentTime + when, o = audio.createOscillator(), g = audio.createGain();
+    const ctx=gameAudio();
+    const t0 = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t0);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t0 + dur);
     g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g).connect(audio.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
   } catch { /* 沒有聲音也能玩 */ }
 }
 

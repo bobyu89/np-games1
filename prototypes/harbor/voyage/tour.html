@@ -1,0 +1,123 @@
+<style>
+#sailing{position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse,#244047,#061719);z-index:4}
+#sailing[hidden]{display:none}
+#journey{width:min(100%,max(465px,70dvh));margin:auto;background:#10292c;min-height:100%;box-shadow:0 0 100px #020c10}
+#route{position:relative;overflow:hidden;isolation:isolate}
+#route canvas{width:100%;height:auto;display:block}
+#route:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0b1c2077,transparent 18%,transparent 84%,#10292c)}
+#route button{position:absolute;z-index:1;top:14px;font-size:15px;line-height:1.4;min-height:44px;border:1px solid #f0daa260;background:#102529ec;color:#ffedcc}
+#role{left:4%}#guild{right:4%}
+#route .hit{background:none;border:none;padding:0;top:53%;height:42%;left:8%;width:29%}
+#route.indoor #patient{left:5%;top:43%;width:54%;height:48%}
+#route.indoor #me{left:61%;top:40%;width:31%;height:50%}
+#route.indoor #badge{left:77%}
+#route.indoor #waypoint{left:5%;right:auto}
+#route #spirit{left:30%;width:40%;height:32%;top:16%}
+#route #badge{position:absolute;bottom:2%;left:21%;translate:-50% 0;z-index:1;color:#ffe4ac;letter-spacing:3px;text-shadow:0 2px 3px #000;background:#132629e6;padding:0 10px;font-size:15px}
+#landing{padding:6px 6% max(16px,env(safe-area-inset-bottom))}
+#landing h2{font-size:clamp(25px,7vw,34px);margin:0;letter-spacing:2px}
+#landing .isleRow{display:flex;align-items:center;justify-content:space-between}
+#landing button{min-width:44px;min-height:44px}
+#landing .turn{border:1px solid #edc88c77;border-radius:50%;font:22px Georgia;padding:0;color:#edcf95}
+#landing #list{padding:0 4px;color:#e0b77e;letter-spacing:1px;font-size:15px}
+#landing p{font-size:17px;min-height:3.3em;margin:9px 0 14px;line-height:1.65}
+#landing .gold{width:100%;font-size:19px;min-height:52px}
+#pick{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px}
+#pick button{text-align:center;border:1px solid var(--line);padding:8px;font-size:16px}
+#pick button[aria-pressed=true]{border-color:#ffd080;color:#ffd080;background:#ffd08014}
+#pick img{height:120px;object-fit:contain}
+#pick span{display:block;font-size:13px;letter-spacing:0}
+#pick canvas{width:100%;display:block;aspect-ratio:1.55;object-fit:cover}
+#depart{position:absolute;top:14%;left:5%;background:#102629de;color:#edc78d;z-index:1}
+.signature{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;border-block:1px solid var(--rule);color:#795034}
+.signature img{width:34px;height:38px;object-fit:cover;object-position:top}
+@media(min-aspect-ratio:4/5) and (min-width:760px){
+ #sailing{display:grid;place-items:center}
+ #journey{display:grid;width:min(99vw,1120px);grid-template-columns:55% 45%;align-items:center;min-height:auto}
+ #route:after{background:linear-gradient(90deg,transparent 89%,#10292c)}
+ #landing{padding:8%}
+}
+#ports{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;margin:22px 0 0;padding:0 0 8px}
+#ports button{flex:0 0 27%;padding:0;font-size:13px;color:#dad5ba}
+#ports canvas{width:100%;height:57px;object-fit:cover;display:block;margin-bottom:4px;opacity:.68}
+#ports [aria-pressed=true] canvas{outline:2px solid var(--gold);outline-offset:-2px;opacity:1}
+#ports [aria-pressed=true]{color:var(--gold)}
+#legend{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#e3c68e;font-size:15px}
+#legend button{min-height:36px;padding:4px}
+#legend button:disabled{opacity:.5}
+.encounter .story{width:100%;border-block:1px solid var(--rule);margin:6px 0 12px;color:var(--red);font-size:16px}
+.encounter .story:disabled{color:#695638;font-size:14px}
+#chapter article{line-height:1.85}
+#chapter .choice{display:block;width:100%;margin:6px 0;text-align:left}
+#chapter .gold{width:100%;min-height:54px;font-size:18px}
+#chapter .creature{height:140px}
+#chapter small{letter-spacing:1px}
+#waypoint{position:absolute;bottom:2%;right:4%;font-size:16px;color:#fff0c7;text-shadow:0 2px 4px #000;z-index:1}
+#route #spirit{left:29%;width:55%;height:44%;top:17%}
+#passage{position:absolute;inset:0;z-index:8;display:grid;place-items:center;overflow:hidden;background:#091c20}
+#passage[hidden]{display:none}
+#film{position:relative;width:100%;height:100%;perspective:115vmax;overflow:hidden}
+#film video{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+#walk{position:absolute;inset:0;overflow:hidden}
+#house{position:absolute;width:400px;height:600px;left:50%;top:50%;margin:-295px 0 0 -200px;transform-origin:200px 295px}
+#wall{position:absolute;inset:0;background:var(--quay) center/100% 100%;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,146px 195px,146px 395px,253px 395px,253px 195px,146px 195px,0 0)}
+#lamp{position:absolute;left:251px;top:173px;width:68px;height:68px;background:radial-gradient(#fffac5,#ffad4266 29%,transparent 70%);mix-blend-mode:screen}
+#doors{position:absolute;left:145px;top:194px;width:109px;height:202px;perspective:280px}
+#film .leaf{position:absolute;inset:0 49.8% 0 0;background:var(--quay) -145px -194px/400px 600px;transform-origin:left;backface-visibility:hidden}
+#film .right{inset:0 0 0 50%;background-position:-199.5px -194px;transform-origin:right}
+#petals{position:absolute;inset:0;pointer-events:none}
+#petals i{position:absolute;left:50%;top:50%;width:7px;height:4px;border-radius:80% 5%;background:#f94d77;box-shadow:inset 1px 1px 1px #ffd4ad}
+#film video{will-change:transform}
+#film .leaf:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0805de,transparent);opacity:var(--shade)}
+#film .right:after{transform:scaleX(-1)}
+#pier{position:absolute;left:0;top:-8%;width:28%;height:116%;background:linear-gradient(90deg,#150b05d9,#44271d90,#130901f5),var(--wood) 4% center/650% 110%;box-shadow:0 0 38px #100804;filter:blur(2px);transform:translateX(400%)}
+#pier i{position:absolute;top:59%;left:-4%;width:108%;height:9%;transform:rotate(-6deg);background:repeating-linear-gradient(#291806,#ae7336 4px,#67401f 10px,#241405 13px);box-shadow:0 8px 14px #13070090}
+#filmTitle{position:absolute;bottom:9%;left:0;width:100%;text-align:center;color:#ffe9bb;font-size:21px;letter-spacing:4px;text-shadow:0 2px 6px black;padding:16px 0;background:linear-gradient(90deg,transparent,#102325ba,transparent)}
+#skip{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));background:#102325c9;color:#ffe9bb;min-height:44px}
+#chapter h3{color:#eac889}
+@media(min-width:960px) and (min-aspect-ratio:6/5){
+ body{--spread:min(96vw,186dvh,1620px);--leafH:min(94dvh,55vw,920px);--sceneW:calc(var(--leafH)*.890625)}
+ #sailing{background:radial-gradient(ellipse at 30% 35%,#4a5542,#112e30 47%,#051417 90%)}
+ #journey{width:var(--spread);grid-template-columns:var(--sceneW) minmax(0,1fr);box-shadow:0 0 0 1px #a48b5e80,0 18px 75px #0008}
+ #route:after{background:linear-gradient(transparent 83%,#071c20ad)}
+ #landing{padding:3% 6%;background:radial-gradient(ellipse at top,#214344,#10292c 74%);height:var(--leafH);overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(3px,.9vh,14px)}
+ #landing>*{flex-shrink:0}
+ #landing h2{font-size:clamp(30px,4.5vh,48px);letter-spacing:.15em;color:#ffe6b6}
+ #landing .isleRow:nth-child(2){border-bottom:1px solid #d9b37254}
+ #subtitle{font-size:17px;color:#ded5bb;letter-spacing:3px}
+ #landing #tale{font-size:clamp(17px,2.4vh,22px);margin:1.1vh 0;min-height:3.3em}
+ #legend{margin:0}
+ #landing #visit{letter-spacing:3px;border-radius:3px}
+ #ports{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.3vh 10px;margin:2vh 0 0;padding:3px;overflow:visible}
+ #ports button{min-width:0;font-size:clamp(12px,1vw,16px);line-height:1.35}
+ #ports canvas{height:clamp(40px,8.2vh,84px);opacity:.82;transition:opacity .25s}
+ #ports button:hover canvas{opacity:1}
+ #landing .turn:hover{background:#ffdb9221}
+ body:has(#sailing:not([hidden])) dialog:has(.encounter){
+  position:fixed;inset:0 auto 0 calc((100vw - var(--spread))/2 + var(--sceneW));margin:auto 0;
+  width:calc(var(--spread) - var(--sceneW));height:var(--leafH);max-height:var(--leafH);border-radius:0;box-shadow:none;overflow:auto
+ }
+ body:has(#sailing:not([hidden])) dialog:has(.encounter)::backdrop{background:transparent;backdrop-filter:none}
+ body:has(dialog[open] .encounter) #route button{visibility:hidden}
+ .encounter .signature{display:none}
+ .encounter .dial{width:clamp(224px,31vh,316px)}
+ .encounter .meters{padding:5px 0}
+ .encounter .reply{padding:6px 0}
+ .encounter .prompt{padding-block:7px}
+ .encounter .reply{border-top:1px solid var(--rule)}
+ .encounter .prompt:hover{background:#93692612}
+ #filmTitle{font-size:clamp(22px,3.3vh,38px);width:44%;bottom:6%;left:53%}
+}
+</style>
+<div id="sailing"><div id="loading" style="position:absolute;inset:0;z-index:6;padding:25vh 10%;text-align:center;background:#132e31">正在載入霧港…<noscript>此預覽不支援 JavaScript，請使用 Safari 或 Chrome 開啟。</noscript></div><div id="passage" hidden><div id="film"><video muted playsinline preload="none"></video><div id="walk"><div id="house"><div id="wall"></div><div id="lamp"></div><div id="doors"><div class="leaf"></div><div class="leaf right"></div></div></div><div id="petals"></div></div><div id="pier"><i></i></div><div id="filmTitle"></div></div><button id="skip">略過 →</button></div><div id="journey">
+<div id="route"><canvas width="684" height="768"></canvas>
+<button id="role">換主角</button><button id="guild">回公會</button>
+<button class="hit" id="me" aria-label="查看主角"></button>
+<button class="hit" id="patient" aria-label="聽病人說話"></button>
+<button class="hit" id="spirit" aria-label="觀察劫影"></button>
+<span id="waypoint"></span><span id="badge"></span></div>
+<div id="landing"><div class="isleRow"><button class="turn" id="prev" aria-label="上一座島">←</button>
+<h2 id="islandName"></h2><button class="turn" id="next" aria-label="下一座島">→</button></div>
+<div class="isleRow"><small id="subtitle"></small><button id="list"></button></div>
+<p id="tale" aria-live="polite"></p>
+<div id="legend"></div><button class="gold" id="visit"></button><div id="ports" aria-label="群島航線"></div></div></div></div>

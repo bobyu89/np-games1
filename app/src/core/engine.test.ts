@@ -536,3 +536,14 @@ test('可以寫進圖鑑的：解讀對的線索、診斷對不對', () => {
   assert.ok(h.reads.some((r) => r.form === 'msk' && r.dir === 1) && h.reads.some((r) => r.form === 'cardiac' && r.dir === -1));
   assert.equal(harvest(B, run(B, idealActions(B), true)).reads.length, 0);
 });
+
+test('緊急通報不會清掉尚未解讀的線索或孟拓的追問', () => {
+  const pending = perform(A, createSession(A), ask('q-onset')).session;
+  for (const before of [pending, { ...createSession(A), needCommit: true }]) {
+    const { session, events } = perform(A, before, { type: 'call' });
+    assert.ok(events.some(e => e.type === 'bell'));
+    assert.deepEqual(session.pending, before.pending);
+    assert.equal(session.needCommit, before.needCommit);
+    assert.equal(perform(A, session, { type: 'call' }).events[0].type, 'reject');
+  }
+});

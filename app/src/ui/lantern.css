@@ -1,0 +1,419 @@
+/* Painted theatre. All sizes below follow the shot, never the device pixel grid. */
+.ith .studio {
+ position:absolute;inset:0;isolation:isolate;overflow:hidden;container-type:size;
+ pointer-events:none;--lamp-tint:#fbb963;--window-tint:#ffd89e;
+ background:#29231f;
+}
+.studio[data-actor=jian]{--window-tint:#b3d5e2}
+.studio[data-actor=tong]{--window-tint:#80a6d9}
+.studio .room-back,.studio .rimlight,.studio .lamp-stage.vista,
+.studio .window-glint,.studio .lamp-stage canvas {
+ position:absolute;inset:0;width:100%;height:100%;mask-image:none;z-index:auto;
+}
+.studio .room-back{background:50% 50%/cover no-repeat}
+.studio.set-entry .room-back{background-position:50% 94%}
+.studio .lamp-stage.vista:after{content:none}
+.studio .lamp-stage canvas{opacity:0;transition:opacity .22s}
+.studio .window-glint path{fill:none;stroke:#fff6b8;stroke-width:2;filter:drop-shadow(0 0 4px #ffb62e)}
+.studio .rimlight{
+ background:radial-gradient(ellipse at 52% 37%,transparent 32%,#33110929 69%,#1d161ff0 115%),
+ linear-gradient(110deg,#351c171a,transparent 28%,#ffcc780e 56%,transparent 73%);
+}
+.studio .actors,.studio .small-stage{position:absolute;inset:0}
+.studio .actors img,.studio .small-stage img,.studio .actors canvas{
+ display:block;position:absolute;inset:0;height:100%;width:100%;object-fit:fill;max-width:none;translate:none;transform:none;
+}
+.studio .cast-patient,.studio .notetaker,.studio .actors img.headboard{
+ position:absolute;inset:auto;transform-origin:50% 88%;height:auto;isolation:isolate;
+}
+.studio .cast-patient{width:59%;left:-3.5%;top:0;aspect-ratio:1200/1310;filter:drop-shadow(-3px 3px 4px #451c235c)}
+.studio .actors img.headboard{width:64%;left:-11%;top:13%;rotate:2deg}
+.studio .ribcage,.studio .listening,.studio .incline,.studio .pen-hand{position:absolute;inset:0;transform-origin:50% 87%}
+.studio .cast-patient{--hair:41%;--neck:45%}
+.studio .cast-patient[data-actor=jian]{--hair:38.5%;--neck:44.6%}
+.studio .cast-patient[data-actor=tong]{--hair:34%;--neck:49%}
+.studio .ribcage .still-body{clip-path:polygon(0 var(--hair),37% var(--hair),46% var(--neck),100% var(--neck),100% 100%,0 100%)}
+.studio .listening{clip-path:polygon(0 0,100% 0,100% var(--neck),38% var(--neck),27% calc(var(--hair) + 3%),0 calc(var(--hair) + 3%))}
+.studio .cast-patient .quilt{clip-path:polygon(0 99%,15% 87%,33% 83%,52% 75%,67% 72%,86% 77%,100% 82%,100% 100%,0 100%)}
+.studio .cast-patient[data-actor=jian] .quilt{clip-path:polygon(0 98%,12% 89%,34% 84%,54% 79%,70% 78%,91% 85%,100% 100%,0 100%)}
+.studio .cast-patient[data-actor=jian] .ribcage .still-body{clip-path:polygon(0 39%,39% 39%,44% 46%,58% 46%,67% 44%,100% 42%,100% 100%,0 100%)}
+.studio .cast-patient[data-actor=jian] .listening{clip-path:polygon(0 0,100% 0,100% 44%,67% 45.5%,58% 47.5%,43% 47.5%,38% 40%,0 40%)}
+.studio .cast-patient[data-actor=tong] .ribcage .still-body{clip-path:polygon(0 34%,39% 34%,46% 44%,52% 47%,69% 48%,100% 42%,100% 100%,0 100%)}
+.studio .cast-patient[data-actor=tong] .listening{clip-path:polygon(0 0,100% 0,100% 44%,68% 49.5%,51% 49%,44% 45%,38% 35%,0 35%)}
+.studio .cast-patient[data-actor=tong] .quilt{clip-path:polygon(0 98%,19% 85%,37% 79%,46% 74%,51% 77%,62% 83%,69% 82%,72% 75%,83% 77%,100% 99%,100% 100%,0 100%)}
+.studio .notetaker{width:50%;left:57%;top:-5%;aspect-ratio:1086/1448;filter:drop-shadow(-4px 4px 6px #240f1e66)}
+.studio .yian .cape{clip-path:polygon(0 45%,17% 45%,18% 43%,48% 43%,54% 40%,100% 39%,100% 100%,0 100%)}
+.studio .yian .incline{clip-path:polygon(0 0,100% 0,100% 39.5%,54% 40%,46% 45%,34% 46%,0 41%);transform-origin:54% 40%}
+.studio .yian .pen-hand{transform-origin:31% 56%;clip-path:polygon(18% 56%,22% 53%,19% 50%,26% 46%,29% 41%,34.4% 42%,29.2% 49.5%,34.7% 51%,28% 60%,23.2% 56%,20% 57%)}
+.studio[data-actor=jian] .actors{filter:saturate(.93)}
+.studio[data-actor=tong] .actors{filter:saturate(.89) brightness(.94)}
+.studio .notetaker.spinner{aspect-ratio:1122/1402}
+.studio .spinner .cape{clip-path:polygon(0 23%,16% 23%,23% 31%,27% 37%,32% 42%,43% 42%,51% 41%,59% 38%,76% 38%,100% 32%,100% 100%,0 100%)}
+.studio .spinner .spool-lids{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.studio .spinner .incline{transform-origin:54% 42%;clip-path:polygon(0 0,100% 0,100% 32%,77% 39.5%,60% 39.5%,52% 44%,43% 43.6%,30% 43%,26% 36%,21% 31%,16% 26%,0 26%)}
+/* Walking in. Keep all three targets outside the actors' sightlines. */
+.ith .studio.set-entry .small-stage{width:min(100%,141cqh);height:min(100%,89cqw);margin:auto;top:auto;bottom:4%}
+.studio .small-stage img.loom-rug{
+ inset:auto auto -1% -3%;width:106%;height:35%;
+ filter:brightness(.88) drop-shadow(0 2px 2px #26120ba1);
+}
+.small-stage .small-bed,.small-stage .small-nurse,.small-stage .washstand{
+ position:absolute;bottom:8%;width:49.5%;left:3.25%;aspect-ratio:468/480;transform-origin:50% 96%;
+ filter:drop-shadow(2px 4px 3px #35100a59);
+}
+.small-stage .small-bed:before,.small-stage .small-nurse:before,.small-stage .washstand:before{
+ content:'';position:absolute;left:-7%;bottom:-1%;right:-6%;height:22%;
+ background:radial-gradient(ellipse,#231811e3,transparent 70%);
+}
+.small-stage .small-bed:before{height:33%;bottom:-4%;rotate:6deg}
+.small-stage .small-bed:has(.bedstead){aspect-ratio:1;bottom:6.1%}
+.small-stage .small-bed .cast-patient{
+ width:58%;left:6.5%;top:-4.2%;filter:drop-shadow(-2px 2px 2px #54220970);
+ clip-path:polygon(0 0,100% 0,100% 77%,58% 82%,24% 93%,0 92%);
+}
+.small-stage .small-bed [data-actor=jian]{width:55%;left:7.8%;top:-5.5%}
+.small-stage .small-bed [data-actor=tong]{width:55%;left:8.9%;top:-4.4%}
+.small-stage .small-bed .coverlet{
+ clip-path:polygon(0 75%,14.7% 65%,16.6% 58%,20.7% 53.4%,24% 51.6%,29.9% 50.2%,39.4% 45.5%,47% 42.9%,55.4% 41.2%,60% 41.9%,68% 40%,100% 45%,100% 100%,0 100%);
+}
+.studio .small-stage canvas.expression{position:absolute}
+.small-stage .small-nurse{left:50.5%;width:28.5%;bottom:9%;aspect-ratio:1/2}
+.small-stage .small-nurse:before{height:8%;background:radial-gradient(ellipse,#1a1115ee,transparent 69%)}
+.small-stage .washstand{width:31.1%;left:70.6%;aspect-ratio:1312/1199;bottom:6.8%}
+.small-stage .washstand:before{bottom:2%;height:25%;left:3%;right:6%}
+.small-stage .wash-rings{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.small-stage .wash-rings ellipse{stroke:#ecfdf7;stroke-width:17;fill:none;opacity:0}
+.small-stage .water-beads{fill:#c2e7ea;opacity:0}
+.studio.set-entry[data-region=tong] .small-stage{filter:saturate(.88) brightness(.96)}
+.studio.set-entry[data-region=jian] .small-stage{filter:saturate(.95)}
+@media(prefers-reduced-motion:no-preference){
+ .small-stage .wash-rings ellipse{animation:basin-circle 1.08s .45s ease-out both;transform-origin:0 0}
+ .small-stage .wash-rings ellipse:nth-child(2){animation-delay:.78s}
+ .small-stage .wash-rings ellipse:nth-child(3){animation-delay:1.11s}
+ .small-stage .water-beads{animation:basin-drops .91s .71s ease-out both;transform-origin:0 0}
+ .small-stage[data-cue=q-wash] .small-nurse{animation:turn-to-basin 2.08s ease-in-out both}
+ @keyframes turn-to-basin{
+  0%,100%{translate:0 0;rotate:0deg}9%{translate:5% -1.7%;rotate:1deg}
+  19%,76%{translate:29% 0;rotate:1.3deg}87%{translate:11% -1.2%;rotate:.6deg}
+ }
+ @keyframes basin-circle{from{scale:.07;opacity:.22}28%{opacity:.94}to{scale:1.05;opacity:0}}
+ @keyframes basin-drops{from{translate:0 20px;scale:.59;opacity:0}41%{translate:0 -148px;scale:1.42;opacity:.94}85%{opacity:.83}to{translate:0 20px;scale:1.83;opacity:0}}
+}
+.small-stage .small-nurse :is(.listener-cel,.wash-cel,.suds,.entry-lids){position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.studio .small-stage .small-nurse img{width:200%;height:100%}
+.studio .small-nurse .wash-cel img{left:-100%}
+.small-nurse .wash-cel,.small-nurse .suds path,.small-nurse .entry-lids{opacity:0}
+@media(prefers-reduced-motion:reduce){
+ .small-stage[data-cue=q-wash] .listener-cel{display:none}
+ .small-stage[data-cue=q-wash] .wash-cel{opacity:1}
+ .small-stage[data-cue=q-wash] .small-nurse{translate:29% 0}
+}
+.studio .small-nurse .arms-down{clip-path:polygon(0 0,100% 0,100% 39%,87% 39%,84% 43.5%,80% 43.8%,77% 45%,76% 51%,79% 51%,85% 50%,91% 51%,100% 51%,100% 100%,0 100%)}
+.studio .small-nurse .lather{clip-path:polygon(75% 45.5%,78% 44.1%,84% 43.1%,85% 40%,100% 39%,100% 51%,84% 50%,76% 51%);transform-origin:76% 49%}
+@media(prefers-reduced-motion:no-preference){
+ .small-stage .entry-lids{animation:opening-blink 10.75s steps(1) infinite}
+ .small-stage[data-cue=q-wash] .listener-cel{animation:set-down 2.08s steps(1) both}
+ .small-stage[data-cue=q-wash] .wash-cel{animation:soap-up 2.08s steps(1) both}
+ .small-stage .wash-cel .lather{animation:rub-palms .37s .29s ease-in-out alternate 4}
+ .small-stage .wash-cel .suds path{animation:little-drop .46s ease-in 2;animation-delay:.5s}
+ .small-stage .wash-cel .suds path:nth-child(2){animation-delay:.63s}
+ .small-stage .wash-cel .suds path:nth-child(3){animation-delay:.78s}
+ @keyframes opening-blink{0%,15.5%,52%,87%,100%{opacity:0}14%,50.4%,86%{opacity:1}}
+ @keyframes soap-up{0%,88%,100%{opacity:0}9%{opacity:1}}
+ @keyframes set-down{0%,88%,100%{opacity:1}9%{opacity:0}}
+ @keyframes rub-palms{0%{rotate:-2.5deg}100%{rotate:2.5deg}}
+ @keyframes little-drop{0%{translate:0 0;opacity:0}14%,69%{opacity:.96}100%{translate:0 153px;opacity:0}}
+}
+.ith.scene-port .theatre:has(.set-entry):before,.ith.scene-port .theatre:has(.set-entry):after{display:none}
+.ith.scene-port .port-overlay .paint:has(.set-entry){
+ position:absolute;inset:0;transform:none;aspect-ratio:auto;width:100%;height:100%;mask-image:linear-gradient(transparent,black 7%,black 83%,transparent);background:none;
+}
+.ith.scene-port .port-overlay header{z-index:4}
+.ith.scene-port .port-overlay .theatre:has(.set-entry){
+ position:absolute;inset:0;width:100%;height:100%;max-height:none;max-width:none;
+ background:none;margin:0;overflow:hidden;
+}
+.ith.scene-port .port-overlay .theatre .paint:has(.set-entry) .hot{
+ min-height:44px!important;height:auto;min-width:0;width:max-content;font-weight:600;font-size:clamp(14px,3.8vw,18px);line-height:1.32;
+ padding:6px 10px;color:#ffebbc;border:1px solid #e1b465;background:linear-gradient(140deg,#214037f5,#0a2324ee);
+ box-shadow:inset 0 0 0 2px #352013ad,inset 0 0 0 3px #cea15782,0 3px 10px #25110861;
+ border-radius:4px 14px;z-index:2;
+}
+.ith.scene-port .port-overlay .paint:has(.set-entry) .bed{top:31%;left:20%}
+.ith.scene-port .port-overlay .paint:has(.set-entry) .ring{top:28%;left:82%}
+.ith.scene-port .port-overlay .paint:has(.set-entry) .desk{top:53%;left:85%}
+.ith.scene-port .port-overlay .paint:has(.set-entry) .hot:before{inset:0}
+.ith.scene-port .port-overlay .paint:has(.set-entry) .bed-marker{display:none}
+.ith.scene-port .port-overlay:has(.set-entry):before{content:none}
+.ith.scene-port .port-overlay .paint:has(.set-entry) .live-status{display:none}
+.ith.scene-port .port-overlay:has(.set-entry) .port-condition{position:relative;z-index:2;display:flex;justify-content:center}
+.ith.scene-port .port-overlay:has(.set-entry) .port-condition .live-status{
+ position:static;min-height:26px;height:auto;padding:5px 12px;border-radius:20px;box-shadow:none;
+ border-color:#c89858a6;background:#0b2528e8;font-size:clamp(13px,3.45vw,17px);width:auto;white-space:normal;
+}
+.ith.scene-port .port-overlay:has(.set-entry) .it-sheet{z-index:2}
+@media(orientation:portrait){
+ .ith.scene-port .port-overlay .theatre:has(.set-entry){height:76%;mask-image:linear-gradient(black 78%,transparent)}
+ .ith.scene-port .port-overlay .paint:has(.set-entry){mask-image:none}
+ .ith.scene-port .port-overlay .set-entry .small-stage{height:min(84%,94cqw);bottom:9%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) :is(.small-stage,.hot){translate:0 var(--cast-up,0)}
+ .ith.scene-port .port-overlay:has(.set-entry) .it-body>p{text-shadow:0 2px 3px #071e22,0 0 8px #031e1d}
+ .ith.scene-port .port-overlay .set-entry .rimlight{background:linear-gradient(#092126b5,transparent 24%,transparent 76%,#0b2629cf)}
+ .ith.scene-port .port-overlay:has(.set-entry) .it-sheet{background:linear-gradient(transparent,#0a2727bf 25%,#0b2526);margin-top:auto}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .bed{top:calc(91% - min(59vw,46dvh));left:22%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .ring{top:max(25%,calc(86% - min(65vw,47dvh)));left:80%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .desk{top:61.5%;left:84.5%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.bed{top:max(28%,calc(87% - min(64vw,46dvh)))}
+}
+@media(orientation:landscape){
+ .ith.scene-port .port-overlay:has(.set-entry) .port-condition{display:flex;position:absolute;top:60px;left:5%;margin:0}
+ .ith.scene-port .port-overlay .theatre:has(.set-entry){top:50px;bottom:auto;max-height:75%;margin:auto;width:min(100%,134dvh)}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .ring{left:87%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .desk{left:87%}
+ .studio.set-entry .small-stage{bottom:10%}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .ith.scene-port .port-overlay .theatre:has(.set-entry){position:relative;grid-column:1;grid-row:2;max-height:100%;top:0;width:100%;height:100%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot{font-size:13px!important;padding:3px!important}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.bed{top:17%}
+ .ith.scene-port .port-overlay:has(.set-entry) .port-condition{display:none}
+}
+
+/* Conversation keeps the space between the two faces open even on a short phone. */
+.ith.scene-talk .watch,.ith.scene-talk .observation{position:relative;z-index:3}
+.ith.scene-talk .watch,.ith.scene-exam .watch{background:linear-gradient(180deg,#0b2225f2 20%,#0e292dba);padding-inline:2%}
+.ith.scene-talk .studio{height:60%;top:0;mask-image:linear-gradient(black 73%,transparent 100%)}
+.ith.scene-talk .studio .actors{inset:auto 0 auto;top:50%;height:67cqw;translate:0 -41%}
+.ith.scene-talk .actors .tool-rail{
+ position:absolute;width:124%;aspect-ratio:3/1;top:61%;left:-13%;isolation:isolate;
+ filter:drop-shadow(0 -3px 6px #34150563);
+}
+.ith.scene-talk .actors .tool-rail:after{content:'';position:absolute;inset:61% 0 -50%;background:linear-gradient(transparent 0%,#0d2929 25%,#0b2728)}
+.ith.scene-talk .actors .tool-rail span{position:absolute;left:58.85%;top:49%;width:3.1cqw;height:3.1cqw;opacity:0;background:radial-gradient(white,#fff8d780,transparent 70%);mix-blend-mode:screen}
+@media(prefers-reduced-motion:no-preference){
+ .ith.scene-talk .actors .tool-rail .on-record{animation:polish-metal 1.2s 360ms ease-out}
+ @keyframes polish-metal{0%{translate:-2cqw 0;opacity:0}40%{opacity:1;scale:1.8}85%,100%{translate:1cqw 0;opacity:0;scale:.93}}
+}
+.ith.scene-talk .studio .room-back{inset:0;overflow:hidden}
+.ith.scene-talk .conversation{z-index:2}
+.ith.scene-talk .conversation:before{background:linear-gradient(transparent,#0a2928d6 20%,#0a2927b8 80%,#092123d4);z-index:-1}
+.ith.scene-talk .studio .rimlight{background:linear-gradient(#081c22bb,transparent 28%,transparent 68%,#092123b8),radial-gradient(ellipse,transparent 46%,#21162566)}
+.ith.scene-talk .speaker{letter-spacing:.12em}
+.ith.scene-talk .speaker>span{color:#ffde90;filter:drop-shadow(0 0 5px #ed9e4a)}
+.ith.scene-talk .spoken{padding-inline:3.2%}
+.ith.scene-talk .spoken p:last-child{text-wrap:pretty}
+.ith.scene-talk .exchange .utterance{box-shadow:inset 0 0 0 2px #102723,0 1px 6px #061b19a4;border-color:#a48b5ebf;background:var(--grain),linear-gradient(102deg,#21423cd6,#102e2ed9)}
+.ith.scene-talk .exchange .utterance:is(:active,:focus-visible){border-color:#ffcb70;box-shadow:inset 0 0 12px #b6873966}
+@media(orientation:portrait){
+ .ith.scene-talk .watch{height:auto;min-height:54px;padding-top:max(6px,var(--head,10px));padding-bottom:5px}
+ .ith.scene-talk .observation{position:absolute;top:calc(51px + var(--head,8px))}
+ .ith.scene-talk .studio{height:min(126vw,58dvh)}
+ .ith.scene-talk .conversation{margin-top:auto}
+ .ith.scene-talk .conversation:before{inset-inline:min(-3vw,calc(325px - 50vw))}
+ .ith.scene-talk[data-panel=read] .studio,.ith.scene-talk[data-panel=manual] .studio{height:min(104vw,49dvh)}
+ .ith.scene-talk[data-panel=read] .studio .actors,.ith.scene-talk[data-panel=manual] .studio .actors{top:52%}
+}
+@media(orientation:landscape){
+ .ith.scene-talk .studio{width:58%;height:100%;mask-image:linear-gradient(90deg,#000 70%,transparent)}
+ .ith.scene-talk .studio .actors{width:96%;top:49%}
+ .ith.scene-talk .actors .tool-rail{top:61%}
+ .ith.scene-talk .studio .notetaker{width:41%;top:0;left:52%}
+ .ith.scene-talk .conversation{height:calc(100% - 64px);max-height:calc(100% - 64px);margin:0 2% 0 auto;width:46%;justify-content:center}
+ .ith.scene-talk .conversation:before{inset:0 -2vw 0 -13vw;mask-image:linear-gradient(90deg,transparent,black 20%)}
+ .ith.scene-talk .conversation .spoken{max-height:27dvh}
+ .ith.scene-talk .observation{position:absolute;top:60px;left:4%;max-width:40%}
+ .ith.scene-talk .conversation .last-question{display:block;padding-left:12%;text-align:right;color:#efdbba;font-size:.86em;padding-bottom:.55em}
+}
+@media(orientation:landscape) and (max-height:510px){
+ .ith.scene-talk .conversation:before{right:0}
+ .ith.scene-talk .conversation .last-question{display:none}
+ .ith.scene-talk .conversation{max-height:calc(100% - 54px);width:49%;margin-left:auto;margin-right:0;background:none}
+ .ith.scene-talk .conversation .spoken{font-size:15px;line-height:1.4;padding-bottom:3px}
+ .ith.scene-talk .conversation .exchange{font-size:15px}
+ .ith.scene-talk nav{flex:none}
+}
+/* Preserve room for the tabletop on the longer portrait display. */
+@media(orientation:portrait) and (max-aspect-ratio:1/2) and (min-height:740px){
+ .ith.scene-talk.bedside[data-panel=talk] .studio{height:min(137vw,62dvh);mask-image:linear-gradient(black 77%,transparent)}
+ .ith.scene-talk.bedside[data-panel=talk] .studio .actors{top:53%}
+ .ith.scene-talk.bedside[data-panel=talk] .conversation .exchange .utterance{min-height:clamp(50px,6.47dvh,61px)}
+}
+/* The spool's height and its thread share a space on tablet and phone. */
+.ith.scene-exam{--bedroom:min(41vw,28dvh);--stage-rise:54px}
+.ith.scene-exam .studio{
+ height:calc(var(--bedroom) + min(12vw,8dvh));top:var(--stage-rise);
+ mask-image:linear-gradient(black 63%,transparent 100%);background:#291d25;
+}
+.ith.scene-exam .studio .room-back{filter:brightness(.64) saturate(.93)}
+.ith.scene-exam .studio .actors.dusk{
+ width:min(100%,244cqh);height:auto;aspect-ratio:1000/435;inset:0;margin:auto;
+ transform:none;mask-image:none;translate:0 -4%;
+}
+.ith.scene-exam .studio .actors .cast-patient{width:38%;left:1%;top:7%}
+.ith.scene-exam .studio .actors img.headboard{width:42%;left:-6%;top:31%}
+.ith.scene-exam .studio .actors .spinner{width:35%;left:64.4%;top:4%}
+.ith.scene-exam .studio .rimlight{background:linear-gradient(107deg,#81383c0e,#59194d40),radial-gradient(ellipse,transparent 48%,#330e1d8c 110%)}
+.dusk .healing{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2.25px #ff8e3ab5)}
+.ith.scene-exam .dusk .knot{transform-origin:500px 183px}
+.dusk .healing .spun{transform-origin:689px 221px}
+.ith.scene-exam .studio .actors .exam-sill{
+ position:absolute;inset:48.6% auto auto -7%;width:114%;height:auto;filter:brightness(.79) saturate(.84);
+}
+@media(orientation:portrait) and (max-width:600px){
+ .ith.scene-exam .studio .actors .exam-sill{opacity:.76}
+}
+.dusk .healing .thread-flow{stroke-width:3}
+.dusk .healing .thread-star{transform-origin:500px 183px;opacity:0}
+.ith.scene-exam .exam-heading{position:relative}
+.ith.scene-exam .exam-heading:before{background:linear-gradient(90deg,transparent,#cca067,transparent)}
+.ith.scene-exam .exam-scroll{overscroll-behavior:contain}
+@media(orientation:portrait){
+ .ith.scene-exam .exam-desk{max-height:calc(100% - var(--stage-rise) - var(--bedroom))}
+ .ith.scene-exam .exam-heading{margin-top:0;font-size:clamp(16px,4.8vw,21px)}
+ .ith.scene-exam .measurements{margin-top:5px;padding-block:4px}
+ .ith.scene-exam .methods button{padding:8px 9px}
+}
+@media(orientation:landscape){
+ .ith.scene-exam .studio{height:63%;width:50%;mask-image:linear-gradient(black 68%,transparent),linear-gradient(90deg,black 88%,transparent);mask-composite:intersect}
+ .ith.scene-exam .studio .actors.dusk{translate:0 -7%}
+ .ith.scene-exam .regions{top:calc(min(78dvh,62% + 7vw) - env(safe-area-inset-bottom,0px)*.72)}
+}
+.ith .studio.set-hand{width:62%}
+.ith .studio.set-hand .actors{inset:23% 0 0}
+.ith .studio.set-hand .headboard{top:18%}
+.ith .studio.set-hand .cast-patient{width:72%;left:-9%}
+.ith .studio.set-hand .notetaker{width:63%;left:53%;top:-6%}
+.ith .studio.set-hand .rimlight{background:linear-gradient(0deg,#1726277d,transparent 21%,transparent 80%,#192a28a1)}
+.ith.illuminated .frame-S1:before{z-index:1}
+@media(prefers-reduced-motion:no-preference){
+ .studio .ribcage{animation:rib-motion var(--breath) ease-in-out infinite}
+ .studio .notetaker{animation:teacher-idle 4.66s ease-in-out infinite}
+ .studio .spinner .spool-lids{animation:opening-blink 9.84s -.47s steps(1) infinite}
+ .studio .spinner .incline{animation:attend 7.6s ease-in-out infinite}
+ .studio .small-nurse{animation:nurse-shift 5.45s ease-in-out infinite}
+ .studio.set-talk .actors{animation:take-seat .92s cubic-bezier(.2,.78,.26,1) backwards}
+ .studio.set-talk .room-back{animation:focal .82s cubic-bezier(.2,.78,.26,1) backwards}
+ .studio.set-exam .room-back{animation:afterglow 1.28s ease-out}
+ .studio.set-exam .actors{animation:move-back .8s cubic-bezier(.16,.7,.21,1)}
+ .studio.set-exam .wind-silk{stroke-dasharray:100;animation:silk-enter 1.04s .08s cubic-bezier(.34,.24,.4,1) backwards}
+ .studio.set-exam .thread-star{animation:thread-emerges .88s .51s ease-out both}
+ .studio.set-exam :is(.thread-flow,.thread-flare){animation-delay:1s}
+ .studio.set-exam .thread-flow{animation-name:weave-in;animation-duration:5.89s;animation-fill-mode:backwards}
+ .studio.set-exam .spinner{transform-origin:12.86% 46.55%;animation:hold-spool 6.2s ease-in-out infinite}
+ @keyframes hold-spool{0%,100%{rotate:0}42%{rotate:.82deg}74%{rotate:.32deg}}
+ @keyframes move-back{from{scale:1.19;opacity:.65}}
+ @keyframes thread-emerges{0%{opacity:0;scale:.13}40%{opacity:1;scale:1.5;rotate:45deg}100%{opacity:0;scale:.82;rotate:110deg}}
+ @keyframes silk-enter{from{stroke-dashoffset:-100}to{stroke-dashoffset:0}}
+ @keyframes weave-in{0%{stroke-dashoffset:0;opacity:0}9%,87%{opacity:1}100%{stroke-dashoffset:100;opacity:0}}
+ .studio .healing .spun{animation:silk-tension 4.6s ease-in-out infinite}
+ @keyframes take-seat{from{opacity:.65;scale:.84;transform:translateY(3%)}}
+ @keyframes focal{from{scale:1.04;opacity:.73}}
+ @keyframes afterglow{from{filter:brightness(1)}}
+
+ @keyframes rib-motion{0%,100%{translate:0 0;rotate:.33deg}41%{translate:0 -1.25%;rotate:-.7deg}67%{translate:0 -.84%;rotate:-.45deg}}
+ @keyframes teacher-idle{0%,100%{translate:0 0;rotate:0}53%{translate:-.6% -.72%;rotate:-.75deg}}
+ @keyframes attend{0%,36%,61%,100%{rotate:0deg}42%,52%{rotate:-3.3deg}81%{rotate:-1.25deg}}
+ @keyframes nurse-shift{0%,100%{rotate:-1deg}48%{rotate:.7deg}}
+ @keyframes silk-tension{0%,100%{transform:rotate(.5deg)}50%{transform:rotate(-.7deg)}}
+}
+#app[inert] .studio *{animation-play-state:paused!important}
+
+.ith .port-overlay .first-words{overflow:auto;max-height:24dvh;line-height:1.56;text-wrap:pretty;padding-top:8px;scrollbar-width:thin;flex:auto}
+.ith .port-overlay .first-words p{margin:0 0 .25em}
+.ith .port-overlay .first-words p:first-child:not(:last-child){color:#eed5a7;font-size:.93em}
+.ith .port-overlay .first-words p+p{border-inline-start:2px solid #efca81;padding-inline-start:10px}
+@media(prefers-reduced-motion:no-preference){
+ .first-words p{animation:ink-rise 280ms ease-out}
+}
+
+/* A shorter bed on narrow landscape screens leaves both faces above the toolbar. */
+@media(orientation:landscape) and (min-height:551px){
+ .ith.scene-port .port-overlay .theatre:has(.set-entry){top:0;max-height:92%;width:100%;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent)}
+ .ith.scene-port .port-overlay .set-entry .small-stage{height:90%;width:min(100%,116cqh);bottom:13%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .bed{top:45%;left:16%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .desk{top:51%;left:86%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .ring{top:29%;left:86%}
+ .ith.scene-port .port-overlay:has(.set-entry) .it-sheet{background:linear-gradient(transparent,#0b2325ed 24%,#0a2526 70%)}
+ .ith.scene-talk .studio .notetaker{width:50%;top:0;left:49%}
+ .ith.scene-talk .studio .room-back{mask-image:linear-gradient(black 76%,transparent)}
+ .ith.scene-talk .actors .tool-rail{top:57%}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.bed{top:17%;left:50%}
+ .ith.scene-port .port-overlay .set-entry .small-stage{width:min(95%,114cqh);bottom:2%}
+ .ith.scene-port .port-overlay:has(.set-entry) .first-words{max-height:calc(100% - 70px)}
+}
+@media(orientation:portrait) and (max-aspect-ratio:1/2) and (min-height:740px){
+ .ith.scene-port .port-overlay .set-entry .small-stage{bottom:12%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.bed{top:calc(83% - 64vw)}
+}
+@media(orientation:portrait) and (min-aspect-ratio:1/2){
+ .ith.scene-port .port-overlay .theatre:has(.set-entry){height:69%}
+ .ith.scene-port .port-overlay .set-entry .small-stage{width:min(96%,108cqh);bottom:7%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.bed{top:37%;left:18%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .ring{top:36%;left:83%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .desk{top:61%;left:85%}
+ .ith.scene-port .port-overlay:has(.set-entry) .it-sheet{background:linear-gradient(transparent,#0d2929ed 16%,#0a2526 65%)}
+ .ith.scene-port .port-overlay:has(.set-entry) .it-body{font-size:clamp(15px,4.2vw,18px);padding-top:8px;gap:10px}
+ .ith.scene-port .port-overlay:has(.set-entry) .it-body>p{line-height:1.53}
+ .ith.scene-port .port-overlay:has(.set-entry) .first-words{max-height:18dvh;padding-top:0}
+}
+@media(orientation:portrait) and (min-aspect-ratio:2/3){
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.bed{left:11%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.ring{left:89%}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.desk{left:89%}
+ .ith.scene-port .port-overlay .set-entry .small-stage{width:82%}
+}
+
+
+/* A hinged portrait has a registered jaw line. Keep its collar behind
+   the head through a small nod, with the bottom edge of the quilt fixed. */
+.studio .cast-patient[data-guest=true]{
+ --neck:calc(var(--hinge) + 1.3%);--hair:calc(var(--hinge) - 5.8%);
+}
+.studio .cast-patient[data-guest=true] .listening{
+ clip-path:polygon(0 0,100% 0,100% calc(var(--neck) + 3%),50% calc(var(--neck) + 2%),31% var(--hinge),0 calc(var(--hair) + 3%));
+}
+.studio .cast-patient[data-guest=true] .quilt{
+ clip-path:none;mask-image:linear-gradient(transparent 81%,#000 91%);
+}
+.studio .cast-patient[data-guest=true] .ribcage{
+ transform-origin:47% 87%;mask-image:linear-gradient(black 90%,transparent 96%);
+}
+.studio .cast-patient[data-guest=true]:is([data-actor=yun],[data-actor=kui],[data-actor=c07d],[data-actor=c11a]) .listening{
+ clip-path:polygon(0 0,100% 0,100% 57%,44% calc(var(--neck) + 2%),31% var(--hinge),0 calc(var(--hair) + 3%));
+}
+.studio[data-rain=true] .actors .cast-patient[data-guest=true],.studio[data-rain=true] .small-stage{filter:saturate(.89) brightness(.96)}
+@media(prefers-reduced-motion:no-preference){
+ .studio .notetaker.yian .incline{animation:listener-breath 6.83s ease-in-out infinite}
+ @keyframes listener-breath{0%,19%,55%,100%{rotate:0deg}41%{rotate:-.8deg}72%{rotate:1deg}}
+}
+
+
+@media(orientation:portrait){
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.desk{top:var(--entry-row,50%)}
+ .ith.scene-port .port-overlay .paint:has(.set-entry) .hot.ring{top:calc(var(--entry-row,50%) - 53px)}
+}
+
+@media(orientation:portrait){
+ .ith.scene-port .port-overlay .theatre .paint[data-actions-inline]:has(.set-entry) .hot{
+   top:var(--entry-inline);translate:none;padding-inline:clamp(6px,2vw,12px);
+ }
+ .ith.scene-port .port-overlay .theatre .paint[data-actions-inline] .hot.bed{left:17%}
+ .ith.scene-port .port-overlay .theatre .paint[data-actions-inline] .hot.ring{left:48%}
+ .ith.scene-port .port-overlay .theatre .paint[data-actions-inline] .hot.desk{left:82%}
+}
+
+/* The bottom rule points down only while part of the list is off screen. */
+.ith.bedside :is(.exchange,.exam-scroll)+nav{position:relative}
+.ith.bedside :is(.exchange,.exam-scroll)[data-below]+nav:before,
+.ith.bedside :is(.exchange,.exam-scroll)[data-below]+nav:after{
+ content:"";position:absolute;left:50%;top:-2px;translate:-50% 0;pointer-events:none;
+}
+.ith.bedside :is(.exchange,.exam-scroll)[data-below]+nav:before{
+ width:62%;height:10px;background:linear-gradient(90deg,transparent,#deab68 36%,#ffeac1 50%,#deab68 64%,transparent);
+ clip-path:polygon(0 0,100% 0,100% 2px,calc(50% + 10px) 2px,50% 100%,calc(50% - 10px) 2px,0 2px)
+}
+.ith.bedside :is(.exchange,.exam-scroll)[data-below]+nav:after{
+ width:13px;height:6px;top:-4px;background:#372c22;clip-path:polygon(0 0,100% 0,50% 100%)
+}

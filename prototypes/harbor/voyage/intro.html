@@ -1,0 +1,30 @@
+<style>
+#voyage{position:fixed;inset:0;z-index:5;background:#091d20;display:grid;place-items:center;overflow:auto}
+#voyage[hidden]{display:none}
+#voyage figure{position:relative;margin:0;width:min(100vw,66.667dvh);aspect-ratio:2/3;min-width:min(100vw,324px);container-type:inline-size;isolation:isolate}
+#voyage canvas{width:100%;height:100%;display:block;position:absolute;inset:0}
+#voyage .target{position:absolute;padding:0;cursor:pointer;border-radius:50%}
+#voyage .target:hover{background:#fff6dc10}
+#voyage [data-spot=light]{right:0;top:23%;width:14%;height:14%}
+#voyage [data-spot=wing]{left:23%;top:12%;width:54%;height:34%}
+#voyage [data-spot=lin]{left:25%;top:50%;width:51%;height:32%}
+#voyage figcaption{position:absolute;bottom:0;width:100%;text-align:center;padding:6% 3% 3%;background:linear-gradient(transparent,#0c1718de 40%,#061617)}
+#voyage figcaption div{font-size:4.15cqw;line-height:1.55;min-height:3.1em;display:grid;align-content:center;white-space:pre-line}
+#voyage button.entry{font-size:4cqw;color:#ffda97;letter-spacing:.16em;padding:1% 4%;border-bottom:1px solid #bf925d;min-height:44px}
+#voyage .port{position:absolute;top:2%;right:3%;font-size:3.6cqw;text-shadow:0 1px 6px black;background:#102423b5;border:1px solid #e2c89966;min-height:44px}
+#sail{position:absolute;top:110px;left:5%;letter-spacing:2px;color:var(--gold);font-size:16px;text-shadow:0 1px 4px #000;background:#102324cc}
+@media(max-width:960px){#sail{top:calc(74px + env(safe-area-inset-top))}}
+.voyage-title{position:absolute;top:calc((100dvh - 150vw)/4);transform:translateY(-50%);font-size:19px;letter-spacing:6px;color:#e8ca98}
+@media(max-aspect-ratio:3/5){#voyage{background:radial-gradient(ellipse,#254349,#071516)}}
+@media(min-aspect-ratio:3/5){.voyage-title{display:none}}
+</style>
+<div id="voyage" aria-label="巡診船">
+<div class="voyage-title">歸航記　／　暮潮</div>
+<figure><canvas width="768" height="1152"></canvas>
+<button class="port">回公會</button>
+<button class="target" data-spot="light" aria-label="看燈塔"></button>
+<button class="target" data-spot="wing" aria-label="觀察獨眼蛾"></button>
+<button class="target" data-spot="lin" aria-label="聽林秋說話"></button>
+<figcaption><div aria-live="polite">暮潮將至，法羅斯點起了燈。&#10;輕觸燈塔、劫影或林秋。</div>
+<button class="entry">走近林秋　→</button></figcaption></figure>
+</div>

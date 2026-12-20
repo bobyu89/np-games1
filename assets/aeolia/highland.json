@@ -1,0 +1,9 @@
+{
+  "name": "highland",
+  "prompt": "For our original game, paint a widescreen 16:9 full bleed environment background from the viewpoint of a rider travelling at the very top of the golden barley fields on a floating Greek island. The first image is only a visual reference for location, clouds, medium and lighting, the second image gives the cliff shapes. Show the distant view OUTSIDE the window. The vast cloud sea extends across the frame, broad cloud shadows on a series of golden coastal headlands. The horizon is 59% down from the top. Prominent, low, receding blue-grey rocky islands floating in clouds at far left and far right, one with whitewashed windmills along a clifftop and three tall cypresses huddling by a small limestone chapel, a small distant tapering waterfall, an aqueduct fading into mist. At the very center the clouds open low to a luminous vanishing point. Rolling barley fields only along the bottom 26%, no large objects there as the 3D foreground will be added later in game. Luminous overcast sky with distinct broad blue-grey and cream cloud shapes in the upper 2/3, light pouring from the left onto fields. Mediterranean mood. Keep the landscape very soft and with a painter's sense of scale: pigment pooled in shadows, a few thin ink accents, semi-opaque gouache layered over transparent watercolor, glowing paper, large cloud masses, no tiny clutter. Nothing AT ALL in the foreground, no rider, no people, mill sails in the foreground, track, props, window, curtains, interior, no text, border, interface, logo, symbols, camera glow, no photo realism, no CGI.",
+  "refs": [
+    "assets/aeolia/room-zhang.png",
+    "prototypes/atlas/art/frog-0.webp"
+  ],
+  "transparent": false
+}

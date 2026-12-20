@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONT*/
+*{box-sizing:border-box}
+html,body{width:390px;height:844px;overflow:hidden;margin:0;background:#0b2528;color:#faebce;font:18px/1.5 WenkaiTC,serif}
+main{height:100%;padding:0 16px;position:relative;background:radial-gradient(ellipse at 70% 18%,#174846 0%,#0c3030 49%,#081f24)}
+header{display:flex;align-items:center;gap:9px;height:64px;border-bottom:1px solid #f4ca8055;color:#f3c880}
+header b{font-size:23px;font-weight:400;letter-spacing:.14em}
+header span{font-size:15px;letter-spacing:.17em}
+small{margin-left:auto;font:14px Georgia,serif;letter-spacing:.15em}
+h1{font-size:25px;text-align:center;line-height:1.1;letter-spacing:.06em;font-weight:400;margin:0;height:55px;display:grid;place-items:center}
+.tape{height:594px;display:flex;flex-direction:column;place-content:center;gap:13px}
+section{display:flex;flex-direction:column;gap:7px;align-items:center}
+h2{font-size:15px;line-height:19px;display:flex;color:#ecdabe;font-weight:400;letter-spacing:.2em;
+ align-items:center;gap:16px;margin:0}
+h2::before,h2::after{content:"";width:52px;height:1px;background:linear-gradient(90deg,transparent,#ffda9888)}
+h2:after{transform:rotate(180deg)}
+section+section h2{color:#ffda84}
+.window{background:#152529;border-radius:7px;overflow:hidden;position:relative;width:354px;height:262px;outline:1px solid #bb8e5799;box-shadow:0 6px 14px #05151588}
+section+section .window{outline-color:#f5c47e}
+iframe{border:0;display:block;position:absolute;top:0;left:0;width:390px;height:844px;pointer-events:none}
+footer{position:absolute;left:23px;right:23px;bottom:38px;display:flex;align-items:center;justify-content:center;height:85px}
+p{font-size:19px;text-align:center;line-height:1.6;letter-spacing:.02em;white-space:pre-line}
+#pager{display:flex;justify-content:center;gap:6px;position:absolute;bottom:24px;left:0;right:0}
+#pager i{display:block;width:12px;height:2px;background:#d1b88544}
+#pager i.on{background:#ffdc91}#pager .here{width:27px}
+#veil{position:absolute;inset:65px 0 40px;background:#0e3031;pointer-events:none;opacity:1;transition:opacity .17s ease-in-out}
+#veil.seen{opacity:0}
+</style><body>
+<main>
+<header>
+ <svg aria-hidden="true" width="32" height="32" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.4">
+  <circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="21" stroke-dasharray="1 2.35"/>
+  <path d="M14 14 46 46M46 14 14 46M30 1 36 24 59 30 36 36 30 59 24 36 1 30 24 24Z" fill="#153a37"/>
+  <path d="M30 1V30L24 24ZM59 30H30L36 24ZM30 59V30L36 36ZM1 30H30L24 36Z" fill="#e6af5c"/>
+  <circle cx="30" cy="30" r="4" fill="#fff5af"/>
+ </svg>
+ <b>歸航記</b><span>動態校樣</span><small></small>
+</header>
+<h1></h1>
+<div class="tape">
+ <section><h2>原稿</h2><div class="window"><iframe tabindex="-1"></iframe></div></section>
+ <section><h2>修訂</h2><div class="window"><iframe tabindex="-1"></iframe></div></section>
+</div>
+<footer><p></p></footer>
+<div id="pager"></div><div id="veil"></div></main>
+<script>
+const $=s=>document.querySelector(s),frames=Array.from(document.querySelectorAll('iframe'));
+const next=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const two=n=>String(n).padStart(2,'0');
+window.stage=async([shot,i,n])=>{
+ const {page,actor,title,note}=shot;
+ $('h1').textContent=title;
+ $('small').textContent=two(i+1)+' / '+two(n);
+ $('p').innerText=note;
+ $('#pager').replaceChildren(...Array.from({length:n},(_,j)=>{
+  const mark=document.createElement('i');
+  if(j<=i)mark.className='on';
+  if(i===j)mark.classList.add('here');
+  return mark;
+ }));
+ await Promise.all(frames.map(async f=>{
+  const win=f.contentWindow,doc=f.contentDocument;
+  const click=selector=>{
+   const button=doc.querySelector(selector);
+   if(!button)throw Error(selector);
+   button.click();
+  };
+  const port=win.atlas.find(p=>p.cases.some(c=>c.look===actor));
+  click('[data-isle="'+port.key+'"]');await Promise.resolve();
+  click('.people [data-guest="'+actor+'"]');await Promise.resolve();
+  click('[data-page="'+page+'"]');await Promise.resolve();
+  await next();
+  await Promise.all(Array.from(doc.images).map(i=>i.decode()));
+  await doc.fonts.ready;
+  if(doc.querySelector('[data-page][aria-pressed=true]')?.dataset.page!==page)throw Error(page);
+  if(doc.querySelector('.people button[aria-pressed=true]')?.dataset.guest!==actor)throw Error(actor);
+  const box=doc.querySelector('.painting').getBoundingClientRect();
+  if(box.width<300||box.height<155||box.y<0||box.y+box.height>844)throw Error('bad framing '+JSON.stringify(box));
+  f.style.left=-box.left+'px';f.style.top=-box.top+'px';
+  f.parentElement.style.width=box.width+'px';f.parentElement.style.height=box.height+'px';
+ }));
+};
+window.cue=(both=true)=>frames.forEach((f,i)=>{if(i||both)f.contentDocument.querySelector('.ribbon .play').click()});
+</script></body></html>
