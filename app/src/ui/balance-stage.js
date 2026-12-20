@@ -101,9 +101,16 @@ export async function createBalance(canvas,url,quiet,courtyard=false,useGPU=fals
    }
    return {group,body,coins,count:0};
  });
- let raf=0,last=0,remainder=0,until=0,angle=0;
+ let raf=0,last=0,remainder=0,until=0,angle=0,frames=0,spent=0,gaveUp=false;
  function paint(now){
    raf=0;
+   if(gaveUp)return;
+   // Wall-clock frame rate while the scale is moving: a device drawing under
+   // 6 frames a second over 2 s gets the engraved scale instead (Balance.tsx).
+   if(last&&!quiet){
+     frames++;spent+=Math.min(1,(now-last)/1000);
+     if(spent>2){if(frames/spent<6){gaveUp=true;onFailure(new Error('balance too slow'));return}frames=spent=0}
+   }
    remainder+=Math.min(.055,(now-last)/1000);last=now;
    while(remainder>=world.timestep){
      bar.resetTorques(true);bar.addTorque((angle-bar.rotation())*190,true);
