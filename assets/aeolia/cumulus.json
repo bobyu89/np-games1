@@ -1,0 +1,9 @@
+{
+  "name": "cumulus",
+  "prompt": "A full-bleed panoramic 16:9 landscape, delicate hand-painting in opaque gouache over transparent watercolor, broad, confident strokes in a luminous storm. Paint the far distance of a fantasy Greek island above clouds for our own game. The two supplied references are for the architecture, palette and mood ONLY. View from ABOVE THE CLOUDS, outside on a rapidly darkening rainy afternoon. In the middle of the canvas, the beautiful round shrine of the winds, silhouetted on a tiny, sheer floating mountain of blue limestone with tall, thin cypresses. The bright dome is centered at x=50%, y=31%, keeping it identifiable in portrait composition. Streams fall off the mountain and turn into fine mist. The lower half is almost entirely layered blue-grey cloud banks softly illuminated in their folds. To the distant left and right of the temple are pieces of aqueduct connecting smaller islets vanishing into fog. A subtle curling opening of warm evening light in the storm clouds behind the shrine; a few amber points of light in the architecture. Strong atmospheric perspective. Dark muted ink blue sky with mauve and pale gold where the light filters through. Large graphic forms, subtle broken pen lines near building edges. Make this a complete outdoor view, edge to edge. No foreground objects, no bridge at the camera position, no interior or frame, no rain streaks, characters, creatures, lightning bolts, boat, ropes, monsters or text of any sort. No logo, no vignetting, no photorealism, no repetition of the same objects. Restrained, carefully composed like a page of an old, beautifully crafted adventure book.",
+  "refs": [
+    "assets/aeolia/room-pu.png",
+    "prototypes/atlas/art/frog-0.webp"
+  ],
+  "transparent": false
+}

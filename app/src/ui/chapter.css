@@ -1,0 +1,14 @@
+#app:has(.manuscript){max-height:none;max-width:none}
+.ith.manuscript{background:var(--grain),radial-gradient(ellipse at 33% 27%,#8b5430a6,transparent 60%),repeating-linear-gradient(88deg,#140e09aa 0,#40281955 3px,#21140e66 5px,#26160e88 9px),#2e1d13;box-shadow:inset 0 0 18vw #080503;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;color:#f5d194}
+.manuscript canvas{width:100%;height:100%;min-height:0;display:block}
+.manuscript .chapter-tools,.manuscript footer{display:flex;justify-content:center;align-items:center;gap:18px;padding:7px;flex-wrap:wrap}
+.manuscript .chapter-tools{justify-content:space-between;padding:7px 3%;font-size:clamp(14px,1.65vw,18px)}
+.manuscript footer{padding-bottom:12px}
+.ith.manuscript button:not(.it-primary){background:#261910b8;border-color:#ab875969;color:#f4d79d}
+.ith.manuscript .it-primary{color:#35210a;background:var(--grain),linear-gradient(#f5d696,#d9a355);border:1px solid #f7dd9c}
+@media(max-width:400px){.manuscript .chapter-tools,.manuscript footer{gap:4px}.ith.manuscript button{padding:6px 9px}}
+@media(max-height:500px){.manuscript .chapter-tools,.manuscript footer{padding:1px}.ith.manuscript button{font-size:14px;min-height:36px;padding:4px 8px}}
+
+.manuscript dialog{width:min(92vw,460px);padding:24px;margin:auto;background:var(--grain),#f3dfac;border:4px double #946033;color:#402416;line-height:1.75}
+.manuscript dialog::backdrop{background:#090502c4}
+.manuscript dialog p{margin:12px 0}

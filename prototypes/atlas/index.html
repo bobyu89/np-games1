@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>歸航記 ｜ 十二劫影</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--ink:#101e22;--gold:#e5be79;--line:#d9bd7b4d;--paper:#f6eed9}
+body{margin:0;background:radial-gradient(ellipse at 50% 36%,#294343,#101e22 67%,#091216);color:var(--paper);font:16px/1.65 'Noto Serif CJK TC','Songti TC',serif;min-height:100svh;display:grid;place-items:center}
+button{font:inherit;background:none;border:none;color:inherit;cursor:pointer;padding:0 14px;min-height:44px;letter-spacing:.08em;touch-action:manipulation}
+button:hover,button:focus-visible{color:var(--gold);background:#ffe9af0c;outline:1px solid var(--line)}button:focus-visible{outline:2px solid var(--gold)}
+main{width:min(94vw,1280px,calc((100svh - 190px) * 1.778));min-width:min(94vw,740px);padding-bottom:12px}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:66px}b{letter-spacing:.2em;color:var(--gold)}small,.meta{font:13px/1.5 system-ui,sans-serif;letter-spacing:.14em;color:var(--gold)}
+header small{margin-left:18px;color:#c5cec7}header button{font-size:14px}
+figure{position:relative;margin:0;aspect-ratio:16/9;box-shadow:0 10px 60px #0007,0 0 0 1px #e5be7977;isolation:isolate;cursor:zoom-in;background:#081216;overflow:hidden}
+figure img,canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}canvas{pointer-events:none}
+#second{opacity:0;transition:opacity 1.25s ease-in-out}.seen #second{opacity:1}
+figure:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 58% 46%,#ffe6a889,transparent 66%);opacity:0}
+.seen:after{animation:light 1.45s ease both}@keyframes light{45%{opacity:.78}}
+footer{margin-top:20px;min-height:76px}h1,h2,p{margin:0}h1{font-size:clamp(25px,2.3vw,36px);letter-spacing:.11em;white-space:nowrap}#caption{border-left:1px solid var(--line);padding:10px 18px;margin-right:auto;margin-left:16px;letter-spacing:.04em}
+.primary{background:linear-gradient(110deg,#eacc90,#f5dfa9);color:#172226;padding:0 24px;font-weight:bold;min-width:132px;height:50px;border:1px solid #ffe9bd;box-shadow:inset 0 0 0 3px #eed198,inset 0 0 0 4px #92713c}
+.primary:hover,.primary:focus-visible{color:#000;background:#ffeabe}
+#trail{display:flex;gap:6px}#trail button{flex:1;min-width:0;padding:0;position:relative;font:12px Georgia;color:#b0bcb6}
+#trail button:before{content:'';position:absolute;top:5px;left:0;right:0;height:2px;background:#ffffff24}#trail button.active{color:var(--gold)}#trail .active:before{background:var(--gold);box-shadow:0 0 8px #ffc76866}
+dialog{width:min(94vw,940px);max-height:90svh;border:1px solid var(--line);background:#102025;color:var(--paper);padding:22px;overscroll-behavior:contain}
+dialog::backdrop{background:#030906db}dialog .row{margin-bottom:12px}h2{font-size:22px;letter-spacing:.12em;color:var(--gold)}
+#map{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}#map button{text-align:left;padding:0;font-size:15px}#map img{width:100%;display:block;margin-bottom:6px}#map small{margin-right:6px}
+#book{max-width:670px;margin:auto}#book p{padding:10px 0}details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer}#gift{width:108px;float:right;margin:6px}
+.clean main{width:100vw;padding:0}.clean header,.clean footer,.clean #trail{display:none}.clean figure{max-height:100svh;margin:auto;cursor:zoom-out}.clean canvas{visibility:hidden}.clean{background:black}
+@media(max-width:960px){footer{flex-wrap:wrap}#caption{order:4;border:0;margin:0;padding:0;width:100%}main{width:94vw}#map{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){main{width:100%;min-width:0}body{align-items:start}header{padding:0 12px;height:60px}header small{display:none}header button{font-size:14px;padding:0 6px}footer{padding:0 20px;display:grid;grid-template-columns:1fr;gap:12px;margin:22px 0 8px}h1{font-size:30px}#caption{order:0;min-height:54px}footer nav{border-top:1px solid var(--line);padding-top:16px}#trail{padding:0 16px;gap:3px;margin-top:22px}#map{grid-template-columns:repeat(2,1fr)}dialog{padding:14px}#map button{font-size:13px}header nav{gap:1px}}
+@media(orientation:landscape) and (max-height:560px){main{width:100%;display:grid;grid-template-columns:65% 35%;min-width:0}header{grid-column:span 2;height:46px;padding:0 12px}footer{display:flex;flex-direction:column;align-items:start;justify-content:center;margin:0;padding:0 12px;gap:8px}#caption{order:0;font-size:14px}footer button{font-size:14px;padding:0 8px}.primary{padding:0 8px;min-width:96px}#trail{grid-column:span 2;margin:0}.clean main{display:block}}
+@media(prefers-reduced-motion:reduce){#second{transition:none}.seen:after{animation:none}}
+</style>
+<main>
+<header><div><b>歸航記</b><small>霧海群島　／　十二劫影</small></div><nav><button id="chart">海圖</button><button id="notes">手記</button><button id="full">純畫面</button></nav></header>
+<figure title="點一下切換純畫面"><img id="first" alt=""><img id="second" alt=""><canvas width="1000" height="562"></canvas></figure>
+<footer aria-live="polite"><div><div id="meta" class="meta"></div><h1></h1></div><p id="caption"></p><nav><button id="back" aria-label="上一幕">‹ 上一幕</button><button class="primary" id="next"></button></nav></footer>
+<div id="trail" aria-label="各島索引"></div></main>
+<dialog><div class="row"><h2></h2><button id="close">關閉 ×</button></div><div id="content"></div></dialog>
+<script src="game.js"></script></html>

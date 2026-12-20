@@ -1,0 +1,216 @@
+#app:has(.bedside){max-width:none;max-height:none}
+.ith.bedside{--brass:#ecc785;--deep:#0d2524;background:var(--grain),radial-gradient(ellipse at 48% 48%,#31504a,#122e2d 62%,#071b1d);overflow:hidden;font-family:var(--font);display:flex;flex-direction:column}
+.bedside .vista{position:absolute;inset:0;overflow:hidden;z-index:-1}
+.bedside .vista img{position:absolute;width:max(100%,195dvh);max-width:none;left:32%;transform:translateX(-32%);top:calc(52px - max(4.7vw,9.16dvh));mask-image:linear-gradient(black 43%,transparent 57%)}
+.bedside .vista:after{content:"";position:absolute;inset:0;background:linear-gradient(#091d1e 54px,transparent 93px),radial-gradient(ellipse at 50% 40%,transparent 42%,#061c1d99 90%);box-shadow:inset 0 0 25px #150e07aa}
+.bedside button{color:#ffedc5;font-family:inherit;font-size:inherit;display:flex;align-items:center;justify-content:center;gap:.42em}
+.bedside .watch,.bedside nav,.bedside .chapters{display:flex;align-items:center;justify-content:space-between;color:var(--brass)}
+.bedside .watch{height:54px;flex:none;padding:0 3%;font-size:clamp(14px,1.38vw,18px);letter-spacing:.04em;border-bottom:1px solid #d7ae6477}
+.bedside .watch button,.bedside nav button,.bedside .chapters button{background:none;border:none;border-radius:0;padding:4px 6px}
+.bedside .watch .it-call{background:linear-gradient(#914328,#64231c);box-shadow:inset 0 0 0 2px #421914;border:1px solid #d9a45e;border-radius:4px 12px;min-height:39px;padding-inline:10px}
+.bedside .watch span span{font-variant-numeric:tabular-nums;color:#fff5d6}
+.bedside .observation{align-self:center;background:#20190fe8;border:1px solid var(--brass);padding:3px 12px;font-size:14px}
+.bedside .conversation{margin:auto auto 0;width:min(94%,820px);display:flex;flex-direction:column;max-height:65%;padding-bottom:0;position:relative}
+.bedside .conversation:before{content:"";position:absolute;inset:-68px -60vw 0;z-index:-1;background:linear-gradient(transparent,#082322dd 25%,#09232366 75%,#04161688);pointer-events:none}
+.bedside .spoken{overflow:auto;max-height:21dvh;flex:none;text-shadow:0 2px 4px #000;font-size:clamp(19px,1.68vw,23px);line-height:1.55;padding:2px 3% 12px}
+.bedside .speaker{display:flex;align-items:center;gap:12px;color:var(--brass);font-size:.86em;letter-spacing:.15em;font-weight:bold}
+.bedside .speaker span{font-size:1.25em;color:#ffdf88;text-shadow:0 0 10px #e88922}
+.bedside .speaker:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#edbf77bb,transparent)}
+.bedside .spoken p,.bedside .exchange p{margin:3px 0}
+.bedside .exchange{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9a56c transparent;padding:3px 2%;font-size:clamp(16px,1.4vw,19px)}
+.bedside .exchange .utterance{width:100%;text-align:left;justify-content:flex-start;padding:10px 4%;margin:0 0 7px;min-height:50px;gap:12px;line-height:1.55;background:var(--grain),linear-gradient(100deg,#29453b,#193532 78%,#152c2b);border:1px solid #aa915d;border-radius:4px 16px;box-shadow:inset 0 0 0 2px #092423,inset 0 0 0 3px #d9b66434,0 3px 6px #04191499}
+.bedside .utterance .bead{color:#ffc967;font-size:24px;line-height:1}
+.bedside .utterance small{display:block;color:var(--brass);font-size:.8em}
+.bedside .exchange .utterance:is(:hover,:focus-visible,:active){border-color:#ffcb68;box-shadow:inset 0 0 14px #eca02d66,0 0 8px #eda43866;background-color:#53482e}
+.bedside .exchange .it-grid button{background:#173d38;color:#ffe8b9}
+.bedside .chapters{position:sticky;top:0;background:#0e2625;border-bottom:1px solid #c29651;z-index:1;font-size:.9em}
+.bedside button[aria-pressed=true],.bedside nav button[aria-expanded=true]{color:#ffcb6a;box-shadow:inset 0 -2px #d59b44}
+.bedside nav{border-top:1px solid #ca9b5966;margin:7px 2% 0;min-height:62px;font-size:clamp(15px,1.36vw,18px)}
+.bedside nav svg{color:#e3ad5e}
+.bedside nav button{flex:1;white-space:nowrap}
+.bedside nav button+button{border-left:1px solid #ab89484a}
+@media(prefers-reduced-motion:no-preference){
+ .bedside .spoken{animation:ink-rise .32s ease-out}
+ @keyframes ink-rise{from{opacity:.3;transform:translateY(6px)}}
+}
+@media(max-width:370px){.bedside nav button{padding:2px;font-size:14px;gap:3px}.bedside nav svg{width:17px}.bedside .watch{padding:0 1%}}
+@media(max-height:680px){.bedside nav{min-height:45px}.bedside .exchange .utterance{padding:6px 3%;min-height:43px}.bedside .spoken{font-size:17px;padding-bottom:4px}}
+@media(max-height:540px) and (orientation:landscape){
+ .bedside .conversation{max-height:calc(100% - 60px);width:52%;margin-right:1%;background:#0c2221ed}
+ .bedside .conversation:before{inset:0 0 0 -55px;background:linear-gradient(90deg,transparent,#0c2221 55px)}
+ .bedside .spoken{max-height:26dvh}.bedside .vista img{left:20%;transform:translateX(-32%)}
+ .bedside nav{font-size:14px}.bedside nav svg{width:16px}
+}
+
+.bedside .watch{background:var(--grain),#102423}
+.bedside .watch>span:before,.bedside .watch>span:after{content:"✧";color:#d49c50;margin:0 12px}
+.bedside .exchange .it-grid button{background:var(--grain),linear-gradient(110deg,#2b473a,#102c2a);border:1px solid #a68b57;border-radius:3px 15px;box-shadow:inset 0 0 0 2px #082321}
+@media(max-width:420px){.bedside .watch>span:before,.bedside .watch>span:after{display:none}}
+@media(min-aspect-ratio:3/2) and (min-height:541px){
+ .bedside .vista img{width:max(100%,180dvh);top:calc(52px - max(4.7vw,8.46dvh));mask-image:linear-gradient(black 43%,transparent 57%),linear-gradient(to right,transparent 68%,black 78%);mask-composite:add}
+ .bedside .vista{mask-image:linear-gradient(black 49%,transparent 92%)}
+ .bedside .conversation{margin-left:6%;width:min(62%,860px)}
+ .bedside .conversation:before{right:-16%;mask-image:linear-gradient(to right,black 83%,transparent)}
+}
+
+.bedside .last-question{display:none}
+/* Portrait: fit the two figures around the harbour, independent of phone height.
+   Hide the illustrated HUD and the original, non-interactive dialogue. */
+@media (orientation:portrait) and (max-width:850px){
+ .bedside .vista img{width:126%;left:51%;transform:translateX(-51%);top:calc(54px - 6vw);mask-image:linear-gradient(black 48%,transparent 62%),linear-gradient(to right,transparent 68%,black 75%);mask-composite:add}
+ .bedside .vista{mask-image:linear-gradient(black calc(54px + 36vw),transparent calc(54px + 58vw))}
+ .bedside .vista:after{background:linear-gradient(#091d1e 54px,transparent 72px),radial-gradient(ellipse at 50% 30%,transparent 40%,#061c1d66 85%)}
+ .bedside .conversation{margin-top:0;flex:1;max-height:none;min-height:0}
+ .bedside :is(.vista,.guest-scene)+.watch{margin-bottom:min(42vw,33dvh)}
+ .bedside .guest-scene{height:min(54vw,40dvh);mask-image:linear-gradient(black 72%,transparent 100%)}
+ .bedside .guest-scene img{height:100%}
+ .bedside .conversation:before{display:none}
+ .bedside .spoken{max-height:22dvh;flex-shrink:0;padding:8px 3% 6px;font-size:17px;line-height:1.45}
+ .bedside .exchange{flex:0 1 auto;min-height:0;margin-block:auto}
+ .bedside .exchange:has(.chapters){flex:1;margin:0}
+ .bedside .exchange .utterance{text-wrap:pretty}
+ .bedside .exchange .utterance>span:last-child{text-wrap:balance}
+ .bedside .exchange .utterance:last-child{margin-bottom:0}
+ .bedside .exchange .it-grid{margin-top:12px;gap:10px}
+ .bedside .exchange .it-grid button{min-height:clamp(45px,7dvh,65px)}
+ .bedside .exchange .utterance{min-height:48px;margin-bottom:9px;font-size:16px;padding:7px 3%;line-height:1.45;gap:9px}
+ .bedside .observation{position:absolute;top:54px;z-index:2}
+ .bedside nav{min-height:54px}
+}
+
+@media (orientation:portrait) and (max-width:850px) and (min-height:740px) and (max-aspect-ratio:2/3){
+ .bedside .spoken{max-height:26dvh}
+ .ith.bedside .spoken p.last-question{display:block;color:#e4d4ad;text-align:right;font-size:16px;margin:6px 3% 1.7dvh auto;width:fit-content;max-width:86%;padding-right:12px;border-right:2px solid #ce9f5c}
+ .bedside .conversation{padding-top:2dvh}
+ .bedside .spoken{font-size:18px}
+ .bedside .exchange{width:100%}
+ .bedside .exchange .utterance{margin-bottom:10px;min-height:52px}
+ .bedside .exchange .utterance:last-child{margin-bottom:0}
+}
+
+/* The patient, speech, and controls share one uninterrupted viewport. */
+.bedside .vista canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;pointer-events:none}
+.bedside .vista:has(canvas){mask-image:none}
+.bedside .watch{background:linear-gradient(#082627f7,#092724bb,transparent);border:none}
+.bedside .watch .it-call{border-radius:8px}
+.bedside .exchange .utterance{
+ border-radius:10px;background:linear-gradient(100deg,#163733e3,#102e2bb8);
+ border:1px solid #c6aa71b8;box-shadow:inset 0 0 0 1px #12262390,0 2px 7px #00171652;
+}
+.bedside .exchange .utterance:hover,.bedside .exchange .utterance:focus-visible{
+ background:linear-gradient(100deg,#335346,#1a3734);border-color:#f0c074
+}
+.bedside nav{padding-block:4px;color:#f6da9f}
+.bedside nav button:disabled{opacity:.66}
+.bedside .exchange h3{font-size:1.05em;color:#f5d59d}
+.bedside[data-panel=book] .exchange,.bedside[data-panel=read] .exchange{
+ padding:12px 14px 16px;background:linear-gradient(120deg,#173631ed,#0a2726e0);
+ border:1px solid #d1b6758a;border-radius:13px;line-height:1.65;
+}
+.bedside[data-panel=book] .exchange>p,.bedside[data-panel=read] .exchange>p{padding-block:8px}
+.bedside[data-panel=book] .exchange>.it-primary{width:100%;margin-top:12px}
+.bedside .chapters{border-color:#d5b4728f;margin-bottom:8px;background:#0d2928}
+.bedside .chapters button{flex:1}
+.bedside .chapters button[aria-pressed=true]{background:#ffe1a521}
+.bedside .exchange .it-grid button{padding:7px;line-height:1.4;border-radius:9px;font-size:.94em}
+.bedside .conversation .spoken{scrollbar-width:thin}
+.bedside .speaker span{font-size:1em}
+.bedside .speaker{margin-bottom:5px}
+@media (orientation:portrait) and (max-width:900px){
+ .bedside{--head:max(8px,calc(24px - env(safe-area-inset-top,0px)))}
+ .bedside :is(.vista,.guest-scene)+.watch{
+   margin:0;height:auto;min-height:52px;padding:var(--head) 3% 5px;
+   font-size:clamp(14px,3.8vw,18px);gap:3px;
+ }
+ .bedside .watch>span{white-space:nowrap}
+ .bedside .watch button{padding:4px 6px}
+ .bedside .watch .it-call{padding-inline:9px}
+ .bedside .observation{top:calc(var(--head) + 47px);font-size:13px;border-radius:9px}
+ .bedside .conversation{
+   width:min(94%,650px);margin:auto auto 0;flex:0 1 auto;height:auto;min-height:0;
+   max-height:60%;padding:0 0 max(9px,1.35dvh);
+ }
+ .bedside .conversation:before{
+   display:block;inset:-68px -7vw 0;
+   background:linear-gradient(transparent,#082624d9 22%,#0826246b 75%,#051d20ce);
+ }
+ .bedside .spoken{padding:5px 2% 12px;max-height:22dvh;font-size:clamp(17px,4.48vw,21px);line-height:1.55}
+ .bedside .spoken .speaker{font-size:.87em}
+ .ith.bedside .spoken p.last-question{
+   margin:1px 0 10px auto;border-right:1px solid #d3aa62;
+   font-size:.85em;line-height:1.48;color:#f2dfbc;
+ }
+ .bedside .conversation .exchange{
+   padding:2px 1.3%;margin:0;flex:0 1 auto;min-height:0;max-height:39dvh;
+ }
+ .bedside .exchange .utterance{
+   font-size:clamp(16px,4.12vw,19px);line-height:1.46;min-height:50px;
+   padding:10px 13px;margin-bottom:8px;gap:9px;
+ }
+ .bedside .utterance .bead{font-size:19px}
+ .bedside .exchange .utterance>span:last-child{text-wrap:pretty}
+ .bedside nav{min-height:54px;margin:9px 1% 0;flex:none;font-size:clamp(14px,3.75vw,17px)}
+ .bedside nav button{padding:3px;gap:5px}
+ .bedside nav svg{width:19px}
+ .bedside:is([data-panel=manual],[data-panel=book]) .spoken{display:none}
+ .bedside:is([data-panel=manual],[data-panel=book]) .conversation{height:57%}
+ .bedside:is([data-panel=manual],[data-panel=book]) .conversation .exchange{flex:1;max-height:none}
+ .bedside .exchange:has(.chapters){padding-top:0}
+ .bedside[data-panel=book] .conversation .exchange,.bedside[data-panel=read] .conversation .exchange{padding:12px 14px}
+ .bedside[data-panel=read] .conversation{max-height:63%}
+ .bedside[data-panel=read] .exchange .it-grid{margin-top:5px;gap:7px}
+ .bedside[data-panel=read] .exchange .it-grid button{min-height:46px}
+}
+@media (orientation:portrait) and (max-height:710px){
+ .bedside .conversation{max-height:63%}
+ .bedside .spoken{padding-bottom:7px;font-size:16px;line-height:1.42}
+ .bedside .exchange .utterance{padding:6px 10px;font-size:15px;min-height:44px;margin-bottom:6px}
+ .bedside nav{margin-top:4px;min-height:45px;padding:0}
+ .bedside nav svg{width:16px}
+ .bedside .watch>span:before,.bedside .watch>span:after{display:none}
+}
+
+
+.bedside .manual-label{font-size:.78em;color:#dfc188;letter-spacing:.135em;padding:2px 6px 8px}
+.bedside .exchange button:focus-visible,.bedside nav button:focus-visible{outline-offset:-3px}
+@media (orientation:portrait) and (max-width:900px){
+ .bedside[data-panel=book] .conversation{height:auto}
+ .bedside[data-panel=book] .conversation .exchange{flex:0 1 auto}
+ #app .ith.bedside .spoken p.last-question{margin:0 0 8px auto;text-align:right}
+ .bedside[data-panel=talk] .spoken{padding-bottom:clamp(13px,2.55dvh,30px)}
+ .bedside[data-panel=talk] .conversation{padding-bottom:max(12px,2dvh)}
+}
+@media (orientation:portrait) and (max-height:720px){
+ .bedside[data-panel=read] .conversation{max-height:66%}
+ .bedside[data-panel=read] .conversation .exchange{padding:8px 10px;font-size:14px;line-height:1.37}
+ .bedside[data-panel=read] .exchange>p{padding-block:3px}
+ .bedside[data-panel=read] .exchange .it-grid button{min-height:43px;padding:4px}
+ .bedside[data-panel=read] .exchange .it-grid{gap:5px}
+ .bedside[data-panel=read] .spoken{font-size:15px;padding-bottom:5px;line-height:1.35}
+ .bedside[data-panel=read] .speaker{margin-bottom:2px}
+ .bedside[data-panel=talk] .spoken{padding-bottom:7px}
+}
+
+
+.bedside .note-count{font-variant-numeric:tabular-nums;color:#ffe0a0}
+@media(prefers-reduced-motion:no-preference){
+ .bedside .note-count{animation:note-enter .66s ease-out}
+ @keyframes note-enter{35%{transform:translateY(-2px) scale(1.15);color:#fff2c6;text-shadow:0 0 9px #ffbd39}}
+}
+@media(hover:none){
+ .bedside .exchange .utterance:hover:not(:active):not(:focus-visible){
+  border-color:#c6aa71b8;box-shadow:inset 0 0 0 1px #12262390,0 2px 7px #00171652;
+  background:linear-gradient(100deg,#163733e3,#102e2bb8);
+ }
+}
+
+.ith .tap-glint{
+ position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:0;
+ width:76px;height:76px;margin:-38px;border-radius:50%;
+ border:2px solid #ffe19b;box-shadow:inset 0 0 10px #ffc96d80,0 0 6px #ffd57755;
+ background:radial-gradient(circle,#fff6d6,#ffbb4f66 17%,transparent 66%);
+}
+@media(prefers-reduced-motion:no-preference){
+ .ith.bedside button:enabled{transition:scale .26s cubic-bezier(.2,1.6,.45,1)}
+ .ith.bedside button:enabled:active{scale:.94;transition-duration:55ms;filter:brightness(1.24)}
+}

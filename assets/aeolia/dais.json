@@ -1,0 +1,9 @@
+{
+  "name": "dais",
+  "prompt": "Make the clean background used for animating the boss encounter of our original game. First image is the EXACT EDIT TARGET. Remove only the gigantic green frog and ALL its appendages and shadow from the platform, keep everything else. Reference 2 shows the very same hero, landscape architecture and cloudscape that was behind the frog. Paint back the missing cloudland. In particular keep the sunlit broad flat hovering white limestone dais that the frog stood on in image 1, topside extending all the way between x=37% and 95%, occupying y=65% to 78% with darker, mossy supports below the ledge. No structures, foliage, beams or boulders on its flat landing surface. Pale edge of stones, a few vines spilling DOWN off its face. A few giant columns and the miniature faraway white domed temple on floating rocks can be BEHIND. Keep the same sunlight from the upper right and spiral of pale clouds. Old teal banner and small dark-haired green-cloaked lantern bearer on viewer's left in EXACTLY same size, pose, proportion, location. Preserve detailed gouache-and-watercolor technique. The result is the same encounter arena, an instant before the creature drops: absolutely empty destination landing platform, precisely aligned frame, 16:9 widescreen edge to edge. No second character, writing, icons, interface, lettering or border.",
+  "refs": [
+    "prototypes/atlas/art/frog-1.webp",
+    "prototypes/atlas/art/frog-0.webp"
+  ],
+  "transparent": false
+}

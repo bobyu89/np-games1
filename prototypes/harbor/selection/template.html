@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>歸航記 · 伊塔洛斯選景</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 10%,#203e43,#07151e 80%);font:16px/1.55 "Songti TC",serif;color:#f5e2bb;min-height:100vh}main{max-width:1500px;margin:auto;padding:12px 3vw}header,footer,nav,aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between}h1{font-size:21px;letter-spacing:.13em;margin:0}button{cursor:pointer;font:inherit;color:inherit;background:#112a31;padding:7px 14px;border:1px solid #bd956754;border-radius:6px;min-height:42px}button:hover,button:focus-visible{border-color:#ffd889}button[aria-pressed=true],#play{background:#edce91;color:#11282d}figure{margin:12px auto;width:min(100%,112dvh);position:relative}figure img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;cursor:zoom-in;box-shadow:0 8px 28px #0006}figcaption{text-align:center;font-size:17px;padding-top:10px;color:#fff5df}nav{flex-wrap:nowrap;overflow:auto;padding:6px 0 12px;scrollbar-width:thin}nav button{flex:none;width:clamp(106px,10.5vw,154px);padding:4px;font-size:14px}nav img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:4px}nav .active{border:2px solid #f7d58d}footer{padding:10px 0;border-top:1px solid #ffe4b638}small{color:#afc4c1}body.expanded figure{position:fixed;inset:0;z-index:2;width:100%;margin:0;background:#02070b;display:grid;place-items:center}body.expanded figure img{height:100dvh;cursor:zoom-out}body.expanded figcaption{display:none}body.expanded aside{position:fixed;inset:auto 0 0;z-index:3;justify-content:center;background:#02070b88;padding:6px;opacity:.18}body.expanded aside:hover{opacity:1}#exit{display:none}body.expanded #exit{display:block}#list{font-family:system-ui;color:#a7d3cd}@media(max-width:650px){main{padding:12px}button{font-size:14px;padding:6px 9px}figcaption{font-size:15px}nav button{width:111px}small{font-size:12px}}
+</style>
+<main><header><h1>歸航記 · 伊塔洛斯</h1><aside><button id="prev">← 上一幕</button><button id="compare" hidden>看舊版</button><button id="full">放大</button><button id="next">下一幕 →</button><button id="exit">關閉</button></aside></header>
+<figure><img id="art"><figcaption id="caption"></figcaption></figure><nav id="strip"></nav>
+<footer><div><div id="list"></div><small>可複選，依編號串播。三重試煉、劫影現身與破劫自動加入。</small></div><div><button id="choose">收藏</button> <button id="play">播放選景</button></div></footer>
+<small>概念圖預覽　·　點圖放大，左右鍵切換，Esc 退出。圖中的戰鬥按鈕僅示意。</small></main>
+<script>
+const frames=FRAMES
+const originals=ORIGINALS
+let previous=false
+const $=id=>document.getElementById(id)
+let picks=[],index=0,timer=null
+try{picks=JSON.parse(localStorage.getItem('ithaca.choices')||'[]')}catch{}
+const optional=i=>/^[SV]/.test(frames[i][0])
+function show(i){
+ index=(i+frames.length)%frames.length
+ const [code,name,description,image]=frames[index]
+ $('art').src=previous?originals[index]:image;$('art').alt=name
+ $('caption').textContent=(previous?'舊版　':'')+code+'　'+name+' ｜ '+description
+ $('choose').hidden=!optional(index)
+ $('choose').textContent=picks.includes(index)?'★ 已收藏':'☆ 收藏這幕'
+ $('choose').setAttribute('aria-pressed',picks.includes(index))
+ $('list').textContent='我的選景　'+(picks.map(x=>frames[x][0]).join(' ＋ ')||'尚未選取')
+ Array.from($('strip').children).forEach((b,j)=>{
+  b.classList.toggle('active',j===index)
+  b.setAttribute('aria-pressed',picks.includes(j))
+ })
+ $('strip').children[index].scrollIntoView({block:'nearest',inline:'nearest'})
+}
+$('compare').hidden=!originals.length
+$('compare').onclick=()=>{
+ stop()
+ previous=!previous
+ $('compare').textContent=previous?'回新版':'看舊版'
+ $('compare').setAttribute('aria-pressed',previous)
+ show(index)
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放選景'}
+function go(i){stop();show(i)}
+frames.forEach(([code,name,desc,src],i)=>{
+ const b=document.createElement('button'),img=new Image()
+ img.src=src;img.alt='';b.append(img,code+' '+name);b.onclick=()=>go(i);$('strip').append(b)
+})
+$('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1)
+$('art').onclick=$('exit').onclick=$('full').onclick=()=>document.body.classList.toggle('expanded')
+$('choose').onclick=()=>{
+ stop()
+ picks=picks.includes(index)?picks.filter(i=>i!==index):[...picks,index].sort((a,b)=>a-b)
+ try{localStorage.setItem('ithaca.choices',JSON.stringify(picks))}catch{}
+ show(index)
+}
+$('play').onclick=()=>{
+ if(timer)return stop()
+ const seq=frames.map((f,i)=>i).filter(i=>!optional(i)||picks.includes(i)||!picks.some(j=>frames[j][0][0]===frames[i][0][0]))
+ let n=0;show(seq[0]);$('play').textContent='停止播放'
+ timer=setInterval(()=>{if(++n===seq.length)stop();else show(seq[n])},4000)
+}
+onkeydown=e=>{if(e.key==='Escape'){stop();document.body.classList.remove('expanded')}if(e.key==='ArrowRight')go(index+1);if(e.key==='ArrowLeft')go(index-1)}
+show(0)
+</script></html>

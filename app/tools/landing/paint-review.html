@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>歸航記｜畫面校樣</title>
+<!--LICENSE-->
+<style>/*STYLE*/</style>
+<body>
+<main>
+ <header>
+  <svg aria-hidden="true" width="40" height="40" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1">
+   <circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="21" stroke-dasharray="1 2.35"/>
+   <path d="M14 14 46 46M46 14 14 46M30 1 36 24 59 30 36 36 30 59 24 36 1 30 24 24Z" fill="#153a37"/>
+   <path d="M30 1V30L24 24ZM59 30H30L36 24ZM30 59V30L36 36ZM1 30H30L24 36Z" fill="#e6af5c"/>
+   <circle cx="30" cy="30" r="4" fill="#fff5af"/>
+  </svg>
+  <h1>歸航記 <span>畫面校樣</span></h1>
+  <nav aria-label="校樣種類"><button id="places" aria-pressed="true">場景</button><button id="faces" aria-pressed="false">人物</button></nav>
+ </header>
+ <div class="ribbon">
+  <button id="prev" type="button" aria-label="上一張">‹</button>
+  <label><span id="pick"></span><select id="list" aria-label="選擇畫面"></select></label>
+  <button id="next" type="button" aria-label="下一張">›</button>
+ </div>
+ <div class="tools">
+  <span id="counter"></span>
+  <button id="extent" aria-pressed="false">看完整畫面</button>
+  <button id="swap" aria-pressed="false">拖曳對照</button>
+ </div>
+ <section id="pages" aria-label="修改前後">
+  <figure id="before">
+   <figcaption>原稿</figcaption>
+   <div class="frame"><img draggable="false" id="old" alt=""></div>
+  </figure>
+  <figure id="after">
+   <figcaption>修訂</figcaption>
+   <div class="frame"><img draggable="false" id="now" alt=""></div>
+  </figure>
+  <div class="rule"><span>‹ ›</span></div>
+  <input hidden id="wipe" aria-label="原稿顯示比例" type="range" min="0" max="100" step="1" value="50">
+ </section>
+ <footer aria-live="polite"><i></i><p id="note"></p><i></i></footer>
+</main>
+<script>
+const art=/*ART*/;
+const $=s=>document.getElementById(s);
+const lists=[art.filter(p=>!p.section),art.filter(p=>p.section)];
+const picked=[0,0];
+let group=0,swipe=false,entire=false;
+const mark=(n,v)=>$(n).setAttribute('aria-pressed',String(v));
+const pad=n=>String(n).padStart(2,'0');
+const panel=$('pages');
+function flip(){
+ const i=picked[group],p=lists[group][i];
+ const frame=p.frame||[135,100,0,0,135,100];
+ const [w,h]=frame;
+ const full=entire&&!group;
+ const [x,y,r,b]=full?[0,0,w,h]:frame.slice(2);
+ panel.style.setProperty('--portion',r+'/'+b);
+ panel.style.setProperty('--maxw',(r/b)+'');
+ panel.style.setProperty('--image-width',w*100/r+'%');
+ panel.style.setProperty('--image-left',-x*100/r+'%');
+ panel.style.setProperty('--image-top',-y*100/b+'%');
+ panel.classList.toggle('long',r/b<.65);
+ $('old').alt=p.title+'，原稿';$('now').alt=p.title+'，修訂';
+ $('old').src=p.photos[0];$('now').src=p.photos[1];
+ $('pick').textContent=p.group+'　·　'+p.title;
+ $('list').value=i;
+ $('note').textContent=p.line;
+ $('counter').textContent=pad(i+1)+' ／ '+pad(lists[group].length);
+ $('extent').hidden=!!group;
+ $('extent').textContent=full?'看局部':'看完整畫面';
+ mark('extent',full);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate([{opacity:.65},{opacity:1}],{duration:210,easing:'ease-out'});
+}
+function fill(n){
+ group=n;
+ mark('places',!group);mark('faces',!!group);
+ $('list').replaceChildren();
+ const islands=new Map();
+ lists[group].forEach(({short,section,group:title},i)=>{
+   if(group&&!islands.has(section)){
+    const item=document.createElement('optgroup');
+    item.label=pad(section)+'　'+title;islands.set(section,item);$('list').append(item);
+   }
+   const item=document.createElement('option');
+   item.value=i;item.textContent=group?short:pad(i+1)+'　'+short;
+   (group?islands.get(section):$('list')).append(item);
+ });
+ flip();
+}
+function turn(n){
+ const size=lists[group].length;
+ picked[group]=(picked[group]+n+size)%size;
+ flip();
+}
+$('places').onclick=()=>fill(0);
+$('faces').onclick=()=>fill(1);
+$('list').onchange=e=>{picked[group]=Number(e.target.value);flip()};
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+$('extent').onclick=()=>{entire=!entire;flip()};
+$('swap').onclick=()=>{
+ swipe=!swipe;mark('swap',swipe);
+ panel.classList.toggle('wipe',swipe);
+ $('swap').textContent=swipe?'分開看':'拖曳對照';
+ $('wipe').hidden=!swipe;$('wipe').value=50;wipe();
+};
+function wipe(){panel.style.setProperty('--wipe',$('wipe').value+'%')}
+$('wipe').oninput=wipe;
+window.addEventListener('keydown',e=>{
+ if(/INPUT|SELECT/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}
+});
+let start;
+panel.addEventListener('pointerdown',e=>{if(!swipe&&e.isPrimary)start=[e.clientX,e.clientY]});
+panel.addEventListener('pointercancel',()=>start=null);
+panel.addEventListener('pointerup',e=>{
+ if(!start||swipe)return;
+ const d=e.clientX-start[0];
+ if(Math.abs(d)>Math.max(46,Math.abs(e.clientY-start[1])*1.25))turn(d<0?1:-1);
+ start=null;
+});
+fill(0);
+</script>
+</body></html>

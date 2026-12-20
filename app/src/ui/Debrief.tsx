@@ -1,5 +1,6 @@
 // 關後回顧：蒐集 → 分析 → 摘要。學習發生在這裡。
 import { useEffect, useMemo, useState } from 'react';
+import { Logbook } from './Voyage.tsx';
 import { consultQuestion } from '../core/elders.ts';
 import { perilOf } from '../core/perils.ts';
 import { GAP_NAME } from '../data/islands.ts';
@@ -25,9 +26,9 @@ const STEPS = ['蒐集', '分析', '摘要'];
 
 /** trial：這一場是試弓。timeUp：時間到自動交卷的 */
 /** gains：這一場之後升了星的劫影、新的勳章。relay：連戰還有幾站的回顧沒看 */
-interface Props { gains?: { stars: { complaint: string; name: string; shadow: string; stars: number; from: number }[]; badges: Badge[] } | null; relay?: { left: number }; weak?: Weak[]; c: CaseDef; session: Session; seconds: number; hero?: string | null; echo?: { got: boolean; before: boolean; text: string } | null; trial?: { timeUp: boolean; axes?: boolean }; fresh: { text: string; form: string; dir: 1 | -1 }[]; onFinish(takeaway: string | null): void }
+interface Props { voyage?: boolean; gains?: { stars: { complaint: string; name: string; shadow: string; stars: number; from: number }[]; badges: Badge[] } | null; relay?: { left: number }; weak?: Weak[]; c: CaseDef; session: Session; seconds: number; hero?: string | null; echo?: { got: boolean; before: boolean; text: string } | null; trial?: { timeUp: boolean; axes?: boolean }; fresh: { text: string; form: string; dir: 1 | -1 }[]; onFinish(takeaway: string | null): void }
 
-export function Debrief({ gains, relay, weak, c, session, seconds, hero = null, echo = null, trial, fresh, onFinish }: Props) {
+export function Debrief({ voyage, gains, relay, weak, c, session, seconds, hero = null, echo = null, trial, fresh, onFinish }: Props) {
   const cq = useMemo(() => (trial ? null : consultQuestion(session)), [session, trial]);
   const [cqPick, setCqPick] = useState<string | null>(null);
   const me = heroOf(hero);
@@ -48,6 +49,8 @@ export function Debrief({ gains, relay, weak, c, session, seconds, hero = null, 
   const canReport = useCanReport(), [report, setReport] = useState(false);
   const go = (n: number) => { sfx.page(); setStep(n); };
 
+  const [onDeck, setOnDeck] = useState(!!voyage);
+  if (onDeck) return <Logbook c={c} session={session} choices={tk} onRead={(note) => { setMine(note); setOnDeck(false); }} />;
   return (
     <div className="screen debrief">
       <div className="top"><span className="who">{trial ? '試弓' : '回顧'}｜{c.title}</span><span className="clock">{Math.round(sc.total)} 分</span></div>

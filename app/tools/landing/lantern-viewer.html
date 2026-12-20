@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>歸航記｜霧港觀映室</title>
+<!--LICENSE-->
+<style>/*FACE*/</style></head>
+<body>
+<main>
+ <header>
+  <svg width="46" height="46" viewBox="0 0 60 60" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1">
+   <circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="21" stroke-dasharray="1 2.35"/>
+   <path d="M14 14 46 46M46 14 14 46M30 1 36 24 59 30 36 36 30 59 24 36 1 30 24 24Z" fill="#0c3335"/>
+   <path d="M30 1V30L24 24ZM59 30H30L36 24ZM30 59V30L36 36ZM1 30H30L24 36Z" fill="#e6af5c"/>
+   <circle cx="30" cy="30" r="4" fill="#fff5af"/>
+  </svg>
+  <div><h1>歸航記</h1><span>霧港公會　·　觀映室</span></div>
+  <div class="books"><a href="歸航記-07-燈火圖冊.html">燈火圖冊</a><a href="歸航記-07-船伴圖鑑.html">船伴圖鑑</a><a href="歸航記-07-畫面校樣.html">畫面校樣</a></div>
+ </header>
+ <nav aria-label="選擇影片">
+  <button aria-label="航程精華" aria-pressed="true"><span>航程精華</span><small>精華</small></button><button aria-label="第一島全程" aria-pressed="false"><span>第一島全程</span><small>全程</small></button><button aria-label="十二島巡診" aria-pressed="false"><span>十二島巡診</span><small>巡診</small></button><button aria-label="船伴演出" aria-pressed="false"><span>船伴演出</span><small>船伴</small></button><button aria-label="動態校樣" aria-pressed="false"><span>動態校樣</span><small>對照</small></button>
+ </nav>
+ <section id="screen" aria-label="錄影播放">
+  <div id="frame">
+   <video controls playsinline preload="metadata" aria-label="歸航記實玩"></video>
+   <button id="zoom" hidden aria-label="全螢幕看這一幕"><img id="still" alt=""></button>
+  </div>
+ </section>
+ <section id="log" aria-label="航程索引">
+  <div id="meta"><span id="duration"></span><button id="expand" hidden>放大劇照</button><button id="view-mode">看劇照</button><button id="quality" hidden>切換高畫質</button><a id="open">開啟影片 ↗</a></div>
+  <p id="missing" role="status" hidden>這裡無法播放影片，已改看劇照。可用播放器開啟同一資料夾的 MP4。</p>
+  <h2 id="current"></h2>
+  <div id="groups" aria-label="依情節選擇"></div>
+  <div id="chapters" aria-label="點選段落播放"></div>
+  <div class="plates" aria-label="開啟單張圖片">
+   <span>看圖</span><a href="歸航記-07-三次巡診.jpg">三次巡診</a>
+   <a href="歸航記-07-群島人物簿.jpg">群島人物簿</a>
+  </div>
+ </section>
+ <footer>
+  <a class="launch" href="歸航記-07-隨身巡診.html">啟程試玩 <span>隨身版</span></a>
+  <a href="歸航記-霧港公會.html">高畫質試玩 <b>→</b></a>
+ </footer>
+</main>
+<dialog id="lightbox" aria-labelledby="caption">
+ <div class="booklet">
+  <div class="title"><span id="caption"></span><button id="shut" aria-label="關閉劇照">關閉</button></div>
+  <img id="large" alt="" draggable="false">
+  <div class="turn"><button id="previous">‹ 上一幕</button><span id="position" aria-live="polite"></span><button id="following">下一幕 ›</button></div>
+ </div>
+</dialog>
+<script>
+const movies=/*MOVIES*/;
+const $=s=>document.querySelector(s);
+const player=$('video'),tabs=Array.from(document.querySelectorAll('nav button'));
+const stops=[0,3,11,19,27,32,34],labels=['出港','林秋','簡晴','莫桐','破劫','歸航'];
+const format=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+let selected=-1,hd=false,part=0,now=-1,pictures=false,manual=location.hash==='#stills';
+let single=false,checking;
+const book=$('#lightbox');
+const active=(btn,on)=>btn.setAttribute('aria-pressed',String(on));
+const play=()=>player.play().catch(()=>{ /* Native controls remain available. */ });
+function follow(){
+ const box=$('#frame').getBoundingClientRect();
+ if(box.top<0||box.bottom>innerHeight){
+  const motion=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
+  $('#screen').scrollIntoView({block:'nearest',behavior:motion});
+ }
+}
+function seek(t){
+ if(pictures)indicate(t);
+ else{player.currentTime=t;play()}
+ follow();
+}
+function choose(i){
+ const scenes=movies[selected].scenes;
+ part=i;
+ Array.from($('#groups').children).forEach((b,n)=>active(b,n===i));
+ const start=selected===1?stops[i]:0;
+ const end=selected===1?stops[i+1]:scenes.length;
+ $('#chapters').replaceChildren(...scenes.slice(start,end).map(([t,title],j)=>{
+  const b=document.createElement('button'),time=document.createElement('time'),name=document.createElement('span');
+  time.textContent=format(t);
+  name.textContent=selected===1&&i>0&&i<4&&j?title.split(' · ').at(-1):title;
+  b.append(time,name);b.dataset.index=String(start+j);
+  if(start+j===now)b.setAttribute('aria-current','true');
+  b.addEventListener('click',()=>seek(t));
+  return b;
+ }));
+}
+function indicate(at){
+ const scenes=movies[selected].scenes;
+ const idx=Math.max(0,scenes.findLastIndex(([t])=>t<=at+.002));
+ if(idx===now)return;
+ now=idx;
+ $('#current').textContent=scenes[now][1];
+ if(selected===1){
+  const group=stops.findLastIndex(v=>v<=idx);
+  if(group!==part)choose(group);
+ }
+ for(const b of $('#chapters').children){
+  if(Number(b.dataset.index)===now)b.setAttribute('aria-current','true');
+  else b.removeAttribute('aria-current');
+ }
+ if(pictures)plate();
+}
+function plate(){
+ const m=movies[selected],caption=m.scenes[now][1];
+ const img=$('#still');
+ img.src=m.prints[now];img.alt=caption;
+ if(!book.open)return;
+ $('#large').src=img.src;
+ $('#large').alt=caption;
+ $('#caption').textContent=caption;
+ $('#position').textContent=(now+1)+' / '+m.scenes.length;
+ $('#previous').disabled=now===0;
+ $('#following').disabled=now===m.scenes.length-1;
+}
+function pictureMode(on,unavailable=false){
+ pictures=on;
+ player.hidden=on;
+ $('#zoom').hidden=!on;
+ $('#expand').hidden=!on;
+ $('#view-mode').textContent=on?(unavailable?'重試影片':'看影片'):'看劇照';
+ $('#quality').hidden=on||!movies[selected].hd;
+ $('#missing').hidden=single||!unavailable;
+ $('#chapters').setAttribute('aria-label',on?'逐章看劇照':'點選段落播放');
+ if(on){player.pause();plate()}
+}
+// A viewer sent as a single attachment has no neighbouring movie,
+// portraits or game files. Check the two actual prints only if needed.
+// A missing local video decoder alone should never hide the games.
+async function checkFolder(){
+ if(location.protocol!=='file:')return;
+ checking??=Promise.all([...document.querySelectorAll('.plates a')].map(a=>new Promise(ok=>{
+  const im=new Image();im.onload=()=>ok(true);im.onerror=()=>ok(false);im.src=a.href;
+ })));
+ const found=await checking;
+ if(!pictures||found.some(Boolean))return;
+ single=manual=true;
+ for(const el of document.querySelectorAll('.books,footer,.plates,#view-mode,#open,#missing'))el.hidden=true;
+ document.querySelector('main').classList.add('solo');
+ document.querySelector('header span').textContent='霧港公會　·　劇照';
+}
+function loadFile(t,run){
+ const m=movies[selected];
+ const file=hd?m.hd:m.file;
+ $('#quality').textContent=hd?'切換輕量版':'切換高畫質';
+ $('#missing').hidden=true;
+ $('#open').href=file;
+ player.poster=m.poster;
+ player.setAttribute('aria-label',tabs[selected].getAttribute('aria-label'));
+ $('#screen').setAttribute('aria-label',selected===3?'圖鑑演出':selected===4?'圖冊演出對照':'實玩影像');
+ if(manual){
+  player.removeAttribute('src');player.load();pictureMode(true);
+  return;
+ }
+ pictureMode(false);
+ player.src=file;
+ if(t)player.currentTime=t;
+ if(run)play();
+}
+function show(i){
+ if(i===selected)return;
+ player.pause();selected=i;hd=false;now=-1;
+ $('main').classList.toggle('wide',i===3);
+ const m=movies[i];
+ tabs.forEach((b,n)=>active(b,n===i));
+ $('#duration').textContent=format(Math.round(m.seconds))+'　·　'+m.scenes.length+' 段';
+ $('#groups').hidden=!m.hd;
+ $('#chapters').dataset.movie=i;
+ choose(0);indicate(0);loadFile(0,false);
+}
+$('#groups').replaceChildren(...labels.map((title,i)=>{
+ const b=document.createElement('button');
+ b.textContent=title;
+ b.addEventListener('click',()=>{choose(i);seek(movies[1].scenes[stops[i]][0])});
+ return b;
+}));
+for(const type of ['timeupdate','seeking','loadedmetadata'])player.addEventListener(type,()=>{
+ if(!pictures&&player.readyState>0)indicate(player.currentTime);
+});
+player.addEventListener('error',()=>{
+ if(!manual&&player.error){pictureMode(true,true);checkFolder()}
+});
+$('#view-mode').addEventListener('click',()=>{
+ manual=!pictures;
+ if(manual)pictureMode(true);
+ else loadFile(movies[selected].scenes[now][0],true);
+ follow();
+});
+for(const btn of [$('#zoom'),$('#expand')])btn.addEventListener('click',()=>{book.showModal();plate()});
+$('#shut').addEventListener('click',()=>book.close());
+book.addEventListener('close',()=>{follow();$('#large').removeAttribute('src')});
+function turn(step){
+ const chapter=movies[selected].scenes[now+step];
+ if(chapter)indicate(chapter[0]);
+}
+$('#previous').addEventListener('click',()=>turn(-1));
+$('#following').addEventListener('click',()=>turn(1));
+book.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();turn(e.key==='ArrowRight'?1:-1);
+ }
+});
+let swipe;
+$('#large').addEventListener('pointerdown',e=>{
+ if(!e.isPrimary){swipe=null;return}
+ swipe=[e.clientX,e.clientY];e.currentTarget.setPointerCapture(e.pointerId);
+});
+$('#large').addEventListener('pointercancel',()=>{swipe=null});
+$('#large').addEventListener('pointerup',e=>{
+ if(!swipe)return;
+ const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
+ if(Math.abs(dx)>42&&Math.abs(dx)>1.6*Math.abs(dy))turn(dx<0?1:-1);
+});
+tabs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+$('#quality').addEventListener('click',()=>{
+ const time=player.currentTime,run=!player.paused;
+ hd=!hd;loadFile(time,run);
+});
+show(0);
+if(manual)checkFolder();
+</script>
+</body></html>

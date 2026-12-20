@@ -1,5 +1,7 @@
 // 遊戲的首頁：打開遊戲先到這裡。一顆大的「開始／繼續遊戲」和你的進度；設定（含帳號與同步）、關於、聲音都是小按鈕。
 import { useRef, useState, useSyncExternalStore } from 'react';
+import { webGuild } from './webGuild.ts';
+import { Ithaca } from './Ithaca.tsx';
 import { Stage, type StageHandle } from './Stage.tsx';
 import { Sheet } from './Sheets.tsx';
 import { Settings } from './Settings.tsx';
@@ -17,9 +19,9 @@ import { ReportSheet } from './Report.tsx';
 import { openPrivacy } from './privacy.ts';
 import { EXAM, countdownText, daysLeft, examShown, examSubscribe } from './exam.ts';
 
-interface Props { save: Save; run: Run | null; onPlay(): void; onImport(s: Save): void; onReset(): void }
+interface Props { save: Save; run: Run | null; onPlay(): void; onVoyage(): void; onImport(s: Save): void; onReset(): void }
 
-export function Title({ save, run, onPlay, onImport, onReset }: Props) {
+export function Title({ save, run, onPlay, onVoyage, onImport, onReset }: Props) {
   const stage = useRef<StageHandle | null>(null);
   const pwa = useSyncExternalStore(pwaSubscribe, pwaState);
   const acct = useSyncExternalStore(accountSubscribe, accountState);
@@ -31,6 +33,8 @@ export function Title({ save, run, onPlay, onImport, onReset }: Props) {
   const started = save.hero !== null || save.beats.length > 0 || Object.keys(save.cases).length > 0;
   const open = (s: 'account' | 'settings' | 'about' | 'report') => { sfx.page(); setSheet(s); };
 
+  const [classic, setClassic] = useState(false);
+  if (!classic && !sheet) return <Ithaca landing={webGuild} hero={save.hero || 'cheng'} onClassic={() => setClassic(true)} onSettings={() => open('settings')} />;
   return (
     <div className="screen title">
       <div className="left">
@@ -48,6 +52,10 @@ export function Title({ save, run, onPlay, onImport, onReset }: Props) {
             {started ? '繼續遊戲' : '開始遊戲'}
             <small>{!started ? '第一次來，從報到開始' : '下一步：' + nextStep(save, run ? { caseId: run.caseId, trial: !!run.trial, closed: run.session.closedAt !== null } : null).title}</small>
           </button>
+          {(!run || (run.voyage && run.caseId === 'c01a' && !run.trial)) &&
+            <button type="button" className="sail-link" onClick={() => { sfx.page(); onVoyage(); }}>
+              {run ? '接續航程' : '啟航'}　伊塔洛斯・鐘聲之前
+            </button>}
           {started && <div className="journey-card"><Journey save={save} /><CheckInStrip save={save} /></div>}
           {/* 其他都是小按鈕：帳號與同步放在設定裡 */}
           <div className="small-row">
@@ -56,7 +64,7 @@ export function Title({ save, run, onPlay, onImport, onReset }: Props) {
             <button type="button" onClick={() => { sound.on = !sound.on; setSoundOn(sound.on); }}>聲音：{soundOn ? '開' : '關'}</button>
           </div>
         </nav>
-        <div className="foot"><span>版本 {__BUILD__}</span></div>
+        <div className="foot"><button onClick={() => setClassic(false)}>回試玩首頁</button><span>版本 {__BUILD__}</span></div>
       </div>
 
       {film && <Trailer onDone={() => setFilm(false)} />}

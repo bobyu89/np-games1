@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>歸航記｜獨眼蛾</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#234556,#04121b 80%);color:#ffe8ba;font:18px/1.55 'Kaiti TC','Noto Serif TC',serif;min-height:100dvh}main{max-width:1160px;margin:auto;padding:14px 18px}header,footer{display:flex;align-items:center;gap:12px;justify-content:space-between}header{padding-bottom:10px}#bar{width:min(42vw,320px);height:10px;border:1px solid #efc47c;border-radius:8px;overflow:hidden}#fill{background:#e4573f;height:100%;transition:width .55s}small{color:#b3ccc8;font-size:14px}#still{width:min(100%,99vh);margin:auto;overflow:hidden;aspect-ratio:2.46}#still:has(.big),#still.reward{aspect-ratio:16/9}#scene{display:block;width:100%;object-fit:contain;background:#04111a;box-shadow:0 0 0 1px #e9bd6859;cursor:zoom-in}h1{font-size:clamp(19px,2.3vw,27px);font-weight:500;margin:12px 0}button{font:inherit;color:inherit;cursor:pointer;border-radius:7px;border:1px solid #d2b57899;background:linear-gradient(#17404b,#0b2734);padding:10px 13px}button:hover,button:focus-visible{border-color:#ffe2a5}button[aria-pressed=true],#go{background:#f5dba4;color:#112634}#go:disabled{opacity:.45;cursor:default}#deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}#deck button{text-align:left}#deck b{display:block;font-size:20px}#deck span{font-size:16px}#msg{color:#fff7df}footer{border-top:1px solid #b8905855;padding:12px 0}#go{min-width:110px}#scene.big{position:fixed;inset:0;max-height:100%;height:100%;z-index:3;cursor:zoom-out}@media(max-width:640px){main{padding:10px}body{font-size:16px}#deck{gap:6px}#deck button{padding:7px 10px}#deck b{display:inline;font-size:16px;margin-right:10px}#deck span{font-size:15px}#bar{width:22vw}small{font-size:12px}}
+</style>
+<main><header><b id="title"></b><div id="bar"><div id="fill"></div></div><small id="hp"></small></header>
+<div id="still"><img id="scene" alt="決戰示意圖，點擊放大"></div><h1 id="q"></h1><div id="deck"></div>
+<p id="msg" role="status"></p><footer><small>獨眼蛾　·　胸痛教學試玩<br>上圖可放大，請在下方作答。</small><button id="go">出招</button></footer></main>
+<script>
+const arts=ARTS
+const $=id=>document.getElementById(id)
+const rounds=[
+['幻影之翼','哪兩位都有血絲痰，卻呈現完全不同的發病速度？',[
+['林秋','兩週來出力就胸悶，今天休息也沒退。冒冷汗、想吐。'],
+['簡晴','卸貨扭到後刺痛，抬手轉身會痛，沒有咳嗽。'],
+['莫桐','一個多月慢慢出現鈍痛，咳嗽兩個月，近兩週痰裡有血絲。'],
+['阮舟','下船時突然痛到頂，很喘，剛才咳出一口血絲痰。']],[2,3],
+'獨眼蛾的幻影散開了。莫桐與阮舟都提到血絲痰，阮舟卻是突發劇痛伴呼吸困難。相同線索也可能指向不同急症，不能只看一個症狀。','再比較每位病人的咳痰情形，以及疼痛多久到達高峰。'],
+['獨眼的詛咒','獨眼蛾說「林秋只是搬東西拉傷了。」哪一點最值得動搖這個判斷？',[
+['搬燈時發作','他搬銅燈時開始胸悶。'],['轉身不影響疼痛','他說怎麼動都一樣，休息也只好一點。'],['在碼頭工作','他是港口的燈匠。']],[1],
+'鐵甲裂開了。動作沒有明顯影響疼痛，讓單純胸壁拉傷的解釋較弱。持續壓迫感與冒冷汗也值得警覺，不能靠一條線索排除急症。','工作與發作場景容易讓人先想到拉傷。哪個發現直接挑戰這項假設？'],
+['最後的真相','新旅人說「我沒說痛，只是胸口很緊。」追問得知他休息後仍持續胸悶，還冒冷汗、頭暈。你會怎麼做？',[
+['先等他說痛','既然不痛，先等他休息完再看。'],['直接認定是上次的病','跟林秋很像，沿用同一個診斷。'],['立即通報並同步評估','說明持續胸悶與警訊，請求緊急協助並監測病況。']],[2],
+'最後一片鐵甲落下。即使病人沒說「痛」，持續胸悶、冒冷汗與頭暈也需要立即重視。你辨認出了危險，並保留其他診斷的可能。','先找迫切的病安風險。熟悉的描述並不足以確定病因。']]
+let stage=0,picks=[],passed=false
+function health(){
+ const hp=Math.max(0,100-[0,30,70,100][stage+Number(passed)])
+ $('fill').style.width=hp+'%';$('hp').textContent='劫影　'+hp+'%'
+}
+function render(){
+ passed=false;picks=[];health();$("still").classList.toggle("reward",stage===3)
+ $('scene').src=arts[stage];$('deck').replaceChildren()
+ $('title').textContent=stage===3?'破劫・多元之眼':rounds[stage][0]
+ $('go').disabled=stage!==3
+ if(stage===3){
+  $('q').textContent='你看見了第一個答案之外的可能。'
+  $('msg').textContent='永久能力「多元之眼」已在本次試玩中解鎖。'
+  $('go').textContent='再玩一次';return
+ }
+ const [,q,options,correct]=rounds[stage]
+ $('q').textContent=q;$('msg').textContent=correct.length===2?'選兩位病人，再按出招。':'選一項，再按出招。'
+ $('go').textContent='出招'
+ options.forEach(([name,text],i)=>{
+  const b=document.createElement('button');b.innerHTML='<b>'+name+'</b><span>'+text+'</span>';b.setAttribute('aria-pressed',false)
+  b.onclick=()=>{
+   if(passed)return
+   if(picks.includes(i))picks=picks.filter(x=>x!==i)
+   else{if(picks.length===correct.length)picks.shift();picks.push(i)}
+   Array.from($('deck').children).forEach((e,k)=>e.setAttribute('aria-pressed',picks.includes(k)))
+   $('go').disabled=picks.length!==correct.length
+  }
+  $('deck').append(b)
+ })
+}
+$('go').onclick=()=>{
+ if(stage===3||passed){stage=(stage+1)%4;render();scrollTo(0,0);return}
+ const [,,,correct,success,hint]=rounds[stage]
+ passed=correct.every(i=>picks.includes(i))
+ $('msg').textContent=passed?success:hint
+ if(passed){health();$('go').textContent=stage===2?'破劫':'下一階段'}
+ $('go').scrollIntoView({block:'nearest'})
+}
+$('scene').onclick=()=>$('scene').classList.toggle('big')
+onkeydown=e=>{if(e.key==='Escape')$('scene').classList.remove('big')}
+render()
+</script></html>

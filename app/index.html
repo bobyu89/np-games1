@@ -4,8 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>歸航記：專科護理師的臨床推理之旅</title>
-<meta name="description" content="給專科護理師學員的臨床推理練習：回合制的口試角色扮演遊戲。">
-<meta name="theme-color" content="#33443a">
+<meta name="description" content="給專科護理師學員的臨床推理練習。從床邊巡診到海上試煉，跟著伊安航向十二座島嶼。">
+<meta name="theme-color" content="#0b2d30">
+<style id="harbor-sky">
+#harbor-boot{background:radial-gradient(ellipse at 50% 35%,#285452,#0b2d30 49%,#04181e);color:#ffe7b1;position:fixed;inset:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.5vh,21px);line-height:1.5;padding:16px;z-index:100000;font-family:"Songti TC","Noto Serif TC","Microsoft JhengHei",serif}
+#harbor-boot svg{width:min(152px,43vw,31vh);display:block;overflow:visible;filter:drop-shadow(0 4px 8px #0617199c)}
+#harbor-boot strong{font-size:clamp(32px,min(10vw,8vh),52px);font-weight:500;letter-spacing:.34em;text-indent:.34em;text-shadow:0 2px 4px #02171d}
+#harbor-boot span{display:flex;gap:.8em;align-items:center;font-size:15px;letter-spacing:.15em;color:#ebce9a}
+#harbor-boot span:before,#harbor-boot span:after{content:"";width:2.4em;height:1px;background:linear-gradient(90deg,transparent,#debe82)}
+#harbor-boot span:after{transform:rotate(180deg)}
+#harbor-boot small{max-width:24em;font:14px/1.7 sans-serif;color:#f2e7c8;letter-spacing:.04em;padding:0 10px;text-wrap:balance;animation:harbor-wait 1s ease 6s backwards}
+@keyframes harbor-wait{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){#harbor-boot .needle{animation:harbor-seek 4.2s ease-in-out infinite}@keyframes harbor-seek{0%,100%{transform:rotate(-28deg)}36%{transform:rotate(41deg)}62%{transform:rotate(19deg)}82%{transform:rotate(30deg)}}}
+</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +26,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<div id="app"><p class="loading">載入中……</p></div>
+<div id="app"><div id="harbor-boot" role="status">
+<svg viewBox="-100 -100 200 200" stroke="#e3bb72" fill="none" aria-hidden="true">
+<circle r="87" fill="#102d31" stroke-width="1.8"/><circle r="82" stroke-dasharray="1.35 4.017" stroke-width="5"/><circle r="70"/><circle r="60" stroke-opacity=".46"/>
+<path d="M0-93 3-82 0-72-3-82Z M93 0 82 3 72 0 82-3Z M0 93 3 82 0 72-3 82Z M-93 0-82 3-72 0-82-3Z" fill="#ffda85"/>
+<path d="M0-69 9-15 41-41 16-10 68 0 16 9 41 41 8 16 0 68-9 16-41 41-16 9-68 0-16-9-41-41-9-15Z" fill="#265057"/>
+<path d="M-68 0H68 M0-68V68 M-41 41 41-41 M41 41-41-41" opacity=".64"/>
+<g class="needle"><path d="M0-78 11 0 0 61-11 0Z" fill="#f6cf85" stroke="#ffeccc"/><path d="M0-78 11 0 0 61Z" fill="#ca833d"/><path d="M11 0 0 61-11 0Z" fill="#b15d43"/><circle r="10" fill="#0e3c3e" stroke-width="2.6"/><circle r="4" fill="#ffe6ad"/></g></svg>
+<strong>歸航記</strong><span>正在展開海圖</span>
+<small>若畫面長時間停在這裡，請確認檔案已完整下載，並用 Safari 或 Chrome 開啟。</small>
+<noscript>請用支援 JavaScript 的瀏覽器開啟遊戲。</noscript>
+</div></div>
 <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

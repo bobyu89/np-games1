@@ -1,0 +1,21 @@
+.ith #passage{position:absolute;inset:0;z-index:8;display:grid;place-items:center;overflow:hidden;background:#091c20}
+.ith #passage[hidden]{display:none}
+.ith #film{position:relative;width:100%;height:100%;perspective:115vmax;overflow:hidden}
+.ith #film video{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+.ith #walk{position:absolute;inset:0;overflow:hidden}
+.ith #house{position:absolute;width:400px;height:600px;left:50%;top:50%;margin:-295px 0 0 -200px;transform-origin:200px 295px}
+.ith #wall{position:absolute;inset:0;background:var(--quay) center/100% 100%;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,146px 195px,146px 395px,253px 395px,253px 195px,146px 195px,0 0)}
+.ith #lamp{position:absolute;left:251px;top:173px;width:68px;height:68px;background:radial-gradient(#fffac5,#ffad4266 29%,transparent 70%);mix-blend-mode:screen}
+.ith #doors{position:absolute;left:145px;top:194px;width:109px;height:202px;perspective:280px}
+.ith #film .leaf{position:absolute;inset:0 49.8% 0 0;background:var(--quay) -145px -194px/400px 600px;transform-origin:left;backface-visibility:hidden}
+.ith #film .starboard{inset:0 0 0 50%;background-position:-199.5px -194px;transform-origin:right}
+.ith #petals{position:absolute;inset:0;pointer-events:none}
+.ith #petals i{position:absolute;left:50%;top:50%;width:7px;height:4px;border-radius:80% 5%;background:#f94d77;box-shadow:inset 1px 1px 1px #ffd4ad}
+.ith #film video{will-change:transform}
+.ith #film .leaf:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0805de,transparent);opacity:var(--shade)}
+.ith #film .starboard:after{transform:scaleX(-1)}
+.ith #pier{position:absolute;left:0;top:-8%;width:28%;height:116%;background:linear-gradient(90deg,#150b05d9,#44271d90,#130901f5),var(--wood) 4% center/650% 110%;box-shadow:0 0 38px #100804;filter:blur(2px);transform:translateX(400%)}
+.ith #pier i{position:absolute;top:59%;left:-4%;width:108%;height:9%;transform:rotate(-6deg);background:repeating-linear-gradient(#291806,#ae7336 4px,#67401f 10px,#241405 13px);box-shadow:0 8px 14px #13070090}
+.ith #filmTitle{position:absolute;bottom:9%;left:0;width:100%;text-align:center;color:#ffe9bb;font-size:21px;letter-spacing:4px;text-shadow:0 2px 6px black;padding:16px 0;background:linear-gradient(90deg,transparent,#102325ba,transparent)}
+.ith #skip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));background:#102325c9;color:#ffe9bb;min-height:44px}
+.ith #passage{position:fixed}.ith #skip{z-index:3}.ith #filmTitle{pointer-events:none}

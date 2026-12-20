@@ -1,0 +1,9 @@
+{
+  "name": "west-wind",
+  "prompt": "A transparent spot illustration for the next chapter of my maritime storybook, a single isolated watercolor vignette with worn drybrush edges on TRANSPARENT background. Square frame, whole silhouette within frame with transparent margin on EVERY side. Refer to the FIRST painting ONLY for the landscape and the SECOND ONLY for the nautical illuminated manuscript brushwork and rich indigo linework. Paint ONLY the vignette. In the foreground at lower left a tactile, round weather-beaten honey brown leather wind bag with a SINGLE bright silver braided cord cinched around its neck, a tiny feather on the knot, on wooden deck planks. A long elegant tidal S of cerulean and white wind curls from the bag, carrying a small ancient Greek sailing boat with an ivory sail over marine teal waves toward a majestic high floating limestone island with a windmill and little circular shrine, olive trees and a few white houses on top. A distant receding cloud bank beneath the island, sunlight picking out sail, crag faces and bag. The luminous blues of a windswept day, quiet ochre and blue-green shadows, saturated pigments in a few places only. Large, simple, clearly readable forms, handmade color washes over fine broken sepia and dark blue pen strokes. Beautiful convincing old adventure book illustration. Irregular perimeter trailing into loose brushmarks, transparent outside. No background page, no book, no still life around the illustration, no scroll, no separate spot illustrations, no white frame, no straight edges, no stickers, no people, no type, no text, no watermark.",
+  "refs": [
+    "prototypes/atlas/art/frog-0.webp",
+    "app/public/voyage/journal.webp"
+  ],
+  "transparent": true
+}

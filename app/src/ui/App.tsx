@@ -4,6 +4,7 @@ import type { CaseDef, Session } from '../core/types.ts';
 import { harvest, scoreSession } from '../core/scoring.ts';
 import { CASES } from '../data/index.ts';
 import { Hall } from './Hall.tsx';
+import { Departure } from './Voyage.tsx';
 import { Title } from './Title.tsx';
 import { Ward } from './Ward.tsx';
 import { Debrief } from './Debrief.tsx';
@@ -37,7 +38,7 @@ const PrivacyPage = lazy(() => import('./PrivacyPage.tsx').then((m) => ({ defaul
 const NotesPage = lazy(() => import('./NotesPage.tsx').then((m) => ({ default: m.NotesPage })));
 const Wait = ({ children }: { children: ReactNode }) => <Suspense fallback={<div className="screen loading"><p className="paper">載入中……</p></div>}>{children}</Suspense>;
 
-type Screen = { name: 'title' } | { name: 'hall' } | { name: 'night' } | { name: 'tide'; n: number } | { name: 'ward'; c: CaseDef; n: number; tier: 0 | 1; resume: Run | null; trial: boolean } | { name: 'debrief'; c: CaseDef; session: Session; seconds: number; trial: boolean; timeUp: boolean; recorded?: boolean } | { name: 'relay'; c: CaseDef } | { name: 'tale'; complaint: string; n: number };
+type Screen = { name: 'voyage' } | { name: 'title' } | { name: 'hall' } | { name: 'night' } | { name: 'tide'; n: number } | { name: 'ward'; voyage?: boolean; c: CaseDef; n: number; tier: 0 | 1; resume: Run | null; trial: boolean } | { name: 'debrief'; c: CaseDef; session: Session; seconds: number; trial: boolean; timeUp: boolean; recorded?: boolean } | { name: 'relay'; c: CaseDef } | { name: 'tale'; complaint: string; n: number };
 /** 連戰：一站考完就記下成績、直接進下一站；全部考完再一站一站看回顧 */
 interface Played { c: CaseDef; session: Session; seconds: number; timeUp: boolean; recorded: boolean }
 
@@ -111,8 +112,8 @@ export function App() {
 
   if (screen.name === 'ward') {
     const { c, trial } = screen;
-    return <Ward key={screen.n} c={c} tier={screen.tier} hero={save.hero} elders={trial ? [] : eldersFor(save)} takeaway={save.takeaways[0] ?? null} resume={screen.resume} trial={trial} doneLabel={trial && relay?.next.length ? '進下一站' : undefined} coach={!trial && Object.keys(save.cases).length === 0}
-      onProgress={(session, seconds) => keepRun({ v: 1, caseId: c.id, session, seconds, at: Date.now(), ...(trial ? { trial: true } : {}) })}
+    return <Ward voyage={screen.voyage} key={screen.n} c={c} tier={screen.tier} hero={save.hero} elders={trial ? [] : eldersFor(save)} takeaway={save.takeaways[0] ?? null} resume={screen.resume} trial={trial} doneLabel={screen.voyage ? '回甲板・寫手記' : trial && relay?.next.length ? '進下一站' : undefined} coach={!trial && Object.keys(save.cases).length === 0}
+      onProgress={(session, seconds) => keepRun({ v: 1, caseId: c.id, session, seconds, ...(screen.voyage && { voyage: true }), at: Date.now(), ...(trial ? { trial: true } : {}) })}
       onQuit={() => { setRelay(null); if (!trial && run?.caseId === c.id) track({ t: 'leave', c: c.id, tier: run.session.tier, ph: run.session.phase, gt: run.session.time, h: run.session.hints }); toHall(); }}
       onDone={(session, seconds, timeUp) => {
         if (trial && relay) {
@@ -143,7 +144,7 @@ export function App() {
     const weak = trial ? weakness({ cases: save.cases, plays: [{ at: Date.now(), caseId: c.id, score: Math.round(scoreSession(c, session).total), trial: true, found: now.found, trapped: perilOf(c, session)?.trapped ?? null, takeaway: null }, ...(save.plays ?? [])] }).slice(0, 3) : undefined;
     // 這一場之後升了星的劫影、新的勳章（已經記過的連戰站不算）
     const gains = recorded ? null : gained(save, previewOf(save, c, session, seconds, trial, timeUp));
-    return <Debrief key={c.id + ':' + session.time + ':' + seconds} c={c} session={session} seconds={seconds} hero={save.hero} echo={echo} weak={weak} gains={gains} relay={relay ? { left: relay.done.length } : undefined} trial={trial ? { timeUp, axes: finaleDone(save) } : undefined} fresh={trial ? [] : newReads(save, c, session)} onFinish={(takeaway) => {
+    return <Debrief voyage={!!run?.voyage && !trial && c.id === 'c01a'} key={c.id + ':' + session.time + ':' + seconds} c={c} session={session} seconds={seconds} hero={save.hero} echo={echo} weak={weak} gains={gains} relay={relay ? { left: relay.done.length } : undefined} trial={trial ? { timeUp, axes: finaleDone(save) } : undefined} fresh={trial ? [] : newReads(save, c, session)} onFinish={(takeaway) => {
       if (recorded) { nextReview(relay?.done ?? []); return; }
       // 第一次結案這張委託：看完回顧，翻開史書的下一段（表現不影響故事；試弓不翻）
       const tale = trial ? null : newTale(save, c);
@@ -158,21 +159,32 @@ export function App() {
   // 終章的值班夜：走完記一筆（和看過的故事記在一起），回到公會接下一段故事
   if (screen.name === 'tide') { const n = screen.n; return <Wait><Night hero={save.hero} rounds={[TIDES[n]]} title="海神的風暴" banner={TIDES[n].title} onQuit={toHall} onDone={() => { if (!save.beats.includes(TIDE_DONE(n))) keep({ ...save, beats: [...save.beats, TIDE_DONE(n)] }); keepStorage(); toHall(); }} /></Wait>; }
   if (screen.name === 'night') return <Wait><Night hero={save.hero} onQuit={toHall} onDone={() => { if (!save.beats.includes(NIGHT_DONE)) keep({ ...save, beats: [...save.beats, NIGHT_DONE] }); keepStorage(); toHall(); }} /></Wait>;
-  if (screen.name === 'title') return <Title save={save} run={run} onPlay={toHall} onImport={(s) => { keepRun(null); keep(s); }} onReset={() => { setRun(null); latest.current = wipe(); setSave(latest.current); }} />;
+  const resume = () => {
+    const c = run && caseOf(run.caseId);
+    if (!run || !c) return;
+    setRelay(null);
+    const trial = !!run.trial;
+    setScreen(run.session.closedAt !== null
+      ? { name: 'debrief', c, session: run.session, seconds: run.seconds, trial, timeUp: trial && run.seconds >= TRIAL_SECONDS }
+      : { name: 'ward', c, n: Date.now(), tier: run.session.tier, resume: run, trial, voyage: !!run.voyage && !trial && c.id === 'c01a' });
+  };
+  const start = (c: CaseDef, voyage = false) => {
+    keepRun(null); setRelay(null);
+    track({ t: 'start', c: c.id, tier: tierOf(save), n: (save.cases[c.id]?.plays ?? 0) + 1 });
+    setScreen({ name: 'ward', c, n: Date.now(), tier: tierOf(save), resume: null, trial: false, voyage });
+  };
+  if (screen.name === 'voyage') {
+    const c = caseOf('c01a')!;
+    return <Departure c={c} onBack={() => setScreen({ name: 'title' })} onEnter={() => start(c, true)} />;
+  }
+  if (screen.name === 'title') return <Title onVoyage={() => run ? resume() : setScreen({ name: 'voyage' })} save={save} run={run} onPlay={toHall} onImport={(s) => { keepRun(null); keep(s); }} onReset={() => { setRun(null); latest.current = wipe(); setSave(latest.current); }} />;
   return <Hall save={save} run={run} onHome={() => setScreen({ name: 'title' })} onHero={(hero) => keep({ ...save, hero })} onBeatSeen={(id) => keep({ ...save, beats: save.beats.includes(id) ? save.beats : [...save.beats, id] })}
-    onStart={(c) => { keepRun(null); setRelay(null); track({ t: 'start', c: c.id, tier: tierOf(save), n: (save.cases[c.id]?.plays ?? 0) + 1 }); setScreen({ name: 'ward', c, n: Date.now(), tier: tierOf(save), resume: null, trial: false }); }}
+    onStart={(c) => start(c)}
     onNight={() => setScreen({ name: 'night' })}
     onTide={(n) => setScreen({ name: 'tide', n })}
     onTrial={(c) => { keepRun(null); setRelay(null); setScreen({ name: 'ward', c, n: Date.now(), tier: 1, resume: null, trial: true }); }}
     onRelay={(c1, c2) => { keepRun(null); setRelay({ next: [c2], done: [] }); setScreen({ name: 'ward', c: c1, n: Date.now(), tier: 1, resume: null, trial: true }); }}
-    onResume={() => {
-      setRelay(null);
-      const c = run && caseOf(run.caseId);
-      if (!run || !c) return;
-      // 已經結案、只差回顧沒看完的，直接回到回顧
-      const trial = !!run.trial;
-      setScreen(run.session.closedAt !== null ? { name: 'debrief', c, session: run.session, seconds: run.seconds, trial, timeUp: trial && run.seconds >= TRIAL_SECONDS } : { name: 'ward', c, n: Date.now(), tier: run.session.tier, resume: run, trial });
-    }}
+    onResume={resume}
     onDropRun={() => { if (run && !run.trial) track({ t: 'drop', c: run.caseId, tier: run.session.tier, ph: run.session.phase, gt: run.session.time, h: run.session.hints }); keepRun(null); }}
     onImport={(s) => { keepRun(null); keep(s); }}
     onNote={(day, text) => keep(withNote(latest.current, day, text))}

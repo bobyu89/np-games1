@@ -39,8 +39,10 @@ export function store(s: Save) {
 }
 
 /** 還沒結案的那一張委託。手機把頁面收掉、不小心關掉分頁，回來可以接著做 */
-export interface Run { v: 1; caseId: string; session: Session; seconds: number; at: number; /** 是試弓，不是委託 */ trial?: boolean }
+export interface Run { v: 1; voyage?: boolean; caseId: string; session: Session; seconds: number; at: number; /** 是試弓，不是委託 */ trial?: boolean }
 
+export const ITHACA_KEY = 'mist-guild.ithaca.preview.1';
+export const SILK_PRACTICE = 'ithaca.demo.silk.v1';
 const RUN = 'mist-guild.run';
 export function loadRun(): Run | null {
   try {
@@ -52,7 +54,17 @@ export function storeRun(r: Run | null) {
   try { if (r) localStorage.setItem(RUN, JSON.stringify(r)); else localStorage.removeItem(RUN); } catch { /* 記不住也沒關係 */ }
 }
 /** 從頭來過：這台裝置上的進度和還沒結案的委託都清掉 */
-export function wipe(): Save {
-  try { localStorage.removeItem(KEY); localStorage.removeItem(RUN); } catch { /* 沒有東西可以清 */ }
+export function wipe(storage?: Pick<Storage, 'length'|'key'|'removeItem'>): Save {
+  try {
+    const data = storage ?? localStorage;
+    data.removeItem(KEY);
+    data.removeItem(RUN);
+    data.removeItem(SILK_PRACTICE);
+    // Iterate backwards: each removal compacts the list of keys.
+    for (let i=data.length-1; i>=0; i--) {
+      const k = data.key(i);
+      if (k === ITHACA_KEY || k?.startsWith(ITHACA_KEY+'.')) data.removeItem(k);
+    }
+  } catch { /* 這個瀏覽器可能禁止本機儲存 */ }
   return blank();
 }
