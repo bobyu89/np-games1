@@ -45,6 +45,10 @@ export function Balance({model,sea,sky,spec,session,likely,proof,weights,save,su
    function unavailable(error?:unknown){
      if(gone)return;
      console.warn('Balance renderer unavailable',error);
+     // Too slow to animate: go straight to the engraved scale, whatever the renderer.
+     if(error instanceof Error&&error.message==='balance too slow'){
+       gone=true;stage.current?.dispose();stage.current=null;fail(true);return;
+     }
      // A canvas already bound to WebGPU cannot be reused as a WebGL canvas.
      if(useGPU)setGPU(false);else fail(true);
    }

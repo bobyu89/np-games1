@@ -7,6 +7,7 @@ import {Dust} from './HarborArt.tsx';
 import {sfx,still} from './sound.ts';
 import './archipelago.css';
 import {Crew,type Shipmate} from './wind/Crew.tsx';
+import {chapterReady,previewAll} from './construction.ts';
 
 export type Anchorage={
   key:string;island:string;symptom:string;chapter:number;no:string;travel:string[];ids:string[];
@@ -39,8 +40,8 @@ function Compass(){
   </g>
  </svg>;
 }
-function ChartWater({atlas,at,from,pick,counts,sea}:{
-  atlas:Anchorage[];at:number;from:number;pick:(i:number)=>void;counts:number[];sea:string;
+function ChartWater({atlas,at,from,pick,counts,sea,ready}:{
+  atlas:Anchorage[];at:number;from:number;pick:(i:number)=>void;counts:number[];sea:string;ready:boolean[];
 }){
  const port=(i:number)=>{
    const [x,y]=waypoints[i];
@@ -72,16 +73,16 @@ function ChartWater({atlas,at,from,pick,counts,sea}:{
     {at!==from&&<path key={at+'-'+from} className="atlas-gold" d={pathBetween(port(from),port(at))} pathLength="1" fill="none" stroke="#ffe09a" strokeWidth=".38"/>}
    </svg>
    <Dust count={21}/>
-   {atlas.map((a,i)=><button key={a.key} className="chart-isle"
+   {atlas.map((a,i)=><button key={a.key} className={'chart-isle'+(ready[i]?'':' building')}
      style={{left:waypoints[i][0]+'%',top:waypoints[i][1]+'%'}}
-     aria-pressed={i===at} aria-label={a.symptom+' · '+a.island+' · 已練 '+counts[i]+' 案'}
+     aria-pressed={i===at} aria-label={a.symptom+' · '+a.island+(ready[i]?' · 已練 '+counts[i]+' 案':' · 施工中')}
      onClick={()=>pick(i)}>
       <span className="chart-lens">
        <span className="chart-cut" aria-hidden="true"><img alt="" src={layer(i<6?'isles-west':'isles-east')}
          style={{left:-(i%3)*100+'%',top:-(Math.floor(i/3)%2)*100+'%'}}/></span>
        <i aria-hidden="true">{counts[i]===4?'✓':a.no}</i>
       </span>
-      <span className="chart-ribbon">{a.symptom}</span>
+      <span className="chart-ribbon">{ready[i]?a.symptom:'施工中'}</span>
     </button>)}
    <span ref={ship} className="chart-sloop" aria-hidden="true" style={{left:x+'%',top:y+'%'}}>
     <svg viewBox="0 0 48 48" fill="#fff3c7" stroke="#735333" strokeWidth="1.3">
@@ -100,6 +101,9 @@ export function Archipelago({atlas,initial,inspect,depart,home,main,hasMain,comp
  const [ledger]=useState(()=>Object.fromEntries(atlas.flatMap(a=>a.ids.map(id=>[id,inspect(id)]))));
  const book=useRef<HTMLDivElement>(null);
  const island=atlas[at];
+ const [preview]=useState(previewAll);
+ const opened=atlas.map(a=>chapterReady(a.chapter,preview));
+ const open=opened[at];
  const [draft,setDraft]=useState('');
  const openPage=(i:number)=>{castOff(at);setAt(i);book.current?.scrollTo(0,0);sfx.page()};
  const pick=(i:number)=>{
@@ -109,6 +113,7 @@ export function Archipelago({atlas,initial,inspect,depart,home,main,hasMain,comp
  };
  const counts=atlas.map(a=>a.ids.filter(id=>ledger[id]?.complete).length);
  const total=counts.reduce((a,b)=>a+b,0);
+ const caseTotal=atlas.filter((_,i)=>opened[i]).reduce((n,a)=>n+a.ids.length,0);
  const cards=useRef<Record<string,HTMLButtonElement|null>>({});
  useEffect(()=>{
    if(!draft)return;
@@ -117,7 +122,7 @@ export function Archipelago({atlas,initial,inspect,depart,home,main,hasMain,comp
    target?.scrollIntoView({block:'nearest',behavior:still()?'instant':'smooth'});
  },[draft]);
  function draw(){
-   const all=atlas.flatMap(a=>a.ids);
+   const all=atlas.filter((_,i)=>opened[i]).flatMap(a=>a.ids);
    const ready=all.filter(id=>!ledger[id]);
    const pending=all.filter(id=>!ledger[id]?.finished);
    const pool=ready.length?ready:pending.length?pending:all;
@@ -131,20 +136,20 @@ export function Archipelago({atlas,initial,inspect,depart,home,main,hasMain,comp
    <button onClick={home}>‹ 首頁</button><h1>霧海群島</h1>
    <button onClick={main}>{hasMain?'回主線':'開啟主線'} ›</button>
   </header>
-  <ChartWater atlas={atlas} at={at} from={from} pick={pick} counts={counts} sea={image('voyage/sea.webp')}/>
+  <ChartWater atlas={atlas} at={at} from={from} pick={pick} counts={counts} ready={opened} sea={image('voyage/sea.webp')}/>
   <div className="chart-book" ref={book}>
    <div className="chart-picture" key={island.key}>
     <img src={image('voyage/'+island.key+'-0.webp')} alt=""/>
     <Dust/>
     <div>
      <small>第{chapters[island.chapter-1]}章　 /　{island.no}　{island.island}</small>
-     <h2>{island.symptom}<span>已練 {counts[at]} / 4</span></h2>
+     <h2>{island.symptom}<span>{open?'已練 '+counts[at]+' / 4':'施工中'}</span></h2>
     </div>
    </div>
    <div className="chart-index">
-    <div className="chart-caption"><b>自由巡診</b><span>✦　{total} / 48</span><button onClick={draw}>跨島抽案</button></div>
-    <p aria-live="polite">{draft?'抽到'+island.island+'的'+caseById(draft).patient.name+'。點選金色委託出發。':'點一位病人開始練習。每案獨立保存，主線進度不變。'}</p>
-    <div className="chart-cases" key={island.key}>
+    <div className="chart-caption"><b>自由巡診</b><span>✦　{total} / {caseTotal}</span><button onClick={draw}>跨島抽案</button></div>
+    <p aria-live="polite">{!open?'第'+chapters[island.chapter-1]+'章的故事還在寫，這座島施工中，之後開放。':draft?'抽到'+island.island+'的'+caseById(draft).patient.name+'。點選金色委託出發。':'點一位病人開始練習。每案獨立保存，主線進度不變。'}</p>
+    {open&&<div className="chart-cases" key={island.key}>
      {island.ids.map((id,i)=>{
       const c=caseById(id),save=ledger[id];
       return <button key={id} ref={b=>{cards.current[id]=b}} data-drawn={draft===id}
@@ -154,7 +159,7 @@ export function Archipelago({atlas,initial,inspect,depart,home,main,hasMain,comp
        <em>{save?.finished?'回顧':save?'續練':'前往'} ›</em>
       </button>;
      })}
-    </div>
+    </div>}
     {frog?<Crew mate={mate} choose={choose}/>:companion&&<div className="chart-friend"><Companion/>獨眼蛾隨行　·　可在星圖對照假設</div>}
    </div>
   </div>
