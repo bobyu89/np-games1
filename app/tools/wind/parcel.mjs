@@ -6,7 +6,7 @@ import {unzipSync} from 'three/addons/libs/fflate.module.js';
 import {releaseZip} from './release-zip.mjs';
 import {names} from './phone.mjs';
 import assert from 'node:assert/strict';
-const prefix='../handoff/',base=prefix+'preview/';
+const prefix=process.env.ITHACA_OUTPUT?process.env.ITHACA_OUTPUT+'/':'../handoff/',base=process.env.ITHACA_OUTPUT?prefix:prefix+'preview/';
 const copy=(from,to)=>copyFileSync('tools/wind/'+from,base+to);
 copy('phone.mjs','phone.mjs');
 const text=(name,bom)=>Buffer.from((bom?'\uFEFF':'')+readFileSync('tools/wind/'+name,'utf8').replace(/\r?\n/g,'\r\n'));

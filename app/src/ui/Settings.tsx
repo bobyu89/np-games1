@@ -87,29 +87,8 @@ export function Settings({ save, onImport, onReset, onReplayIntro, onClose }: Pr
   const standalone = isStandalone();
   return (
     <Sheet title="設定與進度" onClose={onClose}>
-      <h3>帳號與同步</h3>
-      <AccountPanel />
-
-      <h3>原版公會進度</h3>
-      <p className="note">兩章主線與自由巡診另存在這個瀏覽器裡。換裝置前，請回遊戲首頁選「航程存檔」。這些紀錄不會隨帳號同步。</p>
-      <p>{brief(save)}。</p>
-      <p className="dim">{acct.account ? '進度存在這台裝置上，雲端也有一份（見下面的「登入與同步」）。' : '進度存在這台裝置的這個瀏覽器裡。清除瀏覽器資料、換瀏覽器或換裝置，進度不會跟著走；可以登入同步，或是先匯出一份帶過去。'}</p>
-      <div className="stack">
-        <button type="button" className="pick" onClick={exportSave}>匯出進度（存成檔案）</button>
-        <button type="button" className="pick" onClick={() => { sfx.tap(); const t = packSave(save, __BUILD__); setCode(code === null ? t : null); setPaste(null); }}>匯出進度（複製文字）</button>
-        <button type="button" className="pick" onClick={() => { sfx.tap(); file.current?.click(); }}>匯入進度（選檔案）</button>
-        <button type="button" className="pick" onClick={() => { sfx.tap(); setPaste(paste === null ? '' : null); setCode(null); }}>匯入進度（貼上文字）</button>
-      </div>
-      <input ref={file} type="file" accept="application/json,.json,text/plain" hidden onChange={(e) => pickFile(e.target.files?.[0])} />
-      {code !== null && <>
-        <textarea className="code" readOnly value={code} rows={5} aria-label="進度的內容" onFocus={(e) => e.target.select()} />
-        <button type="button" className="pick" onClick={() => copy(code)}>複製這一段</button>
-      </>}
-      {paste !== null && <>
-        <textarea className="code" value={paste} rows={5} aria-label="貼上匯出的進度" placeholder="把匯出的那一整段貼在這裡" onChange={(e) => setPaste(e.target.value)} />
-        <button type="button" className="pick" disabled={!paste.trim()} onClick={() => read(paste)}>讀取</button>
-      </>}
-      {note && <p className={'note' + (note.bad ? ' bad' : '')} role="status">{note.text}</p>}
+      <h3>航程進度</h3>
+      <p>故事、船伴與自由巡診會自動存在這個瀏覽器。換裝置或清除瀏覽器資料前，請先到首頁的「航程存檔」匯出備份。</p>
 
       <h3>裝到手機上</h3>
       {standalone ? <p>你現在就是從主畫面的圖示開的。</p>
@@ -117,7 +96,7 @@ export function Settings({ save, onImport, onReset, onReplayIntro, onClose }: Pr
         : isIos() ? <p>iPhone 和 iPad：用 Safari 打開這一頁，按下面的「分享」，再選「加入主畫面」。</p>
         : <p>Android：在 Chrome 的選單裡選「安裝應用程式」或「加到主畫面」。電腦：網址列右邊如果有安裝的圖示，按它就可以。</p>}
       <p className="dim">{pwa.offline ? '這台裝置已經存好一份，沒有網路也可以玩。' : pwa.supported ? '第一次打開要有網路；存好之後，沒有網路也可以玩。' : '這個地方不能離線使用，要有網路才能開。'}</p>
-      {isIos() && !standalone && <p className="dim">iPhone 和 iPad 要注意兩件事：Safari 隔太久沒有打開這一頁，可能會把進度清掉，加到主畫面比較保險；主畫面的圖示和 Safari 的進度是分開存的，裝好之後進度如果是空的，回 Safari 匯出一份、再到圖示裡匯入。</p>}
+      {isIos() && !standalone && <p className="dim">iPhone 和 iPad 要注意兩件事：Safari 隔太久沒有打開這一頁，可能會把進度清掉，加到主畫面比較保險；主畫面的圖示和 Safari 的進度是分開存的，裝好之後進度如果是空的，回 Safari 的「航程存檔」匯出一份，再到圖示裡匯入。</p>}
 
       <h3>版本</h3>
       <p>這一版：{__BUILD__}</p>
@@ -133,24 +112,53 @@ export function Settings({ save, onImport, onReset, onReplayIntro, onClose }: Pr
           : <button type="button" className="pick" onClick={() => { sfx.tap(); setConsent('yes'); }}>改成可以回傳</button>}
       </>}
 
-      <h3>口試倒數</h3>
-      <p>{examLeft === null ? '口試日（' + EXAM.label + '）已經過了，倒數不會再顯示。' : '口試日：' + EXAM.label + '。' + countdownText(examLeft) + '。'}</p>
-      {examLeft !== null && <>
-        <p className="dim">{examOn ? '現在：首頁和委託板會顯示還有幾天。' : '現在：不顯示。'}不是要考這一場的人，或是看了會緊張的人，可以關掉。</p>
-        <button type="button" className="pick" onClick={() => { sfx.tap(); setExamShown(!examOn); }}>{examOn ? '不要顯示倒數' : '顯示倒數'}</button>
+      {onReplayIntro && <>
+        <h3>口試倒數</h3>
+        <p>{examLeft === null ? '口試日（' + EXAM.label + '）已經過了，倒數不會再顯示。' : '口試日：' + EXAM.label + '。' + countdownText(examLeft) + '。'}</p>
+        {examLeft !== null && <>
+          <p className="dim">{examOn ? '現在：首頁和委託板會顯示還有幾天。' : '現在：不顯示。'}不是要考這一場的人，或是看了會緊張的人，可以關掉。</p>
+          <button type="button" className="pick" onClick={() => { sfx.tap(); setExamShown(!examOn); }}>{examOn ? '不要顯示倒數' : '顯示倒數'}</button>
+        </>}
+
+        <h3>先說出口</h3>
+        <p className="dim">{speak ? '現在：向醫師回報、向病人說明之前，先停 ' + SPEAK_SECONDS + ' 秒把話說一遍，再看選項。' : '現在：直接看選項。'}口試是用說的；先說再選，記得比較牢。只存在這台裝置上，不錄音。</p>
+        <button type="button" className="pick" onClick={() => { sfx.tap(); setSpeakOn(!speak); }}>{speak ? '不要先說，直接看選項' : '要先說出口'}</button>
       </>}
 
-      <h3>先說出口</h3>
-      <p className="dim">{speak ? '現在：向醫師回報、向病人說明之前，先停 ' + SPEAK_SECONDS + ' 秒把話說一遍，再看選項。' : '現在：直接看選項。'}口試是用說的；先說再選，記得比較牢。只存在這台裝置上，不錄音。</p>
-      <button type="button" className="pick" onClick={() => { sfx.tap(); setSpeakOn(!speak); }}>{speak ? '不要先說，直接看選項' : '要先說出口'}</button>
+      {(onReplayIntro || acct.account || acct.backend || save.hero || save.beats.length > 0 || Object.keys(save.cases).length > 0) &&
+        <details className="archive-data">
+          <summary>歷史紀錄與帳號管理</summary>
+          <p className="note">這裡的匯入、匯出與同步僅適用於過去的公會紀錄，不包含航程存檔。</p>
+          <h3>帳號與同步</h3>
+          <AccountPanel />
 
+          <h3>歷史紀錄</h3>
+          <p>{brief(save)}。</p>
+          <p className="dim">{acct.account ? '進度存在這台裝置上，雲端也有一份（見上方帳號）。' : '進度存在這台裝置的這個瀏覽器裡。清除瀏覽器資料、換瀏覽器或換裝置，進度不會跟著走；可以登入同步，或是先匯出一份帶過去。'}</p>
+          <div className="stack">
+            <button type="button" className="pick" onClick={exportSave}>匯出進度（存成檔案）</button>
+            <button type="button" className="pick" onClick={() => { sfx.tap(); const t = packSave(save, __BUILD__); setCode(code === null ? t : null); setPaste(null); }}>匯出進度（複製文字）</button>
+            <button type="button" className="pick" onClick={() => { sfx.tap(); file.current?.click(); }}>匯入進度（選檔案）</button>
+            <button type="button" className="pick" onClick={() => { sfx.tap(); setPaste(paste === null ? '' : null); setCode(null); }}>匯入進度（貼上文字）</button>
+          </div>
+          <input ref={file} type="file" accept="application/json,.json,text/plain" hidden onChange={(e) => pickFile(e.target.files?.[0])} />
+          {code !== null && <>
+            <textarea className="code" readOnly value={code} rows={5} aria-label="進度的內容" onFocus={(e) => e.target.select()} />
+            <button type="button" className="pick" onClick={() => copy(code)}>複製這一段</button>
+          </>}
+          {paste !== null && <>
+            <textarea className="code" value={paste} rows={5} aria-label="貼上匯出的進度" placeholder="把匯出的那一整段貼在這裡" onChange={(e) => setPaste(e.target.value)} />
+            <button type="button" className="pick" disabled={!paste.trim()} onClick={() => read(paste)}>讀取</button>
+          </>}
+          {note && <p className={'note' + (note.bad ? ' bad' : '')} role="status">{note.text}</p>}
+        </details>}
       <h3>其他</h3>
       <div className="stack">
         {acct.backend && <button type="button" className="pick" onClick={() => { sfx.page(); setReport(true); }}>回報問題或建議</button>}
         <button type="button" className="pick" onClick={() => { sfx.page(); openPrivacy(); }}>隱私說明</button>
         {onReplayIntro && <button type="button" className="pick" onClick={() => { sfx.page(); onReplayIntro(); }}>重看開場</button>}
         {!sure ? <button type="button" className="pick" onClick={() => { sfx.tap(); setSure(true); }}>從頭來過（清除這台裝置上的進度）</button>
-          : <><p className="note bad">確定要清除嗎？此瀏覽器內的兩章航程、船伴、自由巡診、原版公會的委託與圖鑑都會消失。請先把要保留的進度另存一份。{acct.account ? '你已登入。下次同步只會帶回原版公會的雲端進度。' : ''}</p>
+          : <><p className="note bad">確定要清除嗎？此瀏覽器內的兩章航程、船伴、自由巡診、過去的委託與圖鑑都會消失。請先把要保留的進度另存一份。{acct.account ? '你已登入。下次同步只會帶回過去的公會紀錄。' : ''}</p>
             <button type="button" className="pick" onClick={() => { sfx.miss(); onReset(); onClose(); }}>確定清除</button>
             <button type="button" className="pick on" onClick={() => setSure(false)}>不要，留著</button></>}
       </div>

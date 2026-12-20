@@ -96,7 +96,7 @@ async function scene(name){
    await tap(/^繼續$/);
    await page.locator('.scene-port').waitFor();
   }else{
-   await tap(/繼續試玩/);await page.waitForFunction(()=>document.querySelector('canvas.ae-cel')?.dataset.beat==='awake');
+   await tap(/繼續(?:旅程|試玩)/);await page.waitForFunction(()=>document.querySelector('canvas.ae-cel')?.dataset.beat==='awake');
    await page.waitForTimeout(490);
    await page.locator('[data-pick="'+solution+'"]').tap();
    await page.waitForFunction(()=>window.scenePace.frames.at(-1)?.[0]>=4.08);

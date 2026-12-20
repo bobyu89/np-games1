@@ -22,7 +22,7 @@ const set=async(w,h)=>{await p.setViewportSize({width:w,height:h});await wait(21
 const saved=tag=>readFileSync(root+'wind-quick/'+tag+'.json','utf8');
 async function check(tag){
  const data=await p.evaluate(()=>{
-   const probes=['body','main','.ae-sheet','.ae-scroll','.it-body','.wind-leaf','.it-welcome','.it-tabs','.ae-return>section','.ae-theatre','.ae-cards','.wind-oral','header'];
+   const probes=['body','main','.ae-sheet','.ae-scroll','.it-body','.wind-leaf','.harbor-menu','.it-tabs','.ae-return>section','.ae-theatre','.ae-cards','.wind-oral','header'];
    const over=probes.flatMap(s=>[...document.querySelectorAll(s)].filter(el=>el.offsetHeight>0&&el.clientWidth+4<el.scrollWidth).map(n=>[s,n.scrollWidth-n.clientWidth]));
    const hands=[...document.querySelectorAll('main button:not([disabled])')].filter(el=>el.offsetWidth&&!el.closest('[inert]')&&(!document.querySelector('dialog:modal')||el.closest('dialog:modal')));
    const clipped=[],sizes=[];
@@ -87,7 +87,7 @@ try{
  for(const tag of list){
    await set(390,844);
    await p.evaluate(([k,v])=>localStorage.setItem(k,v),[key,saved(tag)]);
-   await p.reload();await tap(/繼續試玩/);await wait(410);
+   await p.reload();await tap(/繼續(?:旅程|試玩)/);await wait(410);
    if(tag==='letter')await tap(/讀出診信/);
    if(tag==='q6'){
      await tap(/放大畫面/);await set(844,390);await shot('immersive');
@@ -107,7 +107,7 @@ try{
    ['0-exam',568,320,'.exam-scroll','.prep button:first-child'],
    ['0-exam',360,640,'.exam-scroll','.methods button:first-of-type']
  ]){
-   await set(w,h);await p.evaluate(([k,v])=>localStorage.setItem(k,v),[key,saved(tag)]);await p.reload();await tap(/繼續試玩/);await wait(620);
+   await set(w,h);await p.evaluate(([k,v])=>localStorage.setItem(k,v),[key,saved(tag)]);await p.reload();await tap(/繼續(?:旅程|試玩)/);await wait(620);
    const list=p.locator(selector),target=list.locator(option);
    await list.locator('xpath=self::*[@data-below]').waitFor();
    const rect=await list.boundingBox();

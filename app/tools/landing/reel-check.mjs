@@ -55,6 +55,7 @@ try{
    return n;
   });
   assert.equal(decoded,20);
+  if(web)await p.locator('.guide-trigger').tap();
   await p.locator('#from-quay').tap();
   await p.waitForFunction(()=>+document.querySelector('#landing-camera').dataset.elapsed>13.6,undefined,{timeout:18000});
   const time=await p.evaluate(()=>{

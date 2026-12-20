@@ -98,7 +98,7 @@ try{
   await leader.evaluate(el=>el.remove());
  }else await rest(710);
  mark('home');await shot('home');await rest(2180);
- await tap(/開始試玩/,100);mark('book');
+ await tap(/開始(?:旅程|試玩)/,100);mark('book');
  if(quick)await tap(/顯示全文/);
  await button(/重新翻閱/).waitFor({timeout:27500});
  await rest(720);await shot('book');

@@ -47,7 +47,7 @@ try{
  if(startAt){
   const saved=readFileSync(root+'wind-quick/'+(startAt===3?'intro':startAt+'-port')+'.json','utf8');
   await p.evaluate(([k,v])=>localStorage.setItem(k+'.aeolia',v),[key,saved]);await p.reload();
-  await tap(/繼續試玩/);
+  await tap(/繼續(?:旅程|試玩)/);
  }
  if(film){
   take=await screenTake(p,dir);

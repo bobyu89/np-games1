@@ -30,6 +30,7 @@ try{
   const t=Date.now();release();
   await p.locator('.it-home').waitFor();assert.equal(await p.locator('#harbor-boot').count(),0);
   console.log(tag,body.length,'first 6 KiB paint, full startup',Date.now()-t,'ms');
+  await p.locator('.guide-trigger').tap();
   assert(await p.getByRole('button',{name:'直接進屋'}).isVisible());
  }
  assert.deepEqual(errors,[]);

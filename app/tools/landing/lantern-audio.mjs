@@ -27,12 +27,15 @@ try{
   const n=await p.evaluate(ms=>window.monitorScore(ms),ms);
   console.log(name,n.toFixed(5));return n;
  };
- const again=async()=>{
+ const again=async label=>{
   await p.getByRole('button',{name:/首頁/}).first().tap();
+   if(web)await p.getByRole('button',{name:label}).tap();
   await p.getByRole('button',{name:/重新開始/}).tap();
+   if(!web)await p.getByRole('button',{name:label}).tap();
  };
  await p.locator('.it-home').waitFor();
  await p.evaluate(()=>window.recordScore());
+ if(web)await tap('.guide-trigger');
  await go();await at(.9);
  assert(await level('stair',590)>.005);
  const visibility=hidden=>p.evaluate(v=>{
@@ -45,10 +48,9 @@ try{
  assert(await level('back',685)>.005);
  await tap('#walk-skip');await wait(410);
  assert(await level('skip',400)<.00005);
- await again();await p.getByRole('button',{name:/關閉聲音/}).tap();
+ await again(/關閉聲音/);
  await go();await at(.88);assert(await level('quiet',655)<.00005);
- await tap('#walk-skip');await again();
- await p.getByRole('button',{name:/開啟聲音/}).tap();
+ await tap('#walk-skip');await again(/開啟聲音/);
  await go();await at(2);assert(await level('restart',710)>.005);
  await at(8.24);assert(await level('knock',830)>.027);
  await p.locator('#landing').waitFor({state:'hidden',timeout:6000});

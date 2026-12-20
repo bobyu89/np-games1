@@ -136,7 +136,6 @@
  .ith.it-home .return-title{justify-content:center;margin-left:0}
 }
 @media(orientation:landscape) and (max-height:500px){
- .ith.it-home .it-harbor{display:block}
  .ith.it-home .return-title{font-size:clamp(35px,6vw,54px)}
 }
 @media(prefers-reduced-motion:no-preference){

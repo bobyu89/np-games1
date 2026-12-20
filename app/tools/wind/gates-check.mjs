@@ -48,18 +48,18 @@ try{
  await seed({[key]:ledger,[wind]:'{"page":0}',[key+'.moth']:null});
  await fresh();await tap(/二 埃俄利亞/);await tap(/風門試煉/);await tap(/登上試煉之階/);await tap(/首頁/);
  assert.equal(await state(key),ledger);assert.equal(await state(key+'.frog'),null);assert(await state(wind+'.trial'));
- await tap(/直接進屋/);await tap(/首頁/);
+ await tap(/航海指南/);await tap(/直接進屋/);await tap(/首頁/);
  assert.equal(await state(free),record);assert.equal(JSON.parse(await state(wind)).session.caseId,'c02a');
  await tap(/一 伊塔洛斯/);await tap(/重新開始/);await tap(/直接進屋/);await tap(/首頁/);
  await fresh();assert.equal(await state(key+'.moth'),'1');await tap(/二 埃俄利亞/);
- await seed({[wind]:plan});await fresh();await tap(/繼續試玩/);
+ await seed({[wind]:plan});await fresh();await tap(/繼續(?:旅程|試玩)/);
  assert.equal(await p.locator('.ae-retrace').count(),0);await tap(/首頁/);
  console.log('First win, restart and second rehearsal remain distinct.');
  await seed({[wind]:fixture('wind-quick/port'),[key+'.frog']:null});await fresh();
  await tap(/風袋蛙.*重播/);await shot('crew');
  await tap(/重新開始/);await tap(/直接進屋/);await tap(/首頁/);await fresh();
  assert.equal(await state(key+'.frog'),'1');assert.equal(await state(key+'.aboard'),'frog');
- await seed({[wind]:plan});await fresh();await tap(/繼續試玩/);
+ await seed({[wind]:plan});await fresh();await tap(/繼續(?:旅程|試玩)/);
  const before=await state(wind);
  await tap(/聽風.*重播安排/);await p.locator('.ae-retrace li[data-step=now]').waitFor();await shot('replay');
  const focused=await p.locator('.ae-retrace li[data-step=now]').first().evaluate(el=>{
@@ -72,7 +72,7 @@ try{
  for(let i=0;i<tiles.length;i++)assert(tiles[i].includes(expected[i].label)&&tiles[i].includes(expected[i].slot));
  await p.locator('.ae-retrace li:last-child[data-step=past]').waitFor();
  assert.equal(await state(wind),before);await tap(/首頁/);await fresh();
- await tap(/獨眼蛾.*對照/);await tap(/繼續試玩/);
+ await tap(/獨眼蛾.*對照/);await tap(/繼續(?:旅程|試玩)/);
  assert.equal(await p.locator('.ae-retrace').count(),0);assert.equal(await state(wind),before);
  await tap(/首頁/);await tap(/航程存檔/);const file=p.waitForEvent('download');await tap(/存成檔案/);
  const check=openPassport(readFileSync(await (await file).path(),'utf8'),false);

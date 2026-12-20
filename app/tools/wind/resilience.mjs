@@ -25,7 +25,7 @@ const lose=()=>p.evaluate(()=>{
 const from=async tag=>{
  const raw=readFileSync(root+'wind-quick/'+tag+'.json','utf8');
  await p.evaluate(([k,value])=>localStorage.setItem(k,value),[key,raw]);
- await p.reload();await tap(/繼續試玩/);
+ await p.reload();await tap(/繼續(?:旅程|試玩)/);
 };
 try{
  await p.addInitScript(()=>{

@@ -48,7 +48,7 @@ try{
   });
   assert(active.name.endsWith(host.version));assert.equal(active.count,9);
   assert(active.urls.every(u=>u.startsWith('/games/trial-08/')));
-  await tap(p,/直接進屋/);await tap(p,/1\/3/);
+  await tap(p,/航海指南/);await tap(p,/直接進屋/);await tap(p,/1\/3/);
   await p.getByRole('button',{name:/2\/3/}).waitFor();
   const before=await p.evaluate(k=>localStorage.getItem(k),key);
   assert(before);
@@ -104,7 +104,7 @@ try{
  {
   const {context,p}=await open(true);ctx=context;
   await home(p,host.url+'index.html?source=offline');
-  await tap(p,/繼續試玩/);
+  await tap(p,/繼續(?:旅程|試玩)/);
   await p.getByRole('button',{name:/2\/3/}).waitFor();
   await snap(p,'restored');
   await tap(p,/2\/3/);await tap(p,/3\/3/);await tap(p,/開始床邊問診/);
@@ -136,7 +136,7 @@ try{
    second.restore();
    await page.addInitScript(()=>Object.defineProperty(Navigator.prototype,'serviceWorker',{get(){return undefined},configurable:true}));
   }
-  await home(page,second.url);await tap(page,/直接進屋/);
+  await home(page,second.url);await tap(page,/航海指南/);await tap(page,/直接進屋/);
   await page.locator('.scene-port').waitFor();
   console.log('online-only fallback',failure);
   await ctx.close();

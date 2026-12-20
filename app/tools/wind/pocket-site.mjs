@@ -10,10 +10,11 @@ import {pathToFileURL} from 'node:url';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const template=f=>readFileSync('tools/wind/'+f,'utf8');
 const read=f=>readFileSync('public/'+f);
-export const product='../handoff/歸航記-08-手機網站.zip';
+const directory=process.env.ITHACA_OUTPUT;
+export const product=(directory||'../handoff')+'/歸航記-08-手機網站.zip';
 
 export function compactSite(){
- const game=readFileSync('../handoff/preview/'+names.full,'utf8');
+ const game=readFileSync((directory||'../handoff/preview')+'/'+names.full,'utf8');
  const tag='<script type="module">';
  const body=game.indexOf(tag),end=game.lastIndexOf('</script>');
  assert(body>0&&end>body&&body===game.lastIndexOf(tag));

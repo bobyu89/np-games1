@@ -1,5 +1,4 @@
-.it-harbor video,.it-cross video{width:100%;height:100%;object-fit:cover;object-position:30% center;display:block}
-.it-home .it-harbor{background:#122e33}
+.it-cross video{width:100%;height:100%;object-fit:cover;object-position:30% center;display:block}
 body:has(.folio),.ith.folio{background:radial-gradient(ellipse at 50% 20%,#355253,#071b21 83%)}
 #app:has(.folio){max-height:none;max-width:none}
 .folio{--h:54dvh;--w:min(100%,calc(var(--h)*1.778));font-size:clamp(16px,1.24vw,20px)}
@@ -89,7 +88,6 @@ body:has(.folio),.ith.folio{background:radial-gradient(ellipse at 50% 20%,#35525
  .live-status{font-size:11px}
  .paint .banner-live{font-size:13px}
  .drawn-dialogue{font-size:15px;gap:0;padding:1.8% 4%}
- .it-harbor video{object-position:25% 62%}
 }
 @media(max-height:540px) and (orientation:landscape){
  .folio .folio-inner{max-width:none;display:grid;grid-template-columns:50% 50%;grid-template-rows:48px 1fr auto}

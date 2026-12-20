@@ -67,7 +67,7 @@ export async function adventure({p,key,dir,quick,film,engine,cpu,faults,solo=fal
  };
  if(!startAt){
   if(await p.locator('.it-home').count()){
-   mark('home');await shot('home');await rest(2230);await tap(/開始試玩/,95);
+   mark('home');await shot('home');await rest(2230);await tap(/開始(?:旅程|試玩)/,95);
   }
   mark('book');
   if(quick)await tap(/顯示全文/);
@@ -162,7 +162,7 @@ export async function adventure({p,key,dir,quick,film,engine,cpu,faults,solo=fal
  assert(validWind(final.wind,qs));
  assert.deepEqual(original,await state(key));
  if(!film){
-   await p.reload();await tap(/繼續試玩/,410);
+   await p.reload();await tap(/繼續(?:旅程|試玩)/,410);
    await p.locator('.ae-return').waitFor();await shot('restart');
    await p.evaluate(async()=>{for(const img of document.images)if(!img.complete)await img.decode().catch(()=>{})});
  }
