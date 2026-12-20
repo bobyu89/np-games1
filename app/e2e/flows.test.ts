@@ -281,7 +281,8 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
       await choose('.sky-node',form(c.answer.truth));
       await choose('.sky-node',form(leg?'cardiac':'vascular'));
       await snap(label('stars'));await click('證據天秤');
-      await p.locator('.scale-fallback,canvas[data-ready="yes"]').first().waitFor();
+      // 3D 天秤或刻線版：慢裝置最多 6 秒就換成刻線版（Balance.tsx）
+      await p.locator('.scale-fallback,canvas[data-ready="yes"]').first().waitFor({timeout:8000});
       await p.locator('.weigh-actions button').first().click();
       await snap(label('scale'));await click('問題摘要');
       await choose('.balance-summary button',c.summaries.find(x=>x.id==='s-best')!.text);
