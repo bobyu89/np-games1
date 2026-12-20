@@ -264,3 +264,8 @@
  @keyframes stair-lamp{0%,100%{opacity:.44;scale:.8}26%,69%{opacity:.78;scale:1.17}47%,72%{opacity:.61;scale:1}}
  @keyframes silver-shower{0%{transform:translate(15px,0);opacity:0}16%,82%{opacity:.3}100%{transform:translate(-68px,247px);opacity:0}}
 }
+/* 還沒開放的章節（construction.ts）：島看得到，但灰掉、標施工中 */
+.chart-isle.building .chart-lens{filter:grayscale(.85) brightness(.62)}
+.chart-isle.building .chart-lens i{opacity:.55}
+.chart-isle.building .chart-ribbon{background:var(--grain),linear-gradient(#3a3f3d,#1d2321);color:#d9d2bf;border-style:dashed}
+.chart-isle.building[aria-pressed=true] .chart-ribbon{background:var(--grain),linear-gradient(#5a5c55,#34372f);color:#f2ead5;border-color:#d8c99f}
