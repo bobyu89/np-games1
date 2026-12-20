@@ -3,6 +3,7 @@ import {voyageInterval} from '../../src/ui/voyagePace.ts';
 import {painting as resource} from '../../src/ui/lantern.ts';
 import {playReel,seaContext} from '../../src/ui/harborReel.ts';
 import {courtyardAudio} from './footfalls.js';
+import {warmVoyage} from '../../src/ui/pwa.ts';
 // The local file and the web app use the same boat, clocks and approach.
 // The permanent overlay belongs to the document, not the active React view.
 export function mountPassage(){
@@ -15,7 +16,7 @@ const audio=new Audio();
 const interval=voyageInterval();
 audio.preload='none';
 let steps,stopReel;
-let quality=1,frames=0,spent=0;
+let quality=1,frames=0,spent=0,slowFrames=0,slowSpent=0;
 let leg=0,next=0,at=0,playing=false,prev=null,scene,ready,generation=0;
 function finish(){
  ++generation;
@@ -70,16 +71,27 @@ function step(now){
  if(!playing||document.hidden)return;
  if(prev!==null){
   if(now-prev<interval){next=requestAnimationFrame(step);return}
-  const dt=Math.min(.16,(now-prev)/1000);
+  const real=(now-prev)/1000,dt=Math.min(.16,real);
   at+=dt;
+  // From the first frame: a device drawing under 6 frames a second over 2.5 s
+  // (one slow shader compile does not count) gets the pre-rendered reel.
+  if(!location.hash.includes('record')){
+   slowFrames++;slowSpent+=real;
+   if(slowSpent>2.5){if(slowFrames/slowSpent<6){useReel();return}slowFrames=slowSpent=0}
+  }
   // Change only the 3D buffer, in infrequent steps. Text stays at native resolution.
+  // Measure wall-clock frames: the story clock is capped per frame, so it
+  // cannot reveal a device that draws one frame every second or two.
   if(at>.7&&!location.hash.includes('record')){
-   frames++;spent+=dt;
+   frames++;spent+=Math.min(1,real);
    if(spent>1.65){
     const fps=frames/spent;
+    frames=spent=0;
+    // Too slow for the live harbour even at the smallest buffer: switch to the
+    // pre-rendered reel of the same camera path, so the opening keeps its length.
+    if(fps<12&&quality<=.72){useReel();return}
     if(fps<26)quality=Math.max(.72,quality-.14);
     else if(fps>(interval?42:52)&&quality<1)quality=Math.min(1,quality+.07);
-    frames=spent=0;
    }
   }
  }
@@ -87,7 +99,8 @@ function step(now){
  try{show(at)}catch{useReel()}if(playing)next=requestAnimationFrame(step);
 }
 async function replay(start=0,weather=0){
- leg=weather;frames=spent=0;screen.dataset.elapsed='0';
+ if(location.hash!=='#record')warmVoyage();
+ leg=weather;frames=spent=slowFrames=slowSpent=0;screen.dataset.elapsed='0';
  const id=++generation;
  stopReel?.();stopReel=null;at=start;prev=null;
  cancelAnimationFrame(next);playing=false;audio.pause();

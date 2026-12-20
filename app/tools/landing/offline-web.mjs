@@ -29,12 +29,17 @@ export async function installedGame(p,{dev=false}={}){
  }
  await p.goto(url);
  await p.waitForFunction(()=>!!navigator.serviceWorker.controller,undefined,{timeout:30000});
+ // The island's media is fetched once the player sets sail; ask for it as the game would.
+ await p.evaluate(()=>new Promise(ok=>{
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='voyage-ready')ok()});
+  navigator.serviceWorker.controller.postMessage('warm-voyage');
+ }));
  await p.context().setOffline(true);
  await stop();
  await p.reload();
  const sw=await p.evaluate(async()=>{
-  const names=await caches.keys(),name=names.find(n=>n.startsWith('mist-guild-'));
-  const urls=(await (await caches.open(name)).keys()).map(k=>new URL(k.url).pathname);
+  const names=(await caches.keys()).filter(n=>n.startsWith('mist-guild-')),name=names.join('+');
+  const urls=(await Promise.all(names.map(async n=>(await (await caches.open(n)).keys()).map(k=>new URL(k.url).pathname)))).flat();
   return {name,count:urls.length,patients:urls.filter(n=>n.includes('art/live/patient-')).length,
      visitors:urls.filter(n=>n.includes('voyage/cast/')).length,
      assets:['art/live/shadow-moth.webp','voyage/harbor/morning.webp','voyage/lantern/pages.mp3','voyage/frames/V2.webp'].every(k=>urls.includes('/guild/'+k))};

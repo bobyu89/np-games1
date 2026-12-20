@@ -6,6 +6,7 @@ import { SAFETY_LABEL, scoreSession, takeaways } from '../core/scoring.ts';
 import { shuffled } from '../core/order.ts';
 import type { Action, Session, Board, QuestionGroup } from '../core/types.ts';
 import { sfx, sound, still } from './sound.ts';
+import { warmVoyage } from './pwa.ts';
 import { toYou } from './progress.ts';
 import { ITHACA_KEY as KEY } from './store.ts';
 import {Chapter} from './Chapter.tsx';
@@ -446,7 +447,7 @@ export function Ithaca({hero, onSettings, landing}: {hero:string; landing?:{repl
     {pending&&<p>這讓哪個診斷{pending.tell!.dir===1?'更有可能':'比較不像'}？</p>}
     {forms(form=>act(pending?{type:'read',clue:pending.id,form}:{type:'commit',form}))}</>;
   else switch(page){
-    case 'tale':return <Chapter wind={wind} asset={image} home={()=>{mute(!sound.on);setTrip(null)}} sail={()=>{mute(!sound.on);patch({page:'port',lines:[]});if(wind)fly(0);else if(landing)landing.replay();else showFilm(true)}}/>;
+    case 'tale':return <Chapter wind={wind} asset={image} home={()=>{mute(!sound.on);setTrip(null)}} sail={()=>{mute(!sound.on);warmVoyage();patch({page:'port',lines:[]});if(wind)fly(0);else if(landing)landing.replay();else showFilm(true)}}/>;
     case 'port': {
       const opening=c.questions.filter(q=>q.group==='open');
       const todo=opening.find(q=>!s.asked.includes(q.id));

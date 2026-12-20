@@ -286,6 +286,8 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
   const errors:string[]=[];
   p.on('pageerror',e=>errors.push(e.message));
   const click=async (...names:string[])=>{for(const name of names) await p.getByRole('button',{name}).first().click();};
+  // 開船的按鈕會啟動 3D 航程：沒有顯卡的機器在改播影片版之前，前幾格會佔住主執行緒好幾秒，點擊的預算放寬到 10 秒
+  const sail=async (name:string)=>p.getByRole('button',{name}).first().click({timeout:10000});
   const snap=async(label:string)=>{
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('.it-body,.it-home')].every(x=>x.scrollWidth<=x.clientWidth+1)));
     if(await p.locator('.paint-base').count()) await p.locator('.paint-base').evaluate((img:HTMLImageElement)=>img.decode());
@@ -295,7 +297,7 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
     await p.goto(process.env.ITHACA_URL || url);await p.locator('.it-home').waitFor();await p.waitForTimeout(500);await snap('home');
     await click('開始旅程','顯示全文');
     await p.getByRole('img',{name:/鐘聲之前/}).waitFor();
-    await click('霧港傳說','回到書頁','重新翻閱','靜音','開啟聲音','開船前往霧港');
+    await click('霧港傳說','回到書頁','重新翻閱','靜音','開啟聲音');await sail('開船前往霧港');
     const harbor=!!(await p.locator('#landing').count());
     const at=(sec:number,night=false)=>p.waitForFunction(({sec,canvas})=>Number(document.querySelector(canvas)?.getAttribute('data-elapsed'))>=sec,
       {sec,canvas:harbor&&!night?'#landing-camera':'#harbor3d'},{timeout:28000});
@@ -318,7 +320,7 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
       const clue=(k:string)=>c.clues.find(x=>x.id==='c-'+k)!.text;
       const form=(k:string)=>c.forms.find(x=>x.id===k)!.name;
       if(leg){
-        await click('寫進手記');await at(.6);await snap(label('sea'));await click('略過動畫');
+        await sail('寫進手記');await at(.6);await snap(label('sea'));await click('略過動畫');
         await snap(label('room'));
       }
       await p.locator('.studio.set-entry[data-actor="'+c.patient.look+'"]').waitFor();
@@ -362,7 +364,8 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
       await choose('.sky-node',form(c.answer.truth));
       await choose('.sky-node',form(leg?'cardiac':'vascular'));
       await snap(label('stars'));await click('證據天秤');
-      await p.locator('.scale-fallback,canvas[data-ready="yes"]').first().waitFor();
+      // 3D 天秤或刻線版：慢裝置最多 6 秒就換成刻線版（Balance.tsx）
+      await p.locator('.scale-fallback,canvas[data-ready="yes"]').first().waitFor({timeout:8000});
       await p.locator('.weigh-actions button').first().click();
       await snap(label('scale'));await click('問題摘要');
       await choose('.balance-summary button',c.summaries.find(x=>x.id==='s-best')!.text);
@@ -380,7 +383,7 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
       await click('翻開手記');await snap(label('log'));
       await p.locator('.it-body button[aria-pressed]').first().click();
     }
-    if(width===390)await click('寫進手記');else await click('單案試玩 · 直接');
+    if(width===390)await sail('寫進手記');else await click('單案試玩 · 直接');
     await at(.9,true);await snap('storm');await click('略過動畫');
     if(width===390&&harbor){
       const {pages}=await import('../src/data/silk-pages.ts');
@@ -406,7 +409,7 @@ for (const width of [390,1280]) test('三案航程與單案破劫全程操作 '+
         }
       }
       await p.getByText(/補練 1 次/).waitFor();
-      await click('提燈回港','回到港口');await at(.2);await click('略過動畫');
+      await click('提燈回港');await sail('回到港口');await at(.2);await click('略過動畫');
       await p.locator('.landfall').waitFor();
       for(const name of ['林秋','簡晴','莫桐']){
         await click(name);

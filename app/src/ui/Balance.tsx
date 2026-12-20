@@ -45,15 +45,25 @@ export function Balance({model,sea,sky,spec,session,likely,proof,weights,save,su
    function unavailable(error?:unknown){
      if(gone)return;
      console.warn('Balance renderer unavailable',error);
+     // Too slow to animate: go straight to the engraved scale, whatever the renderer.
+     if(error instanceof Error&&error.message==='balance too slow'){
+       gone=true;stage.current?.dispose();stage.current=null;fail(true);return;
+     }
      // A canvas already bound to WebGPU cannot be reused as a WebGL canvas.
      if(useGPU)setGPU(false);else fail(true);
    }
+   // A device that cannot finish loading and drawing the 3D scale in a few
+   // seconds gets the engraved scale instead; a late scene is discarded.
+   const slow=setTimeout(()=>{
+     if(gone||node.dataset.ready==='yes')return;
+     gone=true;stage.current?.dispose();stage.current=null;fail(true);
+   },6000);
    import('./balance-stage.js').then(m=>m.createBalance(node,model,still(),true,useGPU,unavailable)).then(view=>{
      if(gone){view.dispose();return}
      stage.current=view;
      view.set(current.current[0],current.current[1]);
    }).catch(unavailable);
-   return ()=>{gone=true;stage.current?.dispose();stage.current=null};
+   return ()=>{gone=true;clearTimeout(slow);stage.current?.dispose();stage.current=null};
  },[model,useGPU]);
  useEffect(()=>{
    // Land the flying card before applying its impulse. Rapid moves replace the pending load.
